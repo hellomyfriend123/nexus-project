@@ -28,4 +28,7 @@ public interface SkuRepository extends JpaRepository<Sku, UUID>, JpaSpecificatio
      */
     @Query("select s.skuCode from Sku s where s.skuCode like concat(:prefix, '%')")
     List<String> findSkuCodesStartingWith(@Param("prefix") String prefix);
+
+    /** Danh sách SKU công khai của một sản phẩm. */
+    List<Sku> findAllByProductIdOrderByCreatedAtAsc(UUID productId);
 }

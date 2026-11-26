@@ -94,6 +94,31 @@ export async function logout(signal?: AbortSignal) {
   const session = getSession(); clearSession(); sessionChanged();
   if (session) await request<void>('/logout', { method: 'POST', signal, headers: { Authorization: 'Bearer ' + session.accessToken } });
 }
+export async function verifyPassword(currentPassword: string, signal?: AbortSignal) {
+  const session = getSession();
+  if (!session) throw new AuthApiError(401, 'Phiên đăng nhập đã hết hạn.');
+  await request<void>('/verify-password', {
+    method: 'POST',
+    signal,
+    headers: { Authorization: 'Bearer ' + session.accessToken },
+    body: JSON.stringify({ currentPassword }),
+  });
+}
+export async function changePassword(
+  currentPassword: string,
+  newPassword: string,
+  confirmPassword: string,
+  signal?: AbortSignal,
+) {
+  const session = getSession();
+  if (!session) throw new AuthApiError(401, 'Phiên đăng nhập đã hết hạn.');
+  await request<void>('/change-password', {
+    method: 'POST',
+    signal,
+    headers: { Authorization: 'Bearer ' + session.accessToken },
+    body: JSON.stringify({ currentPassword, newPassword, confirmPassword }),
+  });
+}
 
 // Tab-bound UX intent only; Spring Security validates OAuth state server-side.
 const googleIntentKey = 'nexus.auth.google-intent';

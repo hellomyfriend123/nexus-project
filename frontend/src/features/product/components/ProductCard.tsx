@@ -19,5 +19,5 @@ function ProductCard({ product }: { product: Listing }) {
  <Link className="nx-card-title" to={url}>{product.name}</Link>
  <div className={'nx-price ' + (auction ? 'nx-red' : 'nx-blue')}>{auction && <small>Giá đấu hiện tại: </small>}{formatPrice(auction?.currentPrice ?? product.basePrice)}</div>
  {auction && <small className="nx-shipping">Kết thúc: {new Date(auction.endTime).toLocaleString('vi-VN')}</small>}
- <div className="nx-card-actions">{isReadOnlyRole ? <Link className="nx-button nx-button-outline" to={url}>Xem chi tiết</Link> : auction ? <Link className="nx-button nx-button-primary" to={url}>Xem phiên đấu giá</Link> : <><AddToCartButton product={product} /><AddToCartButton product={product} buyNow /></>}</div></div></article>;
+ <div className="nx-card-actions">{isReadOnlyRole ? <Link className="nx-button nx-button-outline" to={url}>Xem chi tiết</Link> : auction ? <Link className="nx-button nx-button-primary" to={url}>Xem phiên đấu giá</Link> : <><AddToCartButton product={product} /><Link className="nx-button nx-button-primary" to={url}>Mua ngay</Link></>}</div></div></article>;
 } export default ProductCard;

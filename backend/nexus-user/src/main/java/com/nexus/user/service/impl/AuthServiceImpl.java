@@ -9,6 +9,7 @@ import com.nexus.common.security.TokenService;
 import com.nexus.common.security.oauth2.OAuth2LoginCodeStore;
 import com.nexus.user.dto.common.UserResponse;
 import com.nexus.user.dto.publicapi.AuthResponse;
+import com.nexus.user.dto.publicapi.ChangePasswordRequest;
 import com.nexus.user.dto.publicapi.LoginRequest;
 import com.nexus.user.dto.publicapi.RegisterRequest;
 import com.nexus.user.entity.Role;
@@ -165,6 +166,43 @@ public class AuthServiceImpl implements AuthService {
         log.info("Đổi mã OAuth2 thành công: {}", user.getEmail());
         return AuthResponse.of(result.accessToken(), result.expiresInSeconds(),
                 UserMapper.toResponse(user, result.roles()));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public void verifyCurrentPassword(UUID userId, String currentPassword) {
+        User user = requireActiveUser(userId);
+        if (user.getPasswordHash() == null || !passwordEncoder.matches(currentPassword, user.getPasswordHash())) {
+            throw new BusinessException(ErrorCode.BAD_REQUEST, "Mật khẩu hiện tại không đúng");
+        }
+    }
+
+    @Override
+    @Transactional
+    public void changePassword(UUID userId, ChangePasswordRequest request) {
+        User user = requireActiveUser(userId);
+        if (user.getPasswordHash() == null || !passwordEncoder.matches(request.currentPassword(), user.getPasswordHash())) {
+            throw new BusinessException(ErrorCode.BAD_REQUEST, "Mật khẩu hiện tại không đúng");
+        }
+        if (!request.newPassword().equals(request.confirmPassword())) {
+            throw new BusinessException(ErrorCode.BAD_REQUEST, "Xác nhận mật khẩu mới không khớp");
+        }
+        if (passwordEncoder.matches(request.newPassword(), user.getPasswordHash())) {
+            throw new BusinessException(ErrorCode.BAD_REQUEST, "Mật khẩu mới không được trùng với mật khẩu hiện tại");
+        }
+        user.setPasswordHash(passwordEncoder.encode(request.newPassword()));
+        userRepository.save(user);
+        log.info("Đổi mật khẩu thành công cho người dùng: {}", user.getEmail());
+    }
+
+    private User requireActiveUser(UUID userId) {
+        User user = userRepository.findByIdAndDeletedAtIsNull(userId)
+                .orElseThrow(() -> new ResourceNotFoundException("Người dùng", userId));
+        if (user.getStatus() != UserStatus.ACTIVE) {
+            throw new BusinessException(ErrorCode.FORBIDDEN,
+                    "Tài khoản " + describe(user.getStatus()) + " nên không thể thao tác");
+        }
+        return user;
     }
 
     /** Email là duy nhất và không phân biệt hoa thường → luôn lưu/tra cứu ở dạng chữ thường. */

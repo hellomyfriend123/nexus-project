@@ -1,11 +1,13 @@
 package com.nexus.fulfillment.service;
 
 import com.nexus.common.api.PageResponse;
+import com.nexus.fulfillment.dto.common.PublicProductSkuResponse;
 import com.nexus.fulfillment.dto.common.SkuResponse;
 import com.nexus.fulfillment.dto.seller.CreateSkuRequest;
 import org.springframework.data.domain.Pageable;
 
 import java.math.BigDecimal;
+import java.util.List;
 import java.util.UUID;
 
 /** SKU — endpoint nội bộ phục vụ FR-05 và FR-13 (lọc tồn kho theo Seller). */
@@ -24,4 +26,7 @@ public interface SkuService {
 
     /** Seller cập nhật tên, giá gốc (costPrice) và giá bán riêng (price) của SKU. */
     SkuResponse update(UUID sellerId, UUID skuId, String name, BigDecimal costPrice, BigDecimal price);
+
+    /** Danh sách biến thể SKU công khai kèm tồn kho khả dụng theo sản phẩm. */
+    List<PublicProductSkuResponse> listPublicByProduct(UUID productId);
 }

@@ -29,7 +29,19 @@ export default function ProductPurchase({ product, detail }: Props) {
     bids,
     bidPage,
     setBidPage,
+    skus,
+    selectedSkuId,
+    setSelectedSkuId,
+    selectedSku,
   } = detail;
+
+  const effectivePrice = auction?.currentPrice ?? selectedSku?.price ?? product.basePrice;
+  const skuPrices = !auction && skus.length > 0 ? skus.map((s) => s.price ?? product.basePrice) : [];
+  const minSkuPrice = skuPrices.length > 0 ? Math.min(product.basePrice, ...skuPrices) : product.basePrice;
+  const maxSkuPrice = skuPrices.length > 0 ? Math.max(product.basePrice, ...skuPrices) : product.basePrice;
+  const hasPriceRange = !auction && skus.length > 0 && minSkuPrice < maxSkuPrice;
+  const maxStock = selectedSku ? selectedSku.availableQuantity : null;
+  const outOfStock = Boolean(!auction && selectedSku && selectedSku.availableQuantity <= 0);
 
   const session = getSession();
   const isReadOnlyRole = Boolean(
@@ -50,8 +62,16 @@ export default function ProductPurchase({ product, detail }: Props) {
       notify.error('Chỉ tài khoản có vai trò người mua mới được mua hàng.');
       return;
     }
-    if (!Number.isFinite(product.basePrice) || product.basePrice <= 0) {
+    if (!Number.isFinite(effectivePrice) || effectivePrice <= 0) {
       notify.warning('Sản phẩm chưa có giá mua hợp lệ.');
+      return;
+    }
+    if (skus.length > 0 && !selectedSku) {
+      notify.warning('Vui lòng chọn phân loại sản phẩm.');
+      return;
+    }
+    if (selectedSku && selectedSku.availableQuantity <= 0) {
+      notify.warning('Phân loại bạn chọn đã hết hàng.');
       return;
     }
     lock.current = true;
@@ -59,10 +79,11 @@ export default function ProductPurchase({ product, detail }: Props) {
     try {
       await commerceApi.add({
         productId: product.id,
+        skuId: selectedSku?.id ?? null,
         sellerId: product.sellerId,
-        productName: product.name,
+        productName: selectedSku?.name ? `${product.name} (${selectedSku.name})` : product.name,
         quantity,
-        unitPrice: product.basePrice,
+        unitPrice: effectivePrice,
       });
       window.dispatchEvent(new Event('nexus:cart-changed'));
       if (goToCart) {
@@ -139,7 +160,9 @@ export default function ProductPurchase({ product, detail }: Props) {
       <div className="nx-shopee-price-box">
         <div className="d-flex flex-wrap align-items-baseline gap-2 mb-1">
           <span className="nx-shopee-price-main">
-            {formatPrice(auction?.currentPrice ?? product.basePrice)}
+            {hasPriceRange
+              ? `${formatPrice(minSkuPrice)} - ${formatPrice(maxSkuPrice)}`
+              : formatPrice(effectivePrice)}
           </span>
           <span
             className="badge"
@@ -151,9 +174,14 @@ export default function ProductPurchase({ product, detail }: Props) {
               padding: '3px 8px',
             }}
           >
-            {auction ? 'Giá hiện tại' : 'Giá ưu đãi'}
+            {auction ? 'Giá hiện tại' : hasPriceRange ? 'Khoảng giá' : selectedSku ? 'Giá phân loại' : 'Giá ưu đãi'}
           </span>
         </div>
+        {!auction && selectedSku && (
+          <div className="small text-secondary mt-1">
+            Đang chọn: <strong className="text-dark">{selectedSku.name || selectedSku.skuCode}</strong> · Giá: <strong className="text-danger">{formatPrice(effectivePrice)}</strong> · Tồn kho: <strong className="text-dark">{selectedSku.availableQuantity}</strong>
+          </div>
+        )}
         {auction && (
           <div className="small text-secondary mt-1">
             Giá khởi điểm: <strong className="text-dark">{formatPrice(auction.startingPrice)}</strong>
@@ -187,6 +215,49 @@ export default function ProductPurchase({ product, detail }: Props) {
         </div>
       </div>
 
+      {/* Phân loại / Biến thể SKU */}
+      {!auction && skus.length > 0 && (
+        <div className="nx-shopee-row align-items-start">
+          <div className="nx-shopee-label pt-1">Phân Loại</div>
+          <div className="nx-shopee-content d-flex flex-wrap gap-2">
+            {skus.map((sku) => {
+              const activeSku = sku.id === selectedSkuId;
+              const skuPrice = sku.price ?? product.basePrice;
+              const soldOut = sku.availableQuantity <= 0;
+              return (
+                <button
+                  key={sku.id}
+                  type="button"
+                  disabled={soldOut && skus.length > 1}
+                  onClick={() => {
+                    setSelectedSkuId(sku.id);
+                    if (sku.availableQuantity > 0 && quantity > sku.availableQuantity) {
+                      setQuantity(sku.availableQuantity);
+                    }
+                  }}
+                  className="btn btn-sm text-start"
+                  style={{
+                    borderRadius: 6,
+                    padding: '6px 12px',
+                    border: activeSku ? '1.5px solid #ee4d2d' : '1px solid #d1d5db',
+                    backgroundColor: activeSku ? '#fff5f3' : soldOut ? '#f8fafc' : '#fff',
+                    color: activeSku ? '#ee4d2d' : '#1e293b',
+                    opacity: soldOut && skus.length > 1 ? 0.55 : 1,
+                  }}
+                >
+                  <div className="fw-semibold" style={{ fontSize: 13 }}>
+                    {sku.name || sku.skuCode}
+                  </div>
+                  <div className="small" style={{ fontSize: 11, color: activeSku ? '#ee4d2d' : '#64748b' }}>
+                    {formatPrice(skuPrice)} · {soldOut ? 'Hết hàng' : `Còn ${sku.availableQuantity}`}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
       {/* Số lượng */}
       {!auction && !isReadOnlyRole && (
         <div className="nx-shopee-row align-items-center">
@@ -206,12 +277,16 @@ export default function ProductPurchase({ product, detail }: Props) {
               <button
                 type="button"
                 className="nx-shopee-stepper-btn"
-                onClick={() => setQuantity(quantity + 1)}
+                disabled={maxStock !== null && quantity >= maxStock}
+                onClick={() => setQuantity(maxStock !== null ? Math.min(maxStock, quantity + 1) : quantity + 1)}
                 aria-label="Tăng số lượng"
               >
                 +
               </button>
             </div>
+            {maxStock !== null && (
+              <span className="small text-muted">{maxStock} sản phẩm có sẵn</span>
+            )}
           </div>
         </div>
       )}
@@ -264,7 +339,7 @@ export default function ProductPurchase({ product, detail }: Props) {
                 borderColor: '#ee4d2d',
                 color: '#ee4d2d',
               }}
-              disabled={buying || product.status !== 'ACTIVE' || product.basePrice <= 0}
+              disabled={buying || outOfStock || product.status !== 'ACTIVE' || effectivePrice <= 0}
               onClick={() => void handleCartAction(false)}
             >
               <span>🛒</span>
@@ -286,7 +361,7 @@ export default function ProductPurchase({ product, detail }: Props) {
             disabled={
               auction
                 ? pending || !active || bidRefreshFailed
-                : buying || product.status !== 'ACTIVE' || product.basePrice <= 0
+                : buying || outOfStock || product.status !== 'ACTIVE' || effectivePrice <= 0
             }
             onClick={auction ? submitBid : () => void handleCartAction(true)}
           >

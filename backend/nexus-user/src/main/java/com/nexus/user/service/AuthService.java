@@ -1,6 +1,7 @@
 package com.nexus.user.service;
 
 import com.nexus.user.dto.publicapi.AuthResponse;
+import com.nexus.user.dto.publicapi.ChangePasswordRequest;
 import com.nexus.user.dto.publicapi.LoginRequest;
 import com.nexus.user.dto.publicapi.RegisterRequest;
 import com.nexus.user.dto.common.UserResponse;
@@ -49,4 +50,10 @@ public interface AuthService {
      *                                                      hoặc đã hết hạn
      */
     AuthResponse exchangeOAuth2Code(String code);
+
+    /** Kiểm tra mật khẩu hiện tại của người dùng đang đăng nhập (Bước 1 đổi mật khẩu). */
+    void verifyCurrentPassword(UUID userId, String currentPassword);
+
+    /** Đổi mật khẩu cho người dùng đang đăng nhập. */
+    void changePassword(UUID userId, ChangePasswordRequest request);
 }

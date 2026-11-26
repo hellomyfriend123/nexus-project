@@ -94,6 +94,7 @@ public class SecurityConfig {
                                 "/api/v1/catalog/products",
                                 "/api/v1/catalog/products/*",
                                 "/api/v1/catalog/products/*/reviews",
+                                "/api/v1/catalog/products/*/skus",
                                 "/api/v1/catalog/categories").permitAll()
                         .requestMatchers("/actuator/health", "/actuator/info").permitAll()
                         .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()

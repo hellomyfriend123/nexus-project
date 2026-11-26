@@ -63,12 +63,12 @@
 .nx-home-card__price { font-size: 14px; line-height: 1.5; font-weight: 750; color: var(--nx-text); white-space: nowrap; }
 .nx-home-card__caption, .nx-home-card__end { color: var(--nx-muted); font-size: 12px; }
 .nx-home-card__end { margin-top: 8px; }
-.nx-home-card__action { padding-top: 10px; margin-top: auto; }
+.nx-home-card__action { padding-top: 10px; margin-top: auto; display: flex; gap: 6px; }
 .nx-home-card__skeleton { display: flex; flex-direction: column; gap: 12px; padding: 14px; min-height: 146px; }
 .nx-home-card__skeleton span { height: 18px; border-radius: 5px; background: #f1f3f7; }
 .nx-home-card__skeleton span:first-child { width: 55%; height: 14px; }
 .nx-home-card__skeleton span:last-child { margin-top: auto; height: 42px; }
-.nx-home .nx-home-card__action .nx-button { width: 100%; font-size: 13px; padding: 10px 8px; min-height: 42px; }
+.nx-home .nx-home-card__action .nx-button { flex: 1; width: auto; font-size: 12px; padding: 8px 6px; min-height: 38px; white-space: nowrap; }
 @media (max-width: 1199px) { .nx-home .nx-home-products { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 @media (max-width: 999px) { .nx-home .nx-home-products { grid-template-columns: repeat(3, minmax(0, 1fr)); } .nx-home .nx-hero { padding: 24px; gap: 12px; } }
 @media (max-width: 700px) {

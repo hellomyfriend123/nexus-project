@@ -7,6 +7,8 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Repository;
 
+import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -23,4 +25,7 @@ public interface InventoryRepository extends JpaRepository<Inventory, UUID>, Jpa
      * Dùng cho phân trang ở FR-13 khi không cần Specification.
      */
     Page<Inventory> findAllBySku_SellerId(UUID sellerId, Pageable pageable);
+
+    /** Tổng hợp tồn kho theo danh sách SKU (dùng cho trang chi tiết sản phẩm công khai). */
+    List<Inventory> findAllBySku_IdIn(Collection<UUID> skuIds);
 }

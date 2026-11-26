@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { getReviews, getAuction, getBids, placeBid, type CatalogProductDetail, type Auction, type Review, type Bid } from '../../../services/api/catalog';
+import { getReviews, getAuction, getBids, getProductSkus, placeBid, type CatalogProductDetail, type CatalogProductSku, type Auction, type Review, type Bid } from '../../../services/api/catalog';
 import { apiErrorMessage, type PageResponse } from '../../../services/api/client';
 import { notify } from '../../../shared/components/Toast';
 import useAddToCartAnimation from './useAddToCartAnimation';
@@ -13,8 +13,22 @@ export function useProductDetail(product: CatalogProductDetail, initialAuction: 
  const { added, stageRef, imageRef, cartRef, badgeRef, addToCart } = useAddToCartAnimation(() => setNotice('Đã thêm sản phẩm vào giỏ hàng.'));
  const [reviewPage, setReviewPage] = useState(0); const [reviews, setReviews] = useState<PageResponse<Review> | null>(null); const [reviewError, setReviewError] = useState('');
  const [bidPage, setBidPage] = useState(0); const [bids, setBids] = useState<PageResponse<Bid> | null>(null); const [bidError, setBidError] = useState(''); const [refresh, setRefresh] = useState(0);
+ const [skus, setSkus] = useState<CatalogProductSku[]>([]);
+ const [selectedSkuId, setSelectedSkuId] = useState<string | null>(null);
  const [clock, setClock] = useState(() => Date.now());
  const images = product.images.length ? product.images : product.primaryImageUrl ? [product.primaryImageUrl] : [];
+ useEffect(() => {
+  const controller = new AbortController();
+  getProductSkus(product.id, controller.signal)
+   .then((list) => {
+    if (controller.signal.aborted) return;
+    setSkus(list);
+    const preferred = list.find((item) => item.availableQuantity > 0) ?? list[0] ?? null;
+    setSelectedSkuId(preferred ? preferred.id : null);
+   })
+   .catch(() => { if (!controller.signal.aborted) { setSkus([]); setSelectedSkuId(null); } });
+  return () => controller.abort();
+ }, [product.id]);
  useEffect(() => { if (!initialAuction) return; const timer = window.setInterval(() => setClock(Date.now()), 1000); return () => window.clearInterval(timer); }, [initialAuction]);
  useEffect(() => { const controller = new AbortController(); setReviewError(''); setReviews(null);
   getReviews(product.id, reviewPage, controller.signal).then(setReviews).catch(error => { if (!controller.signal.aborted) { setReviewError(apiErrorMessage(error)); notify.error(apiErrorMessage(error)); } }); return () => controller.abort();
@@ -36,7 +50,8 @@ export function useProductDetail(product: CatalogProductDetail, initialAuction: 
   finally { bidLock.current = false; setPending(false); }
  }
  async function share() { try { await navigator.clipboard.writeText(window.location.href); notify.success('Đã sao chép liên kết sản phẩm.'); } catch { notify.error('Không thể sao chép liên kết.'); } }
+ const selectedSku = skus.find((item) => item.id === selectedSkuId) ?? null;
  const remaining = auction ? Math.max(0, new Date(auction.endTime).getTime() - clock) : 0;
  const active = auction?.status === 'ACTIVE' && clock >= new Date(auction.startTime).getTime() && remaining > 0;
- return { navigate, auction, quantity, setQuantity, image, setImage, bid, setBid, pending, bidRefreshFailed, notice, added, stageRef, imageRef, cartRef, badgeRef, addToCart, reviewPage, setReviewPage, reviews, reviewError, bidPage, setBidPage, bids, bidError, images, submitBid, share, remaining, active };
+ return { navigate, auction, quantity, setQuantity, image, setImage, bid, setBid, pending, bidRefreshFailed, notice, added, stageRef, imageRef, cartRef, badgeRef, addToCart, reviewPage, setReviewPage, reviews, reviewError, bidPage, setBidPage, bids, bidError, images, skus, selectedSkuId, setSelectedSkuId, selectedSku, submitBid, share, remaining, active };
 }

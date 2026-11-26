@@ -3,12 +3,14 @@ package com.nexus.user.controller.publicapi;
 import com.nexus.common.security.SecurityUtils;
 import com.nexus.user.dto.common.UserResponse;
 import com.nexus.user.dto.publicapi.AuthResponse;
+import com.nexus.user.dto.publicapi.ChangePasswordRequest;
 import com.nexus.user.dto.publicapi.ForgotPasswordRequest;
 import com.nexus.user.dto.publicapi.ForgotPasswordResponse;
 import com.nexus.user.dto.publicapi.LoginRequest;
 import com.nexus.user.dto.publicapi.OAuth2ExchangeRequest;
 import com.nexus.user.dto.publicapi.RegisterRequest;
 import com.nexus.user.dto.publicapi.ResetPasswordRequest;
+import com.nexus.user.dto.publicapi.VerifyPasswordRequest;
 import com.nexus.user.service.AuthService;
 import com.nexus.user.service.PasswordResetService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -129,5 +131,25 @@ public class AuthController {
     @ApiResponse(responseCode = "401", description = "Mã không hợp lệ, đã dùng hoặc đã hết hạn")
     public ResponseEntity<AuthResponse> exchangeOAuth2Code(@Valid @RequestBody OAuth2ExchangeRequest request) {
         return ResponseEntity.ok(authService.exchangeOAuth2Code(request.code()));
+    }
+
+    @PostMapping("/verify-password")
+    @PreAuthorize("isAuthenticated()")
+    @Operation(summary = "Kiểm tra mật khẩu hiện tại (Bước 1 đổi mật khẩu)")
+    @ApiResponse(responseCode = "204", description = "Mật khẩu hiện tại chính xác")
+    @ApiResponse(responseCode = "400", description = "Mật khẩu hiện tại không đúng")
+    public ResponseEntity<Void> verifyPassword(@Valid @RequestBody VerifyPasswordRequest request) {
+        authService.verifyCurrentPassword(SecurityUtils.currentUserId(), request.currentPassword());
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/change-password")
+    @PreAuthorize("isAuthenticated()")
+    @Operation(summary = "Đổi mật khẩu cho người dùng đang đăng nhập")
+    @ApiResponse(responseCode = "204", description = "Đổi mật khẩu thành công")
+    @ApiResponse(responseCode = "400", description = "Mật khẩu hiện tại sai hoặc xác nhận không khớp")
+    public ResponseEntity<Void> changePassword(@Valid @RequestBody ChangePasswordRequest request) {
+        authService.changePassword(SecurityUtils.currentUserId(), request);
+        return ResponseEntity.noContent().build();
     }
 }

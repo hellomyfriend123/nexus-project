@@ -8,6 +8,14 @@ export interface CatalogProduct {
 export interface CatalogProductDetail extends CatalogProduct {
   description: string | null; images: string[]; updatedAt: string;
 }
+export interface CatalogProductSku {
+  id: string;
+  productId: string;
+  skuCode: string;
+  name: string | null;
+  price: number | null;
+  availableQuantity: number;
+}
 export interface CatalogCategory {
   id: string; name: string; description: string | null; parentId: string | null;
   status: 'ACTIVE' | 'INACTIVE'; sortOrder: number | null; children: CatalogCategory[];
@@ -74,6 +82,21 @@ export async function listCatalogProducts(query: CatalogQuery, signal?: AbortSig
 }
 export async function getCatalogProduct(id: string, signal?: AbortSignal): Promise<CatalogProductDetail> {
   return adaptProductDetail(await api(`/api/v1/catalog/products/${encodeURIComponent(id)}`, { signal }));
+}
+export async function getProductSkus(productId: string, signal?: AbortSignal): Promise<CatalogProductSku[]> {
+  const data = await api<unknown>(`/api/v1/catalog/products/${encodeURIComponent(productId)}/skus`, { signal });
+  if (!Array.isArray(data)) return [];
+  return data.map((row) => {
+    const item = record(row);
+    return {
+      id: text(item.id),
+      productId: text(item.productId),
+      skuCode: text(item.skuCode),
+      name: nullableText(item.name),
+      price: typeof item.price === 'number' && Number.isFinite(item.price) ? item.price : null,
+      availableQuantity: typeof item.availableQuantity === 'number' && Number.isFinite(item.availableQuantity) ? item.availableQuantity : 0,
+    };
+  });
 }
 
 /**

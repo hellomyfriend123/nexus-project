@@ -25,7 +25,7 @@ export default function CatalogProductCard({ product }: { product: CatalogProduc
         ) : (
           <>
             <AddToCartButton product={product} />
-            <AddToCartButton product={product} buyNow />
+            <Link className="nx-button nx-button-primary" to={`/products/${product.id}`}>Mua ngay</Link>
           </>
         )}
       </div>

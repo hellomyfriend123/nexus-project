@@ -34,7 +34,10 @@ export default function HomeProductCard({ product }: { product: Listing }) {
         ) : auction ? (
           <Link className="nx-button nx-button-light" to={to}>Xem phiên đấu giá →</Link>
         ) : (
-          <AddToCartButton product={product} className="nx-button nx-button-light" />
+          <>
+            <AddToCartButton product={product} className="nx-button nx-button-light" />
+            <Link className="nx-button nx-button-primary" to={to}>Mua ngay</Link>
+          </>
         )}
       </div>
     </div>

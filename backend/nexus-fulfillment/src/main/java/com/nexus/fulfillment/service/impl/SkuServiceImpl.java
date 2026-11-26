@@ -4,6 +4,7 @@ import com.nexus.common.api.PageResponse;
 import com.nexus.common.exception.BusinessException;
 import com.nexus.common.exception.ForbiddenOperationException;
 import com.nexus.common.exception.ResourceNotFoundException;
+import com.nexus.fulfillment.dto.common.PublicProductSkuResponse;
 import com.nexus.fulfillment.dto.common.SkuResponse;
 import com.nexus.fulfillment.dto.seller.CreateSkuRequest;
 import com.nexus.fulfillment.entity.Inventory;
@@ -23,8 +24,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 /** SKU — phục vụ FR-05 (tạo product kèm SKU + tồn kho ban đầu) và FR-13. */
 @Service
@@ -152,6 +156,31 @@ public class SkuServiceImpl implements SkuService {
 
     private int nvl(Integer value) {
         return value == null ? 0 : value;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<PublicProductSkuResponse> listPublicByProduct(UUID productId) {
+        List<Sku> skus = skuRepository.findAllByProductIdOrderByCreatedAtAsc(productId);
+        if (skus.isEmpty()) {
+            return List.of();
+        }
+        List<UUID> skuIds = skus.stream().map(Sku::getId).toList();
+        Map<UUID, Integer> availableBySku = inventoryRepository.findAllBySku_IdIn(skuIds).stream()
+                .collect(Collectors.groupingBy(
+                        inv -> inv.getSku().getId(),
+                        Collectors.summingInt(inv -> nvl(inv.getAvailableQuantity()))
+                ));
+        return skus.stream()
+                .map(sku -> new PublicProductSkuResponse(
+                        sku.getId(),
+                        sku.getProductId(),
+                        sku.getSkuCode(),
+                        sku.getName(),
+                        sku.getPrice(),
+                        availableBySku.getOrDefault(sku.getId(), 0)
+                ))
+                .toList();
     }
 
     private InventoryStatus resolveStatus(int availableQuantity) {
