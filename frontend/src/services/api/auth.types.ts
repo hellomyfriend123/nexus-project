@@ -4,3 +4,4 @@ export interface MeResponse { userId: string; username?: string; email: string; 
 export interface LoginResponse extends Omit<MeResponse, 'status'> { accessToken: string; tokenType: string; expiresAt: string; }
 export interface RegisterInput { username: string; fullName: string; email: string; phone: string; password: string; confirmPassword: string; role: AuthRole; }
 export type RegisterErrors = Partial<Record<Exclude<keyof RegisterInput, 'role'>, string>>;
+export interface ForgotPasswordResponse { message: string; resetToken: string | null; tokenExpiresAt: string | null; }

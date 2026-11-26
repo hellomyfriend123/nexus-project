@@ -1,4 +1,4 @@
-import type { AuthRole, LoginInput, LoginResponse, MeResponse, RegisterInput } from './auth.types';
+import type { AuthRole, ForgotPasswordResponse, LoginInput, LoginResponse, MeResponse, RegisterInput } from './auth.types';
 import { AuthApiError } from './auth.error';
 import { beginSessionRevision, getSessionRevision, clearSession, clearSessionForAuthorization, getSession, saveSession, sessionChanged, storage } from '../auth/session';
 export { AuthApiError } from './auth.error';
@@ -117,6 +117,31 @@ export async function changePassword(
     signal,
     headers: { Authorization: 'Bearer ' + session.accessToken },
     body: JSON.stringify({ currentPassword, newPassword, confirmPassword }),
+  });
+}
+
+export async function requestPasswordReset(email: string, signal?: AbortSignal): Promise<ForgotPasswordResponse> {
+  const response = await request<unknown>('/forgot-password', {
+    method: 'POST',
+    signal,
+    body: JSON.stringify({ email: email.trim() }),
+  });
+  if (!response || typeof response !== 'object' || typeof (response as Record<string, unknown>).message !== 'string') {
+    throw new AuthApiError(0, 'Phản hồi máy chủ không hợp lệ.');
+  }
+  const body = response as Record<string, unknown>;
+  return {
+    message: body.message as string,
+    resetToken: typeof body.resetToken === 'string' ? body.resetToken : null,
+    tokenExpiresAt: typeof body.tokenExpiresAt === 'string' ? body.tokenExpiresAt : null,
+  };
+}
+
+export async function resetPassword(token: string, newPassword: string, signal?: AbortSignal): Promise<void> {
+  await request<void>('/reset-password', {
+    method: 'POST',
+    signal,
+    body: JSON.stringify({ token: token.trim(), newPassword }),
   });
 }
 

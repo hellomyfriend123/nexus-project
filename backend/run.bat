@@ -19,6 +19,5 @@ echo =====================================================================
 echo  Swagger UI se mo tai: http://localhost:8080/swagger-ui.html
 echo  Dang chay backend... (nhan Ctrl+C de dung)
 echo =====================================================================
-call mvn -f pom.xml -DskipTests install -pl "!:nexus-app"
-call mvn -f nexus-app\pom.xml spring-boot:run
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0run.ps1"
 pause

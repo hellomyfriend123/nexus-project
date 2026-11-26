@@ -143,3 +143,38 @@ test('real API adapter: payloads, errors, persistence, expiry, abort and logout'
     await server.close();
   }
 });
+
+test('password reset API: request token and submit new password', async () => {
+  const server = await createServer({ server: { middlewareMode: true, hmr: false }, appType: 'custom' });
+  const originalFetch = globalThis.fetch;
+  try {
+    const api = await server.ssrLoadModule('/src/features/auth/services/auth.api.ts');
+    let last;
+    globalThis.fetch = async (url, options) => {
+      last = { url, options };
+      return Response.json({
+        message: 'Check your email.',
+        resetToken: 'reset-token',
+        tokenExpiresAt: '2026-11-26T09:00:00Z',
+      });
+    };
+    assert.deepEqual(await api.requestPasswordReset('  test@example.com  '), {
+      message: 'Check your email.',
+      resetToken: 'reset-token',
+      tokenExpiresAt: '2026-11-26T09:00:00Z',
+    });
+    assert.ok(last.url.endsWith('/api/v1/auth/forgot-password'));
+    assert.deepEqual(JSON.parse(last.options.body), { email: 'test@example.com' });
+
+    globalThis.fetch = async (url, options) => {
+      last = { url, options };
+      return new Response(null, { status: 204 });
+    };
+    await api.resetPassword(' reset-token ', 'new-password');
+    assert.ok(last.url.endsWith('/api/v1/auth/reset-password'));
+    assert.deepEqual(JSON.parse(last.options.body), { token: 'reset-token', newPassword: 'new-password' });
+  } finally {
+    globalThis.fetch = originalFetch;
+    await server.close();
+  }
+});

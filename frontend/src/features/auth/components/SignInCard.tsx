@@ -6,7 +6,7 @@ import SocialSignIn from './SocialSignIn';
 import '../styles/sign-in-card.css';
 
 function SignInCard() {
-  const { role, setRole, identifier, setIdentifier, password, setPassword, remember, setRemember, shown, setShown, caps, setCaps, phase, errors, notice, setNotice, shake, setShake, passwordRef, identifierRef, backRef, busy, welcome, navigate, clearFeedback, handleSubmit, resetAccount, signInWithGoogle } = useSignIn();
+  const { role, setRole, identifier, setIdentifier, password, setPassword, remember, setRemember, shown, setShown, caps, setCaps, phase, errors, notice, shake, setShake, passwordRef, identifierRef, backRef, busy, welcome, navigate, clearFeedback, handleSubmit, resetAccount, signInWithGoogle } = useSignIn();
 
   return (
     <section
@@ -125,9 +125,7 @@ function SignInCard() {
         <div className="u062-row">
           <button
             type="button"
-            onClick={() =>
-              setNotice('Quên mật khẩu chưa được triển khai trong bản UI này.')
-            }
+            onClick={() => navigate('/forgot-password')}
           >
             Quên mật khẩu?
           </button>
