@@ -6,6 +6,7 @@ interface CheckoutConfirmationProps {
   open: boolean;
   submitting?: boolean;
   itemCount: number;
+  sellerCount?: number;
   total: number;
   paymentId?: PaymentMethodId;
   onCancel: () => void;
@@ -13,7 +14,7 @@ interface CheckoutConfirmationProps {
 }
 
 /** Confirmation submits a backend order (COD or VNPAY Sandbox). */
-export default function CheckoutConfirmation({ open, submitting = false, itemCount, total, paymentId = 'cod', onCancel, onConfirm }: CheckoutConfirmationProps) {
+export default function CheckoutConfirmation({ open, submitting = false, itemCount, sellerCount = 1, total, paymentId = 'cod', onCancel, onConfirm }: CheckoutConfirmationProps) {
   return (
     <Modal show={open} onHide={() => { if (!submitting) onCancel(); }} centered aria-labelledby="checkout-confirm-title">
       <Modal.Header closeButton={!submitting} closeLabel="Đóng xác nhận đơn hàng">
@@ -28,7 +29,9 @@ export default function CheckoutConfirmation({ open, submitting = false, itemCou
           <dt>Tổng tạm tính</dt><dd className="mb-0 fw-bold text-primary">{formatVnd(total)}</dd>
         </dl>
         <p className="alert alert-info small mb-0">
-          {paymentId === 'vnpay'
+          {sellerCount > 1
+            ? `Đơn hàng sẽ được tách thành ${sellerCount} đơn riêng theo từng người bán. Hiện tại checkout nhiều người bán hỗ trợ COD.`
+            : paymentId === 'vnpay'
             ? 'Thanh toán trực tuyến qua cổng VNPAY Sandbox. Sau khi tạo đơn, cửa sổ nhập thẻ NCB & OTP thử nghiệm sẽ hiển thị.'
             : 'Thanh toán khi nhận hàng (COD). Tổng tiền và phí giao hàng được xác nhận khi tạo đơn.'}
         </p>

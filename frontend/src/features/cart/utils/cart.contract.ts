@@ -19,9 +19,8 @@ export function validateCheckoutAddress(input: { receiverName: string; receiverP
   return null;
 }
 
-/** CheckoutServiceImpl.resolveSingleSellerId supports exactly one seller per checkout. */
+/** Checkout accepts mixed sellers and creates one order per seller. */
 export function validateCheckoutCart(cart: CommerceCart): string | null {
   if (!cart.items.length) return 'Giỏ hàng đang trống.';
-  if (new Set(cart.items.map(item => item.sellerId)).size > 1) return 'Máy chủ chỉ hỗ trợ một người bán trong mỗi lần đặt hàng. Vui lòng tách giỏ hàng trước khi tiếp tục.';
   return null;
 }

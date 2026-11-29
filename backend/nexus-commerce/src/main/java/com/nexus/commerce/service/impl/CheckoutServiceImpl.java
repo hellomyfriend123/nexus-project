@@ -1,5 +1,6 @@
 package com.nexus.commerce.service.impl;
 
+import com.nexus.common.event.OrderCreatedEvent;
 import com.nexus.commerce.dto.buyer.CheckoutRequest;
 import com.nexus.commerce.dto.buyer.OrderResponse;
 import com.nexus.commerce.entity.Cart;
@@ -10,6 +11,7 @@ import com.nexus.commerce.entity.OrderItem;
 import com.nexus.commerce.enums.CartStatus;
 import com.nexus.commerce.enums.OrderStatus;
 import com.nexus.commerce.enums.OrderType;
+import com.nexus.commerce.enums.PaymentMethod;
 import com.nexus.commerce.mapper.CartMapper;
 import com.nexus.commerce.mapper.MoneyUtils;
 import com.nexus.commerce.mapper.OrderMapper;
@@ -21,27 +23,31 @@ import com.nexus.commerce.service.CheckoutService;
 import com.nexus.commerce.service.PromotionService;
 import com.nexus.common.exception.BusinessException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.math.BigInteger;
 import java.security.SecureRandom;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
-import java.util.LinkedHashSet;
+import java.util.Comparator;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 /**
  * Cài đặt checkout — FR-19 (đặt hàng) và FR-22 (sinh Order + OrderItem).
  *
- * <p><b>Giới hạn MVP:</b> một đơn chỉ thuộc MỘT Seller. Nếu giỏ có hàng của nhiều Seller,
- * checkout bị chặn bằng {@code BusinessException} (thông báo ghi rõ đây là giới hạn của MVP).
- * Hệ quả là Buyer phải tách giỏ theo Seller — ghi nhận để làm ở giai đoạn business logic
- * (tách đơn theo Seller khi có yêu cầu).</p>
+ * <p>Một lần checkout tạo một đơn riêng cho mỗi Seller để tương thích với luồng quản lý đơn của Seller.
+ * Mã giảm giá được tính một lần trên tổng tiền hàng và chia theo tỷ trọng giữa các đơn.</p>
  *
  * <p><b>Công thức tiền:</b> {@code totalAmount = subtotal - discount + shippingFee}, mọi bước
  * làm tròn {@code setScale(2, HALF_UP)}.</p>
@@ -67,9 +73,10 @@ public class CheckoutServiceImpl implements CheckoutService {
     private final OrderRepository orderRepository;
     private final OrderItemRepository orderItemRepository;
     private final PromotionService promotionService;
+    private final ApplicationEventPublisher eventPublisher;
 
     @Override
-    public OrderResponse checkout(UUID buyerId, CheckoutRequest request) {
+    public List<OrderResponse> checkout(UUID buyerId, CheckoutRequest request) {
         if (request == null) {
             throw new BusinessException("Thiếu dữ liệu checkout");
         }
@@ -77,12 +84,16 @@ public class CheckoutServiceImpl implements CheckoutService {
         Cart cart = cartRepository.findByBuyerIdAndStatus(buyerId, CartStatus.ACTIVE)
                 .orElseThrow(() -> new BusinessException("Buyer chưa có giỏ hàng đang hoạt động để thanh toán"));
 
-        List<CartItem> cartItems = cartItemRepository.findAllByCartId(cart.getId());
-        if (cartItems.isEmpty()) {
+        List<CartItem> allCartItems = cartItemRepository.findAllByCartId(cart.getId());
+        if (allCartItems.isEmpty()) {
             throw new BusinessException("Giỏ hàng đang trống, không thể đặt hàng");
         }
+        List<CartItem> cartItems = selectCheckoutItems(allCartItems, request.cartItemIds());
 
-        UUID sellerId = resolveSingleSellerId(cartItems);
+        Map<UUID, List<CartItem>> itemsBySeller = groupItemsBySeller(cartItems);
+        if (itemsBySeller.size() > 1 && request.paymentMethod() != PaymentMethod.COD) {
+            throw new BusinessException("Checkout nhiều Seller hiện chỉ hỗ trợ thanh toán COD");
+        }
 
         // Snapshot dòng hàng: tên và giá được chốt tại thời điểm đặt.
         // TODO (business logic): giá và tên sản phẩm phải lấy từ Catalog; kiểm tra tồn kho phải gọi Fulfillment.
@@ -98,47 +109,65 @@ public class CheckoutServiceImpl implements CheckoutService {
 
         // TODO (business logic): phí vận chuyển phải lấy từ Fulfillment (theo kho/địa chỉ).
         //       Giai đoạn CRUD chưa nối module nên tạm để 0.00.
-        BigDecimal shippingFee = BigDecimal.ZERO.setScale(MoneyUtils.SCALE);
-        BigDecimal totalAmount = MoneyUtils.money(subtotal.subtract(discount).add(shippingFee));
+        Map<UUID, BigDecimal> discountBySeller = allocateDiscount(itemsBySeller, subtotal, discount);
+        List<OrderResponse> responses = new ArrayList<>(itemsBySeller.size());
 
-        Order order = Order.builder()
-                .orderNumber(generateOrderNumber())
-                .buyerId(buyerId)
-                .sellerId(sellerId)
-                .orderType(OrderType.DIRECT)
-                .status(OrderStatus.PENDING)
-                .subtotal(subtotal)
-                .discount(discount)
-                .shippingFee(shippingFee)
-                .totalAmount(totalAmount)
-                .shippingAddress(request.shippingAddress())
-                .receiverName(request.receiverName())
-                .receiverPhone(request.receiverPhone())
-                .discountCode(appliedCode == null ? null : appliedCode.getCode())
-                .build();
-        Order savedOrder = orderRepository.save(order);
+        for (Map.Entry<UUID, List<CartItem>> entry : itemsBySeller.entrySet()) {
+            UUID sellerId = entry.getKey();
+            List<CartItem> sellerItems = entry.getValue();
+            BigDecimal sellerSubtotal = CartMapper.calculateSubtotal(sellerItems);
+            BigDecimal sellerDiscount = discountBySeller.get(sellerId);
+            BigDecimal shippingFee = BigDecimal.ZERO.setScale(MoneyUtils.SCALE);
+            BigDecimal sellerTotal = MoneyUtils.money(sellerSubtotal.subtract(sellerDiscount).add(shippingFee));
 
-        List<OrderItem> orderItems = new ArrayList<>(cartItems.size());
-        for (CartItem cartItem : cartItems) {
-            orderItems.add(OrderItem.builder()
-                    .orderId(savedOrder.getId())
-                    .productId(cartItem.getProductId())
-                    .skuId(cartItem.getSkuId())
-                    .sellerId(cartItem.getSellerId())
-                    // Snapshot tên sản phẩm: Catalog chưa được nối nên dùng tạm productId làm nhãn hiển thị.
-                    // TODO (business logic): giá và tên sản phẩm phải lấy từ Catalog; kiểm tra tồn kho phải gọi Fulfillment.
-                    //       Hiện nhận từ request để phục vụ giai đoạn CRUD.
-                    .productNameSnapshot(resolveProductNameSnapshot(cartItem))
-                    .skuCodeSnapshot(null)
-                    .quantity(cartItem.getQuantity())
-                    .unitPrice(MoneyUtils.money(cartItem.getUnitPrice()))
-                    .subtotal(MoneyUtils.money(cartItem.lineTotal()))
-                    .build());
+            Order order = Order.builder()
+                    .orderNumber(generateOrderNumber())
+                    .buyerId(buyerId)
+                    .sellerId(sellerId)
+                    .orderType(OrderType.DIRECT)
+                    .status(OrderStatus.PENDING)
+                    .subtotal(sellerSubtotal)
+                    .discount(sellerDiscount)
+                    .shippingFee(shippingFee)
+                    .totalAmount(sellerTotal)
+                    .shippingAddress(request.shippingAddress())
+                    .receiverName(request.receiverName())
+                    .receiverPhone(request.receiverPhone())
+                    .discountCode(appliedCode == null ? null : appliedCode.getCode())
+                    .build();
+            Order savedOrder = orderRepository.save(order);
+
+            List<OrderItem> orderItems = new ArrayList<>(sellerItems.size());
+            for (CartItem cartItem : sellerItems) {
+                orderItems.add(OrderItem.builder()
+                        .orderId(savedOrder.getId())
+                        .productId(cartItem.getProductId())
+                        .skuId(cartItem.getSkuId())
+                        .sellerId(cartItem.getSellerId())
+                        // Snapshot name remains productId until the catalog checkout integration is added.
+                        .productNameSnapshot(resolveProductNameSnapshot(cartItem))
+                        .skuCodeSnapshot(null)
+                        .quantity(cartItem.getQuantity())
+                        .unitPrice(MoneyUtils.money(cartItem.getUnitPrice()))
+                        .subtotal(MoneyUtils.money(cartItem.lineTotal()))
+                        .build());
+            }
+            orderItemRepository.saveAll(orderItems);
+            eventPublisher.publishEvent(new OrderCreatedEvent(
+                    buyerId, sellerId, savedOrder.getId(), savedOrder.getOrderNumber()));
+            responses.add(OrderMapper.toResponse(savedOrder, orderItems));
         }
-        orderItemRepository.saveAll(orderItems);
 
-        // FR-19: giỏ đã chuyển thành đơn ⇒ không dùng lại nữa.
-        cart.setStatus(CartStatus.CONVERTED);
+        // Keep unchecked rows in the active cart for a later checkout.
+        if (cartItems.size() == allCartItems.size()) {
+            cart.setStatus(CartStatus.CONVERTED);
+        } else {
+            cartItemRepository.deleteAll(cartItems);
+            List<CartItem> remainingItems = allCartItems.stream()
+                    .filter(item -> !cartItems.contains(item))
+                    .toList();
+            cart.setSubtotal(CartMapper.calculateSubtotal(remainingItems));
+        }
         cartRepository.save(cart);
 
         // FR-20/48: chỉ tăng lượt dùng khi checkout thành công.
@@ -146,31 +175,80 @@ public class CheckoutServiceImpl implements CheckoutService {
             promotionService.registerUsage(appliedCode);
         }
 
-        return OrderMapper.toResponse(savedOrder, orderItems);
+        return List.copyOf(responses);
     }
 
     // ------------------------------------------------------------------ nội bộ
 
-    /**
-     * Giới hạn MVP: mỗi đơn chỉ một Seller. Giỏ có nhiều Seller ⇒ chặn và nói rõ lý do.
-     */
-    private UUID resolveSingleSellerId(List<CartItem> cartItems) {
-        Set<UUID> sellerIds = new LinkedHashSet<>();
-        for (CartItem item : cartItems) {
-            if (item.getSellerId() != null) {
-                sellerIds.add(item.getSellerId());
-            }
+    private List<CartItem> selectCheckoutItems(List<CartItem> allCartItems, List<UUID> requestedIds) {
+        if (requestedIds == null) {
+            return allCartItems;
         }
-        if (sellerIds.isEmpty()) {
+        if (requestedIds.isEmpty()) {
+            throw new BusinessException("Vui lòng chọn ít nhất một sản phẩm để đặt hàng");
+        }
+
+        Set<UUID> uniqueIds = new HashSet<>(requestedIds);
+        List<CartItem> selectedItems = allCartItems.stream()
+                .filter(item -> uniqueIds.contains(item.getId()))
+                .toList();
+        if (uniqueIds.size() != requestedIds.size() || selectedItems.size() != requestedIds.size()) {
+            throw new BusinessException("Một hoặc nhiều sản phẩm được chọn không còn trong giỏ hàng");
+        }
+        return selectedItems;
+    }
+
+    private Map<UUID, List<CartItem>> groupItemsBySeller(List<CartItem> cartItems) {
+        Map<UUID, List<CartItem>> itemsBySeller = new LinkedHashMap<>();
+        for (CartItem item : cartItems) {
+            if (item.getSellerId() == null) {
+                throw new BusinessException("Không xác định được Seller của một sản phẩm trong giỏ hàng");
+            }
+            itemsBySeller.computeIfAbsent(item.getSellerId(), ignored -> new ArrayList<>()).add(item);
+        }
+        if (itemsBySeller.isEmpty()) {
             throw new BusinessException("Không xác định được Seller của các sản phẩm trong giỏ hàng");
         }
-        if (sellerIds.size() > 1) {
-            throw new BusinessException(
-                    "Giỏ hàng có sản phẩm từ nhiều Seller. Đây là giới hạn của MVP (mỗi đơn chỉ thuộc một Seller) — "
-                            + "vui lòng tách giỏ hàng theo từng Seller rồi đặt hàng lại.");
-        }
-        return sellerIds.iterator().next();
+
+        return itemsBySeller;
     }
+
+    /**
+     * Chia discount theo tỷ trọng tiền hàng, dùng phép chia nguyên theo đơn vị 0.01 để tổng phần
+     * giảm của các đơn luôn bằng đúng discount đã xác nhận cho toàn giỏ.
+     */
+    private Map<UUID, BigDecimal> allocateDiscount(
+            Map<UUID, List<CartItem>> itemsBySeller, BigDecimal subtotal, BigDecimal discount) {
+        Map<UUID, BigDecimal> allocated = new LinkedHashMap<>();
+        if (discount.signum() == 0) {
+            itemsBySeller.keySet().forEach(sellerId ->
+                    allocated.put(sellerId, BigDecimal.ZERO.setScale(MoneyUtils.SCALE)));
+            return allocated;
+        }
+        BigInteger totalUnits = subtotal.movePointRight(MoneyUtils.SCALE).toBigIntegerExact();
+        BigInteger discountUnits = discount.movePointRight(MoneyUtils.SCALE).toBigIntegerExact();
+        List<DiscountShare> shares = new ArrayList<>(itemsBySeller.size());
+        BigInteger allocatedUnits = BigInteger.ZERO;
+
+        for (Map.Entry<UUID, List<CartItem>> entry : itemsBySeller.entrySet()) {
+            BigDecimal sellerSubtotal = CartMapper.calculateSubtotal(entry.getValue());
+            BigInteger sellerUnits = sellerSubtotal.movePointRight(MoneyUtils.SCALE).toBigIntegerExact();
+            BigInteger[] share = discountUnits.multiply(sellerUnits).divideAndRemainder(totalUnits);
+            shares.add(new DiscountShare(entry.getKey(), share[0], share[1]));
+            allocatedUnits = allocatedUnits.add(share[0]);
+        }
+
+        int remainingUnits = discountUnits.subtract(allocatedUnits).intValueExact();
+        shares.sort(Comparator.comparing(DiscountShare::remainder).reversed());
+        for (int index = 0; index < shares.size(); index++) {
+            DiscountShare share = shares.get(index);
+            BigInteger shareUnits = share.units().add(index < remainingUnits ? BigInteger.ONE : BigInteger.ZERO);
+            allocated.put(share.sellerId(), new BigDecimal(shareUnits, MoneyUtils.SCALE));
+        }
+        return allocated;
+    }
+
+    private record DiscountShare(UUID sellerId, BigInteger units, BigInteger remainder) { }
 
     /**
      * Sinh mã đơn dạng {@code ORD-yyyyMMdd-XXXXXX}, kiểm tra trùng trong DB.

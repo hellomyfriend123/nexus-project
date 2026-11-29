@@ -181,6 +181,10 @@ export async function listAuctionSummaries(query: URLSearchParams, signal?: Abor
  }
  return adaptApiPage(await api('/api/v1/auction/auctions?' + query, { signal }), adaptAuction);
 }
+export async function listParticipatedAuctions(page = 0, size = 10, signal?: AbortSignal): Promise<PageResponse<Auction>> {
+ const query = new URLSearchParams({ page: String(page), size: String(size) });
+ return adaptApiPage(await api('/api/v1/buyer/auction/auctions?' + query, { signal }), adaptAuction);
+}
 export async function listAuctions(query: URLSearchParams, signal?: AbortSignal): Promise<PageResponse<Listing>> {
  const page = await listAuctionSummaries(query, signal);
  const content = await Promise.all(page.content.map(async auction => ({ ...await getCatalogProduct(auction.productId, signal), auction })));

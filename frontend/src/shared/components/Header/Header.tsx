@@ -39,6 +39,30 @@ export default function Header() {
   useEffect(() => {
     let controller: AbortController | undefined;
     let cartController: AbortController | undefined;
+    let notificationController: AbortController | undefined;
+    const loadNotifications = (current: LoginResponse | null) => {
+      notificationController?.abort();
+      if (!current) {
+        setNotifications([]);
+        setUnreadCount(0);
+        setNotificationError('');
+        return;
+      }
+      setNotificationError('');
+      notificationController = new AbortController();
+      const signal = notificationController.signal;
+      Promise.all([headerApi.notifications(signal), headerApi.unreadCount(signal)]).then(([page, count]) => {
+        if (!signal.aborted && getSession()?.accessToken === current.accessToken) {
+          setNotifications(page.content);
+          setUnreadCount(count);
+          setNotificationError('');
+        }
+      }).catch(error => {
+        if (!signal.aborted && getSession()?.accessToken === current.accessToken) {
+          setNotificationError(apiErrorMessage(error));
+        }
+      });
+    };
     const loadCart = () => {
       cartController?.abort();
       const current = getSession();
@@ -58,22 +82,29 @@ export default function Header() {
       const current = getSession();
       setSession(current); setOpen(null); setCartCount(null); setNotifications([]); setUnreadCount(0); setNotificationError('');
       loadCart();
+      loadNotifications(current);
       if (!current) return;
       const accept = <T,>(callback: (value: T) => void) => (value: T) => {
         if (!signal.aborted && getSession()?.accessToken === current.accessToken) callback(value);
       };
       me(signal).then(accept(profile => setSession(latest => latest ? { ...latest, ...profile } : null))).catch(() => {});
-      Promise.all([headerApi.notifications(signal), headerApi.unreadCount(signal)]).then(accept(([page, count]) => {
-        setNotifications(page.content); setUnreadCount(count);
-      })).catch(error => { if (!signal.aborted) setNotificationError(apiErrorMessage(error)); });
     };
+    const refreshNotifications = () => {
+      const current = getSession();
+      if (current) loadNotifications(current);
+    };
+    const notificationPoll = window.setInterval(refreshNotifications, 30_000);
     load();
     window.addEventListener('nexus:cart-changed', loadCart);
+    window.addEventListener('nexus:notifications-changed', refreshNotifications);
     window.addEventListener('nexus:session-changed', load);
     window.addEventListener('storage', load);
     return () => {
       controller?.abort(); cartController?.abort();
+      notificationController?.abort();
+      window.clearInterval(notificationPoll);
       window.removeEventListener('nexus:cart-changed', loadCart);
+      window.removeEventListener('nexus:notifications-changed', refreshNotifications);
       window.removeEventListener('nexus:session-changed', load);
       window.removeEventListener('storage', load);
     };
@@ -146,7 +177,7 @@ export default function Header() {
         </form>
         <div className="nexus-header-actions">
           {session && <div className="nexus-popover-anchor">
-            <button ref={notificationButton} className="nexus-icon-button" type="button" aria-label={`Thông báo${unreadCount ? `, ${unreadCount} chưa đọc` : ''}`} aria-expanded={open === 'notifications'} aria-controls="header-notifications" onClick={() => setOpen(open === 'notifications' ? null : 'notifications')}>
+            <button ref={notificationButton} className="nexus-icon-button" type="button" aria-label={`Thông báo${unreadCount ? `, ${unreadCount} chưa đọc` : ''}`} aria-expanded={open === 'notifications'} aria-controls="header-notifications" onClick={() => { const opening = open !== 'notifications'; setOpen(opening ? 'notifications' : null); if (opening) window.dispatchEvent(new Event('nexus:notifications-changed')); }}>
               <i className="bi bi-bell" aria-hidden="true" />{unreadCount > 0 && <span className="nexus-count">{unreadCount > 99 ? '99+' : unreadCount}</span>}
             </button>
             {open === 'notifications' && <section id="header-notifications" className="nexus-popover nexus-notifications" aria-label="Thông báo">

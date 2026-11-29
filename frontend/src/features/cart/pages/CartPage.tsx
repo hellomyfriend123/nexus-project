@@ -19,7 +19,7 @@ function SessionCart() {
   const cart = useCart();
   return <main className="nx-cart-page">
     {cart.addressOpen && <ShippingAddressDialog address={cart.deliveryAddress} onClose={cart.closeAddress} onSave={cart.saveAddress} />}
-    <CheckoutConfirmation open={cart.checkoutOpen} submitting={cart.checkoutSubmitting} itemCount={cart.itemCount} total={cart.totals.total} paymentId={cart.paymentId} onCancel={cart.cancelCheckout} onConfirm={cart.confirmCheckout} />
+    <CheckoutConfirmation open={cart.checkoutOpen} submitting={cart.checkoutSubmitting} itemCount={cart.selectedItemCount} sellerCount={cart.selectedSellerCount} total={cart.totals.total} paymentId={cart.paymentId} onCancel={cart.cancelCheckout} onConfirm={cart.confirmCheckout} />
     {cart.vnpayOrder && (
       <VNPaySandboxModal
         orderId={cart.vnpayOrder.id}
@@ -34,13 +34,13 @@ function SessionCart() {
       {cart.loading ? <p role="status">Đang tải giỏ hàng…</p> : cart.loadError ? <p role="alert">{cart.loadError}</p> : !cart.items.length ? <CartEmptyState /> : <div className="nx-cart-layout">
         <div className="nx-cart-main">
           <section className="nx-cart-section" aria-labelledby="cart-items-title">
-            <header className="nx-cart-section-head"><h2 id="cart-items-title">Sản phẩm <span className="nx-cart-section-count">{cart.itemCount}</span></h2></header>
+            <header className="nx-cart-section-head"><h2 id="cart-items-title">Sản phẩm <span className="nx-cart-section-count">{cart.itemCount}</span></h2><label className="nx-cart-select-all"><input type="checkbox" checked={cart.allItemsSelected} ref={element => { if (element) element.indeterminate = cart.someItemsSelected; }} onChange={cart.handleSelectAll} />Chọn tất cả</label></header>
             {cart.sellerGroups.map((group, index) => <section className="nx-cart-seller-group" key={group.sellerId} aria-label={`Nhóm người bán ${index + 1}`}>
               <h3 className="nx-cart-seller-title">Người bán {index + 1}</h3>
-              <div className="nx-cart-items">{group.items.map(item => <CartItemRow key={item.id} item={item} onQuantityChange={cart.handleQuantityChange} onRemove={cart.handleRemove} onRetry={cart.handleRetry} />)}</div>
+              <div className="nx-cart-items">{group.items.map(item => <CartItemRow key={item.id} item={item} selected={cart.selectedItemIds.has(item.id)} onSelectionChange={cart.handleSelectionChange} onQuantityChange={cart.handleQuantityChange} onRemove={cart.handleRemove} onRetry={cart.handleRetry} />)}</div>
             </section>)}
-            {cart.multipleSellers && <p className="nx-cart-seller-warning" role="status">Giỏ hàng có sản phẩm từ nhiều người bán. Để đặt hàng, hãy giữ lại một nhóm và xóa sản phẩm trong các nhóm còn lại. Các sản phẩm bị xóa sẽ không được giữ trong giỏ.</p>}
-            <p className="nx-cart-section-note">Mỗi đơn hàng hỗ trợ sản phẩm từ một người bán.</p>
+            {cart.multipleSelectedSellers && <p className="nx-cart-seller-warning" role="status">Các sản phẩm đã chọn thuộc nhiều người bán. Khi xác nhận, hệ thống sẽ tạo một đơn riêng cho mỗi người bán; hiện chỉ hỗ trợ COD cho giỏ nhiều người bán.</p>}
+            <p className="nx-cart-section-note">Các sản phẩm từ cùng một người bán sẽ được gộp vào cùng đơn hàng.</p>
           </section>
           <section className="nx-cart-section" aria-labelledby="cart-address-title">
             <header className="nx-cart-section-head"><h2 id="cart-address-title">Địa chỉ nhận hàng</h2><button type="button" className="nx-cart-section-action" onClick={cart.handleChangeAddress}>Thay đổi</button></header>
@@ -78,6 +78,7 @@ function SessionCart() {
                   name="paymentMethod"
                   className="form-check-input mt-1"
                   checked={cart.paymentId === 'vnpay'}
+                  disabled={cart.multipleSelectedSellers}
                   onChange={() => cart.setPaymentId('vnpay')}
                 />
                 <div className="flex-grow-1">
@@ -99,7 +100,7 @@ function SessionCart() {
             </div>
           </section>
         </div>
-        <aside className="nx-cart-summary-col"><OrderSummary totals={cart.totals} voucher={cart.voucher} voucherInput={cart.voucherInput} hasItems={cart.items.length > 0} blockedReason={cart.multipleSellers ? 'Chỉ có thể đặt sản phẩm của một người bán mỗi lần.' : undefined} preparing={cart.checkoutPreparing} paymentId={cart.paymentId} onVoucherInput={cart.setVoucherInput} onApplyVoucher={cart.handleApplyVoucher} onClearVoucher={cart.handleClearVoucher} onCheckout={cart.handleCheckout} /></aside>
+        <aside className="nx-cart-summary-col"><OrderSummary totals={cart.totals} voucher={cart.voucher} voucherInput={cart.voucherInput} hasItems={cart.selectedItems.length > 0} blockedReason={cart.multipleSelectedSellers && cart.paymentId === 'vnpay' ? 'Giỏ hàng có nhiều người bán hiện chỉ hỗ trợ COD. Hãy chọn thanh toán khi nhận hàng.' : undefined} preparing={cart.checkoutPreparing} paymentId={cart.paymentId} onVoucherInput={cart.setVoucherInput} onApplyVoucher={cart.handleApplyVoucher} onClearVoucher={cart.handleClearVoucher} onCheckout={cart.handleCheckout} /></aside>
       </div>}
     </div>
   </main>;

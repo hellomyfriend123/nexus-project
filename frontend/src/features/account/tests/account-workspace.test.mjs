@@ -104,20 +104,20 @@ test('account sidebar marks exactly one section active, including hub sections s
   } finally { await server.close(); }
 });
 
-test('blocked account sections report the missing endpoint and offer no save control', async () => {
+test('password page requires login and buyer auctions page exposes its authenticated UI', async () => {
   const server = await createServer({ server: { middlewareMode: true, hmr: false, ws: false }, appType: 'custom' });
   try {
     const { default: PasswordPage } = await server.ssrLoadModule('/src/features/account/pages/PasswordPage.tsx');
     const { default: BuyerAuctionsPage } = await server.ssrLoadModule('/src/features/account/pages/BuyerAuctionsPage.tsx');
     const password = render(createElement(PasswordPage));
-    assert.match(password, /Tính năng chưa được hỗ trợ/);
-    assert.match(password, /\/api\/v1\/auth\/change-password/);
+    assert.match(password, /Vui lòng đăng nhập để đổi mật khẩu/);
     // No form means no way to type a password into a control that cannot persist it.
     assert.doesNotMatch(password, /<input|<form|Lưu mật khẩu|Đang lưu/);
 
     const auctions = render(createElement(BuyerAuctionsPage));
-    assert.match(auctions, /Tính năng chưa được hỗ trợ/);
-    assert.doesNotMatch(auctions, /<form|Đang lưu/);
+    assert.match(auctions, /Đấu giá đã tham gia/);
+    assert.match(auctions, /Đăng nhập để xem các phiên đấu giá/);
+    assert.doesNotMatch(auctions, /Tính năng chưa được hỗ trợ/);
   } finally { await server.close(); }
 });
 

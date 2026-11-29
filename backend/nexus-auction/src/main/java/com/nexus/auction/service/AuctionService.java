@@ -35,6 +35,12 @@ public interface AuctionService {
     /** FR-29 — Danh sách phiên, lọc theo status + keyword (productId/sellerId). */
     PageResponse<AuctionSummaryResponse> search(String status, String keyword, Pageable pageable);
 
+    /** Seller xem các phiên thuộc về mình. */
+    PageResponse<AuctionSummaryResponse> listBySeller(UUID sellerId, Pageable pageable);
+
+    /** Buyer xem các phiên mà mình đã đặt bid ACCEPTED. */
+    PageResponse<AuctionSummaryResponse> listParticipatedByBuyer(UUID bidderId, Pageable pageable);
+
     /**
      * FR-57 — Admin xem toàn bộ phiên kèm lịch sử bid, có thể lọc theo status + keyword.
      * Truyền {@code null} cho cả hai tham số để lấy toàn bộ.

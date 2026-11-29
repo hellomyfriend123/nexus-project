@@ -2,9 +2,10 @@ import { memo } from 'react';
 import type { CartItem } from '../types/cart';
 import { formatVnd } from '../utils/cart.format';
 import QuantityStepper from '../../../shared/components/QuantityStepper/QuantityStepper';
-interface Props { item: CartItem; onQuantityChange: (id: string, quantity: number) => void; onRemove: (id: string) => void; onRetry?: (id: string) => void }
-function CartItemRow({ item, onQuantityChange, onRemove, onRetry }: Props) {
+interface Props { item: CartItem; selected: boolean; onSelectionChange: (id: string, selected: boolean) => void; onQuantityChange: (id: string, quantity: number) => void; onRemove: (id: string) => void; onRetry?: (id: string) => void }
+function CartItemRow({ item, selected, onSelectionChange, onQuantityChange, onRemove, onRetry }: Props) {
   return <article className="nx-cart-item">
+    <input type="checkbox" className="nx-cart-item-select" aria-label={`Chọn ${item.name}`} checked={selected} onChange={event => onSelectionChange(item.id, event.target.checked)} />
     <div className="nx-cart-item-main"><div className="nx-cart-thumb">{item.image ? <img src={item.image} alt={item.name} /> : <i className="bi bi-image" aria-hidden="true" />}</div>
       <div className="nx-cart-item-body"><h3 className="nx-cart-item-title">{item.name}</h3>{item.variant && <p className="nx-cart-item-meta">Phân loại: {item.variant}</p>}
         <button type="button" className="nx-cart-link-btn nx-cart-link-btn--danger" onClick={() => onRemove(item.id)}>Xóa</button>

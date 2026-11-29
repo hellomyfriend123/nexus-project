@@ -1,5 +1,6 @@
 package com.nexus.commerce.service.impl;
 
+import com.nexus.common.event.OrderCancelledEvent;
 import com.nexus.commerce.dto.buyer.OrderResponse;
 import com.nexus.commerce.dto.buyer.OrderSummaryResponse;
 import com.nexus.commerce.entity.Order;
@@ -13,6 +14,7 @@ import com.nexus.common.exception.BusinessException;
 import com.nexus.common.exception.ForbiddenOperationException;
 import com.nexus.common.exception.ResourceNotFoundException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -37,6 +39,7 @@ public class OrderServiceImpl implements OrderService {
 
     private final OrderRepository orderRepository;
     private final OrderItemRepository orderItemRepository;
+    private final ApplicationEventPublisher eventPublisher;
 
     // ------------------------------------------------------------------ Buyer
 
@@ -61,7 +64,10 @@ public class OrderServiceImpl implements OrderService {
     public OrderResponse cancelByBuyer(UUID buyerId, UUID orderId) {
         Order order = orderRepository.findByIdAndBuyerId(orderId, buyerId)
                 .orElseGet(() -> throwNotFoundOrForbidden(orderId, true));
-        return cancel(order);
+        OrderResponse response = cancel(order);
+        eventPublisher.publishEvent(new OrderCancelledEvent(
+                order.getBuyerId(), order.getSellerId(), order.getId(), order.getOrderNumber()));
+        return response;
     }
 
     // ----------------------------------------------------------------- Seller

@@ -114,6 +114,7 @@ export function useBuyerHub() {
       setOrders(current => current.map(item => item.id === cancelled.id ? { ...item, status: cancelled.status } : item));
       setOrderDetail(current => current?.id === cancelled.id ? cancelled : current);
       setRevision(value => value + 1); notify.success('Đã hủy đơn hàng.');
+      window.dispatchEvent(new Event('nexus:notifications-changed'));
     });
   };
   const rebuy = (summary: CommerceOrderSummary) => void run(async () => {
@@ -156,6 +157,7 @@ export function useBuyerHub() {
       setOrders(current => current.map(item => item.id === payOrder.id ? { ...item, status: 'CONFIRMED' } : item));
       setOrderDetail(current => current?.id === payOrder.id ? { ...current, status: 'CONFIRMED' } : current);
       notify.success(`Thanh toán VNPAY thành công cho đơn ${payOrder.orderNumber}.`);
+      window.dispatchEvent(new Event('nexus:notifications-changed'));
     }
     setRevision(value => value + 1);
   };

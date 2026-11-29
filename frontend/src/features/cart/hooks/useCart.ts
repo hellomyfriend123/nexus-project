@@ -22,6 +22,7 @@ export function useCart() {
   useEffect(() => { scope.activate(); return () => scope.dispose(); }, [scope]);
   const [cart, setCart] = useState<CommerceCart | null>(null);
   const [items, setItems] = useState<CartItem[]>([]);
+  const [selectedItemIds, setSelectedItemIds] = useState<Set<string>>(() => new Set());
   const itemsRef = useRef<CartItem[]>([]);
   itemsRef.current = items;
   const queueRef = useRef<CartMutationQueue | null>(null);
@@ -50,6 +51,11 @@ export function useCart() {
     setCart(data);
     setLoadError('');
     window.dispatchEvent(new Event("nexus:cart-changed"));
+    const previousItems = itemsRef.current;
+    setSelectedItemIds(current => {
+      const previousAllSelected = previousItems.length === 0 || previousItems.every(item => current.has(item.id));
+      return new Set(data.items.filter(line => previousAllSelected || current.has(line.id)).map(line => line.id));
+    });
     const queue = queueRef.current;
     setItems(data.items.map((line, index) => {
       const snapshot = queue?.getSnapshot(line.id);
@@ -76,6 +82,7 @@ export function useCart() {
         onReconciled: (id, quantity, info) => {
           if (!scope.current()) return;
           setItems(current => quantity === 0 ? current.filter(item => item.id !== id) : current.map(item => item.id === id ? { ...item, quantity } : item));
+          if (quantity === 0) setSelectedItemIds(current => { const next = new Set(current); next.delete(id); return next; });
           cartRevision.current++;
           setVoucher(null);
           if (info.reason === 'missing') notify.warning('Sản phẩm không còn trong giỏ hàng.');
@@ -119,11 +126,30 @@ export function useCart() {
     if (!scope.current() || !queue || checkoutLock.current) return;
     cartRevision.current++;
     setItems(current => current.filter(item => item.id !== id));
+    setSelectedItemIds(current => { const next = new Set(current); next.delete(id); return next; });
     setVoucher(null);
     queue.remove(id)
       .then(async () => { if (!scope.current()) return; cartRevision.current++; notify.success('Đã xóa sản phẩm khỏi giỏ hàng.'); await refreshAfterMutation(); })
       .catch(async error => { if (!scope.current()) return; cartRevision.current++; report(error); await refreshAfterMutation(); });
   }, [scope, report, refreshAfterMutation]);
+  const handleSelectionChange = useCallback((id: string, selected: boolean) => {
+    if (!scope.current() || checkoutLock.current || preparingCheckout.current) return;
+    cartRevision.current++;
+    const next = new Set(selectedItemIds);
+    if (selected) next.add(id); else next.delete(id);
+    setSelectedItemIds(next);
+    if (paymentId !== 'cod' && new Set(items.filter(item => next.has(item.id)).map(item => item.sellerName)).size > 1) setPaymentId('cod');
+    setVoucher(null);
+  }, [items, paymentId, scope, selectedItemIds]);
+  const handleSelectAll = useCallback(() => {
+    if (!scope.current() || checkoutLock.current || preparingCheckout.current) return;
+    cartRevision.current++;
+    const allCurrentlySelected = items.length > 0 && items.every(item => selectedItemIds.has(item.id));
+    const next = allCurrentlySelected ? new Set<string>() : new Set(items.map(item => item.id));
+    setSelectedItemIds(next);
+    if (paymentId !== 'cod' && new Set(items.filter(item => next.has(item.id)).map(item => item.sellerName)).size > 1) setPaymentId('cod');
+    setVoucher(null);
+  }, [items, paymentId, scope, selectedItemIds]);
   /** Optimistic: the UI changes immediately; the per-item queue syncs the latest value with the Backend. */
   const handleQuantityChange = useCallback((id: string, quantity: number) => {
     const queue = queueRef.current;
@@ -167,10 +193,17 @@ export function useCart() {
     for (const item of items) groups.set(item.sellerName, [...(groups.get(item.sellerName) ?? []), item]);
     return [...groups].map(([sellerId, lines]) => ({ sellerId, items: lines }));
   }, [items]);
+  const selectedItems = useMemo(() => items.filter(item => selectedItemIds.has(item.id)), [items, selectedItemIds]);
+  const selectedItemCount = selectedItems.reduce((sum, item) => sum + item.quantity, 0);
+  const selectedSellerCount = new Set(selectedItems.map(item => item.sellerName)).size;
+  const multipleSelectedSellers = selectedSellerCount > 1;
+  const allItemsSelected = items.length > 0 && selectedItems.length === items.length;
+  const someItemsSelected = selectedItems.length > 0 && selectedItems.length < items.length;
   const multipleSellers = sellerGroups.length > 1;
-  const totals = useMemo(() => calculateTotals(items, { shippingFee: 0, voucher }), [items, voucher]);
+  const totals = useMemo(() => calculateTotals(selectedItems, { shippingFee: 0, voucher }), [selectedItems, voucher]);
   const handleApplyVoucher = () => void mutate(async () => {
     if (!voucherInput.trim()) { notify.warning('Vui lòng nhập mã giảm giá.'); return; }
+    if (!selectedItems.length) { notify.warning('Vui lòng chọn sản phẩm trước khi áp dụng mã giảm giá.'); return; }
     const queue = queueRef.current;
     if (!queue) return;
     const { ok } = await queue.settle();
@@ -181,7 +214,10 @@ export function useCart() {
     if (!scope.current() || revision !== cartRevision.current) return;
     if (!(await refresh(latest))) return;
     if (!scope.current() || revision !== cartRevision.current) return;
-    const result = await api.discount(voucherInput.trim(), Number(latest.subtotal));
+    const selectedSubtotal = latest.items
+      .filter(line => selectedItemIds.has(line.id))
+      .reduce((sum, line) => sum + Number(line.lineTotal), 0);
+    const result = await api.discount(voucherInput.trim(), selectedSubtotal);
     if (!scope.current() || revision !== cartRevision.current) return;
     setVoucher({ code: result.code, discount: Number(result.discountAmount), description: 'Được xác nhận bởi máy chủ', directOnly: true });
     notify.success('Đã áp dụng mã giảm giá.');
@@ -198,8 +234,8 @@ export function useCart() {
   const handleSupport = () => notify.info('Chat trực tuyến chưa được hỗ trợ.');
   const handleCheckout = async () => {
     if (!scope.current() || mutationLock.current || checkoutLock.current || preparingCheckout.current) return;
-    if (multipleSellers) { notify.warning('Vui lòng giữ sản phẩm của một người bán trước khi đặt hàng.'); return; }
-    if (!items.length) { notify.warning('Giỏ hàng đang trống.'); return; }
+    if (multipleSelectedSellers && paymentId !== 'cod') { notify.warning('Các sản phẩm đã chọn thuộc nhiều người bán; hiện chỉ hỗ trợ thanh toán COD.'); return; }
+    if (!selectedItems.length) { notify.warning('Vui lòng chọn ít nhất một sản phẩm để đặt hàng.'); return; }
     if (paymentId !== 'cod' && paymentId !== 'vnpay') { notify.warning('Thanh toán qua thẻ và MoMo chưa được hỗ trợ. Vui lòng chọn COD hoặc VNPAY Sandbox.'); return; }
     const invalidAddress = validateCheckoutAddress({ receiverName: deliveryAddress.receiverName, receiverPhone: deliveryAddress.phone, shippingAddress: deliveryAddress.line });
     if (invalidAddress) { notify.warning(invalidAddress); return; }
@@ -216,29 +252,41 @@ export function useCart() {
       if (!(await syncBeforeCheckout())) { setCheckoutOpen(false); return; }
       if (!scope.current()) return;
       const isVnpay = paymentId === 'vnpay';
-      const order = await api.checkout({ receiverName: deliveryAddress.receiverName, receiverPhone: deliveryAddress.phone,
-        shippingAddress: deliveryAddress.line, paymentMethod: isVnpay ? 'MOCK' : 'COD', ...(voucher ? { discountCode: voucher.code } : {}) });
+      const purchasedItemIds = selectedItems.map(item => item.id);
+      const orders = await api.checkout({ receiverName: deliveryAddress.receiverName, receiverPhone: deliveryAddress.phone,
+        shippingAddress: deliveryAddress.line, paymentMethod: isVnpay ? 'MOCK' : 'COD', cartItemIds: purchasedItemIds,
+        ...(voucher ? { discountCode: voucher.code } : {}) });
       if (!scope.current()) return;
       window.dispatchEvent(new Event("nexus:cart-changed"));
-      setCheckoutOpen(false); setItems([]);
+      window.dispatchEvent(new Event('nexus:notifications-changed'));
+      setCheckoutOpen(false);
+      setItems(current => current.filter(item => !purchasedItemIds.includes(item.id)));
+      setSelectedItemIds(current => new Set([...current].filter(id => !purchasedItemIds.includes(id))));
       if (isVnpay) {
+        const order = orders[0];
         setVnpayOrder({ id: order.id, orderNumber: order.orderNumber, amount: order.totalAmount });
       } else {
-        notify.success(`Đã tạo đơn ${order.orderNumber}. Thanh toán COD khi nhận hàng.`);
+        const orderNumbers = orders.map(order => order.orderNumber).join(', ');
+        notify.success(orders.length === 1
+          ? `Đã tạo đơn ${orderNumbers}. Thanh toán COD khi nhận hàng.`
+          : `Đã tạo ${orders.length} đơn hàng (${orderNumbers}). Thanh toán COD khi nhận hàng.`);
         navigate('/buyer-hub');
       }
     } catch (error) { report(error); } finally { checkoutLock.current = false; if (scope.current()) setCheckoutSubmitting(false); }
   };
   const handleVnpaySuccess = () => {
     notify.success(`Thanh toán VNPAY thành công cho đơn ${vnpayOrder?.orderNumber ?? ''}.`);
+    window.dispatchEvent(new Event('nexus:notifications-changed'));
   };
   const closeVnpayModal = () => {
     setVnpayOrder(null);
     navigate('/buyer-hub');
   };
-  return { sellerGroups, multipleSellers, items, loading, loadError, deliveryAddress, cartSessionCode: cart?.id ?? 'N/A', shippingId, setShippingId, paymentId, setPaymentId,
+  return {   sellerGroups, multipleSellers, multipleSelectedSellers, selectedSellerCount, items, selectedItems, selectedItemIds,
+  allItemsSelected, someItemsSelected, handleSelectionChange, handleSelectAll,
+  loading, loadError, deliveryAddress, cartSessionCode: cart?.id ?? 'N/A', shippingId, setShippingId, paymentId, setPaymentId,
     vnpayOrder, handleVnpaySuccess, closeVnpayModal,
-    voucherInput, setVoucherInput, voucher, hasAuctionItems: false, totals, itemCount: items.reduce((sum, item) => sum + item.quantity, 0),
+    voucherInput, setVoucherInput, voucher, hasAuctionItems: false, totals, selectedItemCount, itemCount: items.reduce((sum, item) => sum + item.quantity, 0),
     shippingLabel: 'Theo đơn hàng máy chủ', handleQuantityChange, handleRemove, handleSaveForLater, handleApplyVoucher, handleClearVoucher,
     handleChangeAddress, addressOpen, closeAddress: () => setAddressOpen(false), saveAddress, handleSupport, handleCheckout, handleRetry, checkoutPreparing, checkoutSubmitting, checkoutOpen, cancelCheckout, confirmCheckout };
 }

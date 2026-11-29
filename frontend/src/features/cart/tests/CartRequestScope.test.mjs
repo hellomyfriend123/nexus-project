@@ -57,15 +57,15 @@ test('refresh accepts only the latest request with an unchanged mutation revisio
   } finally { await server.close(); }
 });
 
-test('mixed-seller checkout is disabled with an explanation; single-seller checkout stays available', async () => {
+test('mixed-seller COD checkout stays available while a supplied payment restriction blocks checkout', async () => {
   const server = await createServer({ server: { middlewareMode: true, hmr: false, ws: false }, appType: 'custom' });
   try {
     const { default: Summary } = await server.ssrLoadModule('/src/features/cart/components/OrderSummary.tsx');
     const props = { totals: { directCount: 2, directSubtotal: 200, total: 200 }, voucher: null, voucherInput: '', hasItems: true };
-    const blocked = renderToStaticMarkup(createElement(Summary, { ...props, blockedReason: 'Chỉ một người bán' }));
+    const blocked = renderToStaticMarkup(createElement(Summary, { ...props, blockedReason: 'Nhiều người bán chỉ hỗ trợ COD' }));
     assert.match(blocked, /class="nx-cart-cta-button" disabled=""/);
     assert.match(blocked, /aria-describedby="cart-checkout-restriction"/);
-    assert.match(blocked, /Chỉ một người bán/);
+    assert.match(blocked, /Nhiều người bán chỉ hỗ trợ COD/);
     const enabled = renderToStaticMarkup(createElement(Summary, props));
     assert.doesNotMatch(enabled, /class="nx-cart-cta-button" disabled/);
   } finally { await server.close(); }

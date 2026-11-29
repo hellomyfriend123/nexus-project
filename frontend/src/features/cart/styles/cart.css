@@ -303,6 +303,24 @@
   transition: background 0.15s ease;
 }
 
+.nx-cart-select-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--cart-on-surface-variant);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.nx-cart-item-select,
+.nx-cart-select-all input {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  accent-color: var(--cart-primary);
+  cursor: pointer;
+}
+
 .nx-cart-item:hover {
   background: var(--cart-surface-container);
 }

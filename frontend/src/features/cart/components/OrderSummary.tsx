@@ -14,7 +14,7 @@ export default function OrderSummary({ totals, voucher, voucherInput, hasItems, 
       {voucher && <div className="nx-cart-voucher-applied"><span>Mã {voucher.code}: giảm {formatVnd(totals.discount)}</span><button type="button" className="nx-cart-voucher-clear" aria-label="Bỏ mã giảm giá" onClick={onClearVoucher}>×</button></div>}
     </div>
     <div className="nx-cart-breakdown">
-      <div className="nx-cart-breakdown-row"><span>Tiền hàng ({totals.directCount} sản phẩm)</span><span>{formatVnd(totals.directSubtotal)}</span></div>
+      <div className="nx-cart-breakdown-row"><span>Tiền hàng đã chọn ({totals.directCount} sản phẩm)</span><span>{formatVnd(totals.directSubtotal)}</span></div>
       {voucher && <div className="nx-cart-breakdown-row nx-cart-breakdown-row--discount"><span>Giảm giá</span><span>−{formatVnd(totals.discount)}</span></div>}
       <div className="nx-cart-breakdown-row"><span>Phí giao hàng</span><span>Xác nhận khi đặt đơn</span></div>
       <div className="nx-cart-breakdown-divider" />

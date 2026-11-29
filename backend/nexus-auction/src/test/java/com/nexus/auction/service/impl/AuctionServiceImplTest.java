@@ -1,8 +1,10 @@
 package com.nexus.auction.service.impl;
 
 import com.nexus.auction.dto.common.AuctionResponse;
+import com.nexus.auction.dto.common.AuctionSummaryResponse;
 import com.nexus.auction.entity.Auction;
 import com.nexus.auction.enums.AuctionStatus;
+import com.nexus.auction.enums.BidStatus;
 import com.nexus.auction.repository.AuctionRepository;
 import com.nexus.auction.repository.AuctionSettlementRepository;
 import com.nexus.auction.repository.BidRepository;
@@ -13,10 +15,13 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -161,6 +166,39 @@ class AuctionServiceImplTest {
                 .hasMessageContaining("keyword phải là UUID");
 
         verify(auctionRepository, never()).search(any(), any(), any(), any());
+    }
+
+    @Test
+    @DisplayName("Buyer list includes auctions from accepted bids and uses pagination")
+    void listParticipatedByBuyer_shouldQueryAcceptedBids() {
+        UUID bidderId = UUID.randomUUID();
+        UUID auctionId = UUID.randomUUID();
+        Auction auction = auction(auctionId, UUID.randomUUID(), AuctionStatus.ACTIVE);
+        PageRequest pageable = PageRequest.of(0, 10);
+        when(bidRepository.findAuctionsByBidderIdAndStatus(bidderId, BidStatus.ACCEPTED, pageable))
+                .thenReturn(new PageImpl<>(List.of(auction), pageable, 1));
+
+        var result = auctionService.listParticipatedByBuyer(bidderId, pageable);
+
+        assertThat(result.content()).extracting(AuctionSummaryResponse::id).containsExactly(auctionId);
+        verify(bidRepository).findAuctionsByBidderIdAndStatus(bidderId, BidStatus.ACCEPTED, pageable);
+    }
+
+    @Test
+    @DisplayName("Seller list is scoped to the seller and keeps pagination")
+    void listBySeller_shouldQueryOwnedAuctions() {
+        UUID sellerId = UUID.randomUUID();
+        UUID auctionId = UUID.randomUUID();
+        Auction auction = auction(auctionId, sellerId, AuctionStatus.SCHEDULED);
+        PageRequest pageable = PageRequest.of(1, 5);
+        when(auctionRepository.findAllBySellerIdOrderByCreatedAtDesc(sellerId, pageable))
+                .thenReturn(new PageImpl<>(List.of(auction), pageable, 6));
+
+        var result = auctionService.listBySeller(sellerId, pageable);
+
+        assertThat(result.content()).extracting(AuctionSummaryResponse::sellerId).containsExactly(sellerId);
+        assertThat(result.totalPages()).isEqualTo(2);
+        verify(auctionRepository).findAllBySellerIdOrderByCreatedAtDesc(sellerId, pageable);
     }
 
     private Auction auction(UUID auctionId, UUID sellerId, AuctionStatus status) {

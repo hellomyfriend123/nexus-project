@@ -46,15 +46,15 @@ test('seller API uses actual paths, IDs, DTOs, pagination, auth and empty delete
     } finally { globalThis.fetch = oldFetch; for (const [key, descriptor] of descriptors) { if (descriptor) Object.defineProperty(globalThis, key, descriptor); else delete globalThis[key]; } await server.close(); }
 });
 
-test('seller auction ownership paging and real shipment mutations',async()=>{
+test('seller auctions use the seller-scoped endpoint and shipment mutations',async()=>{
  const server=await createServer({server:{middlewareMode:true,hmr:false,ws:false},appType:'custom'});const old=globalThis.fetch;
  try{const svc=await server.ssrLoadModule('/src/features/seller-hub/services/seller.api.ts');const calls=[];
- globalThis.fetch=async(url,options)=>{calls.push({url,options});if(url.includes('/auction/auctions?'))return Response.json({content:[{id:'own',sellerId:'seller',productId:'p'},{id:'other',sellerId:'other',productId:'q'}],last:true,totalPages:1});return Response.json({id:'own',sellerId:'seller',productId:'p',status:'SCHEDULED',acceptedBidCount:2});};
- const rows=await svc.loadSellerAuctions('seller');assert.equal(rows.length,1);assert.equal(rows[0].id,'own');assert.ok(!calls.some(c=>c.url.endsWith('/other')));
+ globalThis.fetch=async(url,options)=>{calls.push({url,options});if(url.includes('/seller/auction/auctions?'))return Response.json({content:[{id:'own',sellerId:'seller',productId:'p'}],last:true,totalPages:1});if(url.endsWith('/auction/auctions/own'))return Response.json({id:'own',sellerId:'seller',productId:'p',status:'SCHEDULED',acceptedBidCount:2});return Response.json({});};
+ const rows=await svc.loadSellerAuctions();assert.equal(rows.length,1);assert.equal(rows[0].id,'own');assert.ok(calls.some(c=>c.url.includes('/seller/auction/auctions?page=0&size=100')));
  await svc.mutateAuction(null,{productId:'p',startingPrice:100});assert.equal(calls.at(-1).options.method,'POST');assert.ok(calls.at(-1).url.endsWith('/seller/auction/auctions'));
  await svc.mutateAuction('own',{startingPrice:120});assert.equal(calls.at(-1).options.method,'PUT');
  await svc.cancelAuction('own');assert.ok(calls.at(-1).url.endsWith('/seller/auction/auctions/own/cancel'));
- await svc.createShipment('order','REAL-AWB');assert.deepEqual(JSON.parse(calls.at(-1).options.body),{orderId:'order',trackingNumber:'REAL-AWB'});assert.ok(calls.at(-1).url.endsWith('/seller/fulfillment/shipments'));
+ await svc.createShipment('order','REAL-AWB');assert.deepEqual(JSON.parse(calls.at(-1).options.body),{orderId:'order'});assert.ok(calls.at(-1).url.endsWith('/seller/fulfillment/shipments'));
  await svc.updateShipment('shipment','SHIPPED');assert.equal(calls.at(-1).options.method,'PATCH');assert.deepEqual(JSON.parse(calls.at(-1).options.body),{status:'SHIPPED'});
  }finally{globalThis.fetch=old;await server.close();}
 });

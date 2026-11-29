@@ -135,6 +135,22 @@ public class AuctionServiceImpl implements AuctionService {
         return PageResponse.from(page, AuctionMapper::toSummary);
     }
 
+    @Override
+    @Transactional(readOnly = true)
+    public PageResponse<AuctionSummaryResponse> listBySeller(UUID sellerId, Pageable pageable) {
+        return PageResponse.from(
+                auctionRepository.findAllBySellerIdOrderByCreatedAtDesc(sellerId, pageable),
+                AuctionMapper::toSummary);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public PageResponse<AuctionSummaryResponse> listParticipatedByBuyer(UUID bidderId, Pageable pageable) {
+        return PageResponse.from(
+                bidRepository.findAuctionsByBidderIdAndStatus(bidderId, BidStatus.ACCEPTED, pageable),
+                AuctionMapper::toSummary);
+    }
+
     // ------------------------------------------------------------------
     // FR-57 — Admin xem toàn bộ phiên + lịch sử bid
     // ------------------------------------------------------------------

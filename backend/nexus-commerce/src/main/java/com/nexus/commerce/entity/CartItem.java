@@ -52,7 +52,7 @@ public class CartItem extends BaseEntity {
     @Column(name = "sku_id")
     private UUID skuId;
 
-    /** Seller bán sản phẩm → {@code nexus_user.users.id}; dùng để chặn checkout nhiều Seller (MVP). */
+    /** Seller bán sản phẩm → {@code nexus_user.users.id}; dùng để tách đơn khi checkout nhiều Seller. */
     @Column(name = "seller_id", nullable = false)
     private UUID sellerId;
 

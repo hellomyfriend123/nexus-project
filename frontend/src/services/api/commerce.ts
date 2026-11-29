@@ -32,6 +32,10 @@ export function adaptCommerceOrder(value: unknown): CommerceOrder {
   const summary = adaptOrderSummary({ ...row, itemCount: items.length });
   return { ...summary, items, shippingAddress: text(row.shippingAddress), receiverName: text(row.receiverName), receiverPhone: text(row.receiverPhone) };
 }
+export function adaptCommerceOrders(value: unknown): CommerceOrder[] {
+  if (!Array.isArray(value) || value.length === 0) return invalid();
+  return value.map(adaptCommerceOrder);
+}
 function adaptOrderPage(value: unknown): Page<CommerceOrderSummary> {
   const row = record(value); if (!Array.isArray(row.content)) return invalid();
   return { content: row.content.map(adaptOrderSummary), totalElements: count(row.totalElements), totalPages: count(row.totalPages) };
@@ -44,7 +48,7 @@ export const commerceApi = {
   quantity: (id: string, quantity: number) => api<unknown>(`${base}/cart/items/${encodeURIComponent(id)}`, json('PUT', { quantity })).then(adaptCommerceCart),
   remove: (id: string) => api<void>(`${base}/cart/items/${encodeURIComponent(id)}`, json('DELETE')),
   discount: (code: string, orderAmount: number) => api<unknown>(`${base}/checkout/apply-discount`, json('POST', { code, orderAmount, orderType: 'DIRECT' })).then(value => { const row = record(value); return { code: text(row.code), discountAmount: money(row.discountAmount) }; }),
-  checkout: (body: { receiverName: string; receiverPhone: string; shippingAddress: string; paymentMethod: 'COD' | 'VNPAY' | 'MOCK'; discountCode?: string }) => api<unknown>(`${base}/checkout`, json('POST', body)).then(adaptCommerceOrder),
+  checkout: (body: { receiverName: string; receiverPhone: string; shippingAddress: string; paymentMethod: 'COD' | 'VNPAY' | 'MOCK'; discountCode?: string; cartItemIds?: string[] }) => api<unknown>(`${base}/checkout`, json('POST', body)).then(adaptCommerceOrders),
   orders: (page = 0, status?: string) => api<unknown>(`${base}/orders?page=${page}&size=20&sort=createdAt,desc${status ? `&status=${encodeURIComponent(status)}` : ''}`).then(adaptOrderPage),
   order: (id: string) => api<unknown>(`${base}/orders/${encodeURIComponent(id)}`).then(adaptCommerceOrder),
   cancel: (id: string) => api<unknown>(`${base}/orders/${encodeURIComponent(id)}/cancel`, json('POST')).then(adaptCommerceOrder),
