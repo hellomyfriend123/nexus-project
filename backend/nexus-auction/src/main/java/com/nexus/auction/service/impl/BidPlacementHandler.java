@@ -7,9 +7,11 @@ import com.nexus.auction.enums.BidStatus;
 import com.nexus.auction.repository.AuctionRepository;
 import com.nexus.auction.repository.BidRepository;
 import com.nexus.common.api.ErrorCode;
+import com.nexus.common.event.BidPlacedEvent;
 import com.nexus.common.exception.BusinessException;
 import com.nexus.common.exception.ResourceNotFoundException;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 import lombok.Builder;
@@ -49,10 +51,13 @@ class BidPlacementHandler {
 
     private final AuctionRepository auctionRepository;
     private final BidRepository bidRepository;
+    private final ApplicationEventPublisher eventPublisher;
 
-    public BidPlacementHandler(AuctionRepository auctionRepository, BidRepository bidRepository) {
+    public BidPlacementHandler(AuctionRepository auctionRepository, BidRepository bidRepository,
+                               ApplicationEventPublisher eventPublisher) {
         this.auctionRepository = auctionRepository;
         this.bidRepository = bidRepository;
+        this.eventPublisher = eventPublisher;
     }
 
     /**
@@ -115,14 +120,8 @@ class BidPlacementHandler {
         auction.setHighestBidderId(bidderId);
         auctionRepository.save(auction);
 
-        // TODO (FR-32 — giai đoạn business logic): nếu previousHighestBidderId != null
-        // và khác
-        // bidderId, gọi module nexus-notification để tạo thông báo OUTBID cho người bị
-        // vượt giá.
-        if (previousHighestBidderId != null && !previousHighestBidderId.equals(bidderId)) {
-            log.info("FR-32 (TODO): người dùng {} bị vượt giá bởi {} ở phiên {}",
-                    previousHighestBidderId, bidderId, auctionId);
-        }
+        eventPublisher.publishEvent(new BidPlacedEvent(
+                auctionId, bidderId, previousHighestBidderId, amount));
         log.info("FR-30: bidder {} đặt giá {} cho phiên {}", bidderId, amount, auctionId);
         return PlacementResult.accepted(accepted);
     }

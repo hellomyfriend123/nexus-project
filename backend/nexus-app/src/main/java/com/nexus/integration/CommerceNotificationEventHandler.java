@@ -3,9 +3,12 @@ package com.nexus.integration;
 import com.nexus.common.event.OrderCancelledEvent;
 import com.nexus.common.event.OrderCreatedEvent;
 import com.nexus.common.event.OrderPaidEvent;
+import com.nexus.common.event.BidPlacedEvent;
 import com.nexus.notification.enums.NotificationEventType;
 import com.nexus.notification.service.NotificationService;
 import org.springframework.context.event.EventListener;
+import org.springframework.transaction.event.TransactionPhase;
+import org.springframework.transaction.event.TransactionalEventListener;
 import org.springframework.stereotype.Component;
 
 import java.util.UUID;
@@ -59,6 +62,30 @@ public class CommerceNotificationEventHandler {
                 "Đơn hàng đã bị hủy",
                 "Buyer đã hủy đơn hàng " + event.orderNumber() + ".",
                 event.orderId());
+    }
+
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+    public void onBidPlaced(BidPlacedEvent event) {
+        notificationService.create(
+                event.bidderId(),
+                NotificationEventType.BID_PLACED,
+                "Đặt giá thành công",
+                "Bạn đã đặt giá " + event.amount().toPlainString()
+                        + " thành công trong phiên đấu giá.",
+                "AUCTION",
+                event.auctionId());
+
+        if (event.previousHighestBidderId() != null
+                && !event.previousHighestBidderId().equals(event.bidderId())) {
+            notificationService.create(
+                    event.previousHighestBidderId(),
+                    NotificationEventType.OUTBID,
+                    "Bạn đã bị vượt giá",
+                    "Giá của bạn đã bị vượt. Phiên đấu giá hiện đang ở mức "
+                            + event.amount().toPlainString() + ".",
+                    "AUCTION",
+                    event.auctionId());
+        }
     }
 
     private void createOrderNotification(

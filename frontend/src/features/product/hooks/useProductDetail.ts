@@ -43,6 +43,7 @@ export function useProductDetail(product: CatalogProductDetail, initialAuction: 
   try {
    await placeBid(auction.id, bid);
    setNotice('Giá thầu đã được máy chủ ghi nhận.'); notify.success('Đặt giá thành công.');
+   window.dispatchEvent(new Event('nexus:notifications-changed'));
    setBidPage(0); setRefresh(value => value + 1);
    try { const updated = await getAuction(auction.id); setAuction(updated); setBid(updated.currentPrice); }
    catch { setBidRefreshFailed(true); const message = 'Giá thầu đã được ghi nhận nhưng tải lại phiên đấu giá thất bại. Vui lòng tải lại trang trước khi đặt tiếp.'; setNotice(message); notify.warning(message); }

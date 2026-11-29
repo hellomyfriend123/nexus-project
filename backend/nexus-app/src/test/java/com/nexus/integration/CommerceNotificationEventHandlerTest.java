@@ -3,6 +3,7 @@ package com.nexus.integration;
 import com.nexus.common.event.OrderCancelledEvent;
 import com.nexus.common.event.OrderCreatedEvent;
 import com.nexus.common.event.OrderPaidEvent;
+import com.nexus.common.event.BidPlacedEvent;
 import com.nexus.notification.enums.NotificationEventType;
 import com.nexus.notification.service.NotificationService;
 import org.junit.jupiter.api.Test;
@@ -79,5 +80,33 @@ class CommerceNotificationEventHandlerTest {
                 "Buyer đã hủy đơn hàng ORD-123.",
                 "ORDER",
                 orderId);
+    }
+
+    @Test
+    void acceptedBid_notifiesBidderAndPreviousHighestBidder() {
+        UUID auctionId = UUID.randomUUID();
+        UUID bidderId = UUID.randomUUID();
+        UUID previousBidderId = UUID.randomUUID();
+
+        handler.onBidPlaced(new BidPlacedEvent(
+                auctionId,
+                bidderId,
+                previousBidderId,
+                new java.math.BigDecimal("250000")));
+
+        verify(notificationService).create(
+                bidderId,
+                NotificationEventType.BID_PLACED,
+                "Đặt giá thành công",
+                "Bạn đã đặt giá 250000 thành công trong phiên đấu giá.",
+                "AUCTION",
+                auctionId);
+        verify(notificationService).create(
+                previousBidderId,
+                NotificationEventType.OUTBID,
+                "Bạn đã bị vượt giá",
+                "Giá của bạn đã bị vượt. Phiên đấu giá hiện đang ở mức 250000.",
+                "AUCTION",
+                auctionId);
     }
 }
