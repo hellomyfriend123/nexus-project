@@ -29,7 +29,7 @@ export function useSellerAuctionResult() {
     if (!result || bidLoading || result.bidPage + 1 >= result.bidTotalPages) return;
     const controller = new AbortController(); bidController.current = controller;
     const current = result; setBidLoading(true); setBidError('');
-    try { const page = await auctionResultService.bids(current.id, current.bidPage + 1, controller.signal); if (controller.signal.aborted) return; setResult(latest => latest?.id === current.id ? { ...latest, bids: [...latest.bids, ...page.content.map(bid => auctionResultService.formatBid(bid, latest.winner.username))], bidPage: page.page, bidTotalPages: page.totalPages } : latest); }
+    try { const page = await auctionResultService.bids(current.id, current.bidPage + 1, controller.signal); if (controller.signal.aborted) return; setResult(latest => latest?.id === current.id ? { ...latest, bids: [...latest.bids, ...page.content.map(bid => auctionResultService.formatBid(bid))], bidPage: page.page, bidTotalPages: page.totalPages } : latest); }
     catch (error) { if (!controller.signal.aborted) setBidError(apiErrorMessage(error)); } finally { if (!controller.signal.aborted) setBidLoading(false); }
   };
   return { result, error, loading, retry: () => setRetry(value => value + 1), action, checked, setChecked, openAction: setAction, closeDialog: () => setAction(null), openSupport: () => setAction('support'), bidLoading, bidError, loadMoreBids,

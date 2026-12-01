@@ -391,6 +391,10 @@ Content-Type: {{contentType}}
 GET {{host}}/api/v1/seller/auction/auctions?page=0&size=10
 Authorization: Bearer {{sellerToken}}
 
+### Seller xem lịch sử bid, tên người trả giá và lượt cao nhất của phiên thuộc mình
+GET {{host}}/api/v1/seller/auction/auctions/{{auctionId}}/bids?page=0&size=10
+Authorization: Bearer {{sellerToken}}
+
 ### FR-26 — Seller tạo phiên đấu giá
 POST {{host}}/api/v1/seller/auction/auctions
 Authorization: Bearer {{sellerToken}}
@@ -444,6 +448,10 @@ Content-Type: {{contentType}}
 
 ### FR-31 — Lịch sử đặt giá
 GET {{host}}/api/v1/auction/auctions/{{auctionId}}/bids?page=0&size=20
+Authorization: Bearer {{buyerToken}}
+
+### Buyer xem lịch sử với bí danh người đặt giá, số tiền, thời gian và lượt cao nhất
+GET {{host}}/api/v1/auction/auctions/{{auctionId}}/bid-history?page=0&size=10
 Authorization: Bearer {{buyerToken}}
 
 ### Kết quả chốt phiên (sau khi hết giờ — scheduler chạy mỗi 15 giây)

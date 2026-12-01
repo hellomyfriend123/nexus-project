@@ -1,7 +1,9 @@
 package com.nexus.auction.service;
 
 import com.nexus.auction.entity.AuctionSettlement;
+import com.nexus.auction.enums.SettlementStatus;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -24,4 +26,10 @@ public interface AuctionSettlementService {
      * cả lượt chạy scheduler. Ném BusinessException khi phiên chưa ở trạng thái ENDED.
      */
     AuctionSettlement finalizeAuction(UUID auctionId);
+
+    /** Settlements with a winner whose order/shipment workflow has not completed. */
+    List<AuctionSettlement> findWonSettlementsPendingFulfillment();
+
+    /** Persist the order and shipment references after both records have been created. */
+    void markFulfillmentCreated(UUID settlementId, UUID orderId, UUID shipmentId);
 }

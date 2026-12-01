@@ -15,6 +15,7 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.util.StringUtils;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
@@ -29,6 +30,8 @@ import java.util.UUID;
 public interface UserRepository extends JpaRepository<User, UUID>, JpaSpecificationExecutor<User> {
 
     Optional<User> findByIdAndDeletedAtIsNull(UUID id);
+
+    List<User> findAllByIdInAndDeletedAtIsNull(Collection<UUID> ids);
 
     Optional<User> findByEmailAndDeletedAtIsNull(String email);
 

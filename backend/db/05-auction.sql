@@ -2,7 +2,7 @@
 -- MODULE AUCTION — schema nexus_auction
 -- FR-26/27 (Seller tạo & cấu hình), FR-28/29 (xem & danh sách), FR-30 (place bid),
 -- FR-31 (bid history), FR-32 (outbid — xử lý ở tầng service), FR-33/34 (scheduler),
--- FR-35 (xác định winner), FR-36 (tạo order AUCTION — giai đoạn sau), FR-37 (cancel), FR-57 (Admin)
+-- FR-35 (xác định winner), FR-36 (tạo order AUCTION), FR-37 (cancel), FR-57 (Admin)
 --
 -- LƯU Ý: KHÔNG có bảng AuctionRegistration, KHÔNG có bid_increment, KHÔNG anti-sniping, KHÔNG đặt cọc.
 -- Baseline 59 FR (scope.xlsx) không yêu cầu những phần đó.
@@ -65,6 +65,7 @@ CREATE TABLE IF NOT EXISTS nexus_auction.auction_settlements (
     auction_id  UUID          NOT NULL REFERENCES nexus_auction.auctions (id) ON DELETE CASCADE,
     winner_id   UUID,
     order_id    UUID,                                -- tham chiếu logic tới nexus_commerce.orders
+    shipment_id UUID,                                -- tham chiếu logic tới nexus_fulfillment.shipments
     final_price NUMERIC(19,2),
     status      VARCHAR(20)   NOT NULL DEFAULT 'WON',-- WON | FAILED | NO_BIDS (FR-35)
     settled_at  TIMESTAMPTZ,
@@ -77,3 +78,4 @@ CREATE UNIQUE INDEX IF NOT EXISTS ux_auction_settlements_auction_id
     ON nexus_auction.auction_settlements (auction_id);
 ALTER TABLE nexus_auction.auction_settlements
     ADD CONSTRAINT ck_settlements_status CHECK (status IN ('WON', 'FAILED', 'NO_BIDS'));
+ALTER TABLE nexus_auction.auction_settlements ADD COLUMN IF NOT EXISTS shipment_id UUID;

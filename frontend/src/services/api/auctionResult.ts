@@ -23,10 +23,28 @@ export async function loadAuctionResultData(id: string, sellerId: string, signal
     const [product, settlement, bids] = await Promise.all([
       getCatalogProduct(auction.productId, signal),
       api(path(id) + '/settlement', { signal }).then(value => settlementDto(value, id)).catch(error => { if (error instanceof ApiError && error.status === 404) return null; throw error; }),
-      getAuctionResultBids(id, 0, signal),
+      getSellerAuctionResultBids(id, 0, signal),
     ]);
     const order = settlement?.orderId ? await api<{ id: string; orderType: string; status: string; receiverName: string | null; receiverPhone: string | null; shippingAddress: string | null; shippingFee: number; items: { productId: string; skuCodeSnapshot: string | null; quantity: number }[] }>('/api/v1/seller/commerce/orders/' + encodeURIComponent(settlement.orderId), { signal }) : null;
     if (product.id !== auction.productId || product.sellerId !== auction.sellerId) return invalid();
     if (order && (order.id !== settlement?.orderId || order.orderType !== 'AUCTION' || !Array.isArray(order.items) || typeof order.status !== 'string' || typeof order.shippingFee !== 'number' || !Number.isFinite(order.shippingFee) || order.shippingFee < 0)) return invalid();
     return { auction: { ...auction, acceptedBidCount: auction.acceptedBidCount }, product, settlement, bids, order };
 }
+
+export const getSellerAuctionResultBids = async (id: string, page = 0, signal?: AbortSignal) =>
+  adaptApiPage(
+    await api(`/api/v1/seller/auction/auctions/${encodeURIComponent(id)}/bids?page=${page}&size=10`, { signal }),
+    value => {
+      if (!value || typeof value !== 'object' || (value as Record<string, unknown>).auctionId !== id) return invalid();
+      const bid = value as Record<string, unknown>;
+      if (bid.status !== 'ACCEPTED') return invalid();
+      return {
+        id: typeof bid.id === 'string' ? bid.id : invalid(),
+        bidderId: typeof bid.bidderId === 'string' ? bid.bidderId : invalid(),
+        bidderName: typeof bid.bidderName === 'string' && bid.bidderName.length > 0 ? bid.bidderName : invalid(),
+        amount: typeof bid.amount === 'number' && Number.isFinite(bid.amount) && bid.amount >= 0 ? bid.amount : invalid(),
+        placedAt: typeof bid.placedAt === 'string' && Number.isFinite(Date.parse(bid.placedAt)) ? bid.placedAt : invalid(),
+        highestBid: typeof bid.highestBid === 'boolean' ? bid.highestBid : invalid(),
+      };
+    },
+  );

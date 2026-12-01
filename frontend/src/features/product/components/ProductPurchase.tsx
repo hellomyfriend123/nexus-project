@@ -388,7 +388,9 @@ export default function ProductPurchase({ product, detail }: Props) {
               {bids.content.length ? (
                 bids.content.map((item) => (
                   <p key={item.id}>
-                    {item.bidderId}: <b>{formatPrice(item.amount)}</b> ·{' '}
+                    <strong>{item.bidderId === session?.userId ? 'Bạn' : item.bidderName}</strong>{' '}
+                    {item.highestBid && <span className="badge bg-success-subtle text-success">Cao nhất</span>}
+                    : <b>{formatPrice(item.amount)}</b> ·{' '}
                     {new Date(item.placedAt).toLocaleString('vi-VN')}
                   </p>
                 ))

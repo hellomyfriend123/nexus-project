@@ -21,7 +21,7 @@ export async function getAuctionResult(auctionId: string, outcome: Outcome, sign
   return {
     summary: { auctionId, buyer: user.fullName, winningBid: settlement.finalPrice, personalBid: own.length ? Math.max(...own.map(b => b.amount)) : null, marketPrice: product.basePrice, startingPrice: auction.startingPrice, deposit: null, endedAt: new Date(settlement.settledAt).toLocaleString('vi-VN'), paymentSeconds: 0, bidCount: settlement.bidCount },
     product: { id: product.id, title: product.name, image: product.primaryImageUrl ?? product.images[0] ?? '', seller: auction.sellerId, condition: 'Chưa có dữ liệu tình trạng', location: 'Chưa có dữ liệu địa điểm', shipping: 'Chưa có dữ liệu giao hàng' },
-    bids: bids.map(b => ({ id: b.id, bidder: b.bidderId, amount: b.amount, time: new Date(b.placedAt).toLocaleString('vi-VN'), own: b.bidderId === user.userId, winner: b.bidderId === settlement.winnerId && b.amount === settlement.finalPrice })),
+    bids: bids.map(b => ({ id: b.id, bidder: b.bidderName, amount: b.amount, time: new Date(b.placedAt).toLocaleString('vi-VN'), own: b.bidderId === user.userId, winner: b.bidderId === settlement.winnerId && b.amount === settlement.finalPrice })),
     recommendations: [],
     settlement: { orderId: settlement.orderId, orderStatus: order?.status, status: settlement.status, winnerId: settlement.winnerId, refundReference: 'Chưa có API', refundedAt: 'Chưa có API', wallet: 'Chưa có API', paymentMethods: [], escrowBenefits: [], steps: [{ title: 'Đã chốt phiên', description: new Date(settlement.settledAt).toLocaleString('vi-VN'), state: 'done' }, { title: 'Đơn hàng', description: order ? `${order.orderNumber} · ${order.status}` : 'Chưa có đơn hàng liên kết', state: order ? 'active' : 'pending' }] },
   };

@@ -17,6 +17,7 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -51,11 +52,7 @@ public class AuctionSettlementServiceImpl implements AuctionSettlementService {
             if (settlement == null) {
                 return Optional.empty();
             }
-            // FR-36 — tạo Order loại AUCTION sẽ gọi module nexus-commerce ở giai đoạn
-            // business logic.
-            // Hiện tại chỉ ghi log để chứng minh luồng chốt phiên đã hoàn tất.
-            log.info("FR-35: phiên {} đã chốt — settlement {} status {} winner {} finalPrice {} "
-                    + "(FR-36 sẽ tạo Order AUCTION ở giai đoạn business logic)",
+            log.info("FR-35: phiên {} đã chốt — settlement {} status {} winner {} finalPrice {}",
                     auctionId, settlement.getId(), settlement.getStatus(),
                     settlement.getWinnerId(), settlement.getFinalPrice());
             return Optional.of(settlement);
@@ -93,7 +90,6 @@ public class AuctionSettlementServiceImpl implements AuctionSettlementService {
         AuctionSettlement.AuctionSettlementBuilder builder = AuctionSettlement.builder()
                 .auctionId(auctionId)
                 .settledAt(Instant.now())
-                // orderId để trống — FR-36 (Order loại AUCTION) thuộc giai đoạn business logic.
                 .orderId(null);
 
         if (winningBid == null) {
@@ -108,5 +104,25 @@ public class AuctionSettlementServiceImpl implements AuctionSettlementService {
         }
 
         return settlementRepository.save(builder.build());
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<AuctionSettlement> findWonSettlementsPendingFulfillment() {
+        return settlementRepository.findAllByStatusAndWinnerIdIsNotNullAndShipmentIdIsNullOrderBySettledAtAsc(
+                SettlementStatus.WON);
+    }
+
+    @Override
+    @Transactional
+    public void markFulfillmentCreated(UUID settlementId, UUID orderId, UUID shipmentId) {
+        AuctionSettlement settlement = settlementRepository.findById(settlementId)
+                .orElseThrow(() -> new BusinessException("Không tìm thấy kết quả chốt đấu giá " + settlementId));
+        if (settlement.getStatus() != SettlementStatus.WON || settlement.getWinnerId() == null) {
+            throw new BusinessException("Chỉ settlement WON mới được liên kết đơn hàng và vận đơn");
+        }
+        settlement.setOrderId(orderId);
+        settlement.setShipmentId(shipmentId);
+        settlementRepository.save(settlement);
     }
 }

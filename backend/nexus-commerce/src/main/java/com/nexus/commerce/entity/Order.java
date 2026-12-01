@@ -47,6 +47,10 @@ public class Order extends BaseEntity {
     @Column(name = "order_number", nullable = false, length = 50, updatable = false)
     private String orderNumber;
 
+    /** Auction gốc của đơn AUCTION; null với đơn checkout thông thường. */
+    @Column(name = "auction_id", updatable = false)
+    private UUID auctionId;
+
     /** Buyer đặt đơn → {@code nexus_user.users.id}. */
     @Column(name = "buyer_id", nullable = false, updatable = false)
     private UUID buyerId;

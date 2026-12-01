@@ -170,6 +170,21 @@ class ShipmentServiceImplTest {
     }
 
     @Test
+    @DisplayName("Vận đơn đấu giá được trả lại khi scheduler thử tạo lại cùng phiên")
+    void createForAuctionShouldReturnExistingShipmentOnRetry() {
+        UUID auctionId = UUID.randomUUID();
+        Shipment existing = shipment(ShipmentStatus.PENDING);
+        existing.setSourceAuctionId(auctionId);
+        when(shipmentRepository.findBySourceAuctionId(auctionId)).thenReturn(Optional.of(existing));
+
+        ShipmentResponse response = shipmentService.createForAuction(auctionId, ORDER_ID, SELLER_ID);
+
+        assertThat(response.id()).isEqualTo(SHIPMENT_ID);
+        assertThat(response.orderId()).isEqualTo(ORDER_ID);
+        verify(shipmentRepository, never()).save(any(Shipment.class));
+    }
+
+    @Test
     @DisplayName("FR-38: thiếu orderId → BusinessException")
     void createWithoutOrderIdShouldFail() {
         assertThatThrownBy(() -> shipmentService.create(SELLER_ID,

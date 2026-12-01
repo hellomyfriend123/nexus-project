@@ -145,6 +145,7 @@ export interface Auction { id: string; productId: string; sellerId: string; star
 export interface Listing extends CatalogProduct { auction?: Auction }
 export interface Review { id: string; buyerId: string; score: number; comment: string | null; createdAt: string }
 export interface Bid { id: string; bidderId: string; amount: number; placedAt: string }
+export interface AuctionBidHistoryEntry extends Bid { bidderName: string; highestBid: boolean }
 function invalidContract(): never { throw new ApiError(200, 'Dữ liệu đấu giá hoặc đánh giá từ máy chủ không hợp lệ. Vui lòng thử lại.'); }
 function object(value: unknown): Record<string, unknown> {
  if (!value || typeof value !== 'object' || Array.isArray(value)) return invalidContract();
@@ -163,6 +164,12 @@ export function adaptBid(value: unknown): Bid {
  const row = object(value);
  if (row.status !== 'ACCEPTED') return invalidContract();
  return { id: contractText(row.id), bidderId: contractText(row.bidderId), amount: amount(row.amount), placedAt: timestamp(row.placedAt) };
+}
+export function adaptAuctionBidHistory(value: unknown): AuctionBidHistoryEntry {
+ const row = object(value);
+ const bid = adaptBid(value);
+ if (typeof row.bidderName !== 'string' || row.bidderName.length === 0 || typeof row.highestBid !== 'boolean') return invalidContract();
+ return { ...bid, bidderName: row.bidderName, highestBid: row.highestBid };
 }
 export function adaptReview(value: unknown): Review {
  const row = object(value); const score = integer(row.score);
@@ -191,7 +198,7 @@ export async function listAuctions(query: URLSearchParams, signal?: AbortSignal)
  return { ...page, content };
 }
 export const getAuction = async (id: string, signal?: AbortSignal) => adaptAuction(await api('/api/v1/auction/auctions/' + encodeURIComponent(id), { signal }));
-export const getBids = async (id: string, page = 0, signal?: AbortSignal) => adaptApiPage(await api('/api/v1/auction/auctions/' + encodeURIComponent(id) + '/bids?page=' + page + '&size=10', { signal }), adaptBid);
+export const getBids = async (id: string, page = 0, signal?: AbortSignal) => adaptApiPage(await api('/api/v1/auction/auctions/' + encodeURIComponent(id) + '/bid-history?page=' + page + '&size=10', { signal }), adaptAuctionBidHistory);
 export const getReviews = async (id: string, page = 0, signal?: AbortSignal) => adaptApiPage(await api('/api/v1/catalog/products/' + encodeURIComponent(id) + '/reviews?page=' + page + '&size=10', { signal }), adaptReview);
 export const placeBid = (id: string, amount: number) => api<unknown>('/api/v1/buyer/auction/auctions/' + encodeURIComponent(id) + '/bids', { method: 'POST', body: JSON.stringify({ amount }) }).then(adaptBid);
 

@@ -68,6 +68,7 @@ ALTER TABLE nexus_fulfillment.inventories
 CREATE TABLE IF NOT EXISTS nexus_fulfillment.shipments (
     id              UUID         PRIMARY KEY,
     order_id        UUID         NOT NULL,           -- tham chiếu logic tới nexus_commerce.orders
+    source_auction_id UUID,                          -- idempotency key for an auction-generated shipment
     warehouse_id    UUID         REFERENCES nexus_fulfillment.warehouses (id),
     seller_id       UUID,
     tracking_number VARCHAR(100),                    -- FR-40: hệ thống tự sinh TRK-001, TRK-002, … (KHÔNG nhập tay)
@@ -79,6 +80,9 @@ CREATE TABLE IF NOT EXISTS nexus_fulfillment.shipments (
 CREATE INDEX IF NOT EXISTS ix_shipments_order_id  ON nexus_fulfillment.shipments (order_id);
 CREATE INDEX IF NOT EXISTS ix_shipments_seller_id ON nexus_fulfillment.shipments (seller_id);
 CREATE INDEX IF NOT EXISTS ix_shipments_status    ON nexus_fulfillment.shipments (status);
+ALTER TABLE nexus_fulfillment.shipments ADD COLUMN IF NOT EXISTS source_auction_id UUID;
+CREATE UNIQUE INDEX IF NOT EXISTS ux_shipments_source_auction_id
+    ON nexus_fulfillment.shipments (source_auction_id) WHERE source_auction_id IS NOT NULL;
 
 -- Mã vận đơn do hệ thống sinh (TRK-001, TRK-002, …) nên phải duy nhất: đây là lớp bảo vệ cuối
 -- nếu hai request tạo vận đơn song song cùng tính ra một số thứ tự.

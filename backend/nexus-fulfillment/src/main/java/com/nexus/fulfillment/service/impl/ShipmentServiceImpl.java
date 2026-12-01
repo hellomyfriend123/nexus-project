@@ -39,11 +39,9 @@ public class ShipmentServiceImpl implements ShipmentService {
             throw new BusinessException("orderId không được để trống khi tạo vận đơn");
         }
 
-        // TODO (giai đoạn business logic — nối nexus-commerce): kiểm tra Order tồn tại, thuộc sellerId
-        //      và đã thanh toán thành công (FR-21) trước khi cho tạo vận đơn. Hiện chưa có module commerce
-        //      trên classpath nên chỉ tạo bản ghi với dữ liệu do Seller cung cấp.
-        // TODO (FR-38): chống tạo trùng vận đơn cho cùng một order — sẽ chốt luật khi nối commerce
-        //      (một Order có thể được giao làm nhiều kiện hay không).
+        // TODO (giai đoạn business logic): kiểm tra Order tồn tại, thuộc sellerId và đã thanh toán
+        // thành công (FR-21) cho endpoint Seller. Auction shipments are validated and deduplicated
+        // by the application integration workflow.
 
         Shipment shipment = Shipment.builder()
                 .orderId(request.orderId())
@@ -54,6 +52,26 @@ public class ShipmentServiceImpl implements ShipmentService {
                 .build();
 
         return ShipmentMapper.toResponse(shipmentRepository.save(shipment));
+    }
+
+    @Override
+    @Transactional
+    public ShipmentResponse createForAuction(UUID auctionId, UUID orderId, UUID sellerId) {
+        if (auctionId == null || orderId == null || sellerId == null) {
+            throw new BusinessException("Thiếu thông tin để tạo vận đơn đấu giá");
+        }
+        return shipmentRepository.findBySourceAuctionId(auctionId)
+                .map(ShipmentMapper::toResponse)
+                .orElseGet(() -> {
+                    Shipment shipment = Shipment.builder()
+                            .orderId(orderId)
+                            .sourceAuctionId(auctionId)
+                            .sellerId(sellerId)
+                            .trackingNumber(generateTrackingNumber())
+                            .status(ShipmentStatus.PENDING)
+                            .build();
+                    return ShipmentMapper.toResponse(shipmentRepository.save(shipment));
+                });
     }
 
     /**

@@ -73,9 +73,5 @@ public class AuctionScheduler {
             settlementService.settle(auctionId).ifPresent(settlement ->
                     log.info("FR-35: phiên {} đã chốt với status {}", auctionId, settlement.getStatus()));
         }
-        // TODO (FR-36 — giai đoạn business logic): với settlement WON, gọi module nexus-commerce
-        //  để tạo Order loại AUCTION (OrderType.AUCTION) cho winner, rồi cập nhật
-        //  AuctionSettlement.orderId và phát thông báo AUCTION_WON / AUCTION_FAILED qua
-        //  module nexus-notification. Giai đoạn CRUD này chỉ log ra console.
     }
 }

@@ -1,9 +1,11 @@
 package com.nexus.auction.repository;
 
 import com.nexus.auction.entity.AuctionSettlement;
+import com.nexus.auction.enums.SettlementStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -14,4 +16,7 @@ public interface AuctionSettlementRepository extends JpaRepository<AuctionSettle
     Optional<AuctionSettlement> findByAuctionId(UUID auctionId);
 
     boolean existsByAuctionId(UUID auctionId);
+
+    List<AuctionSettlement> findAllByStatusAndWinnerIdIsNotNullAndShipmentIdIsNullOrderBySettledAtAsc(
+            SettlementStatus status);
 }

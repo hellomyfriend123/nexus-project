@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { getReviews, getAuction, getBids, getProductSkus, placeBid, type CatalogProductDetail, type CatalogProductSku, type Auction, type Review, type Bid } from '../../../services/api/catalog';
+import { getReviews, getAuction, getBids, getProductSkus, placeBid, type CatalogProductDetail, type CatalogProductSku, type Auction, type Review, type AuctionBidHistoryEntry } from '../../../services/api/catalog';
 import { apiErrorMessage, type PageResponse } from '../../../services/api/client';
 import { notify } from '../../../shared/components/Toast';
 import useAddToCartAnimation from './useAddToCartAnimation';
@@ -12,7 +12,7 @@ export function useProductDetail(product: CatalogProductDetail, initialAuction: 
  const [pending, setPending] = useState(false); const [bidRefreshFailed, setBidRefreshFailed] = useState(false); const [notice, setNotice] = useState('');
  const { added, stageRef, imageRef, cartRef, badgeRef, addToCart } = useAddToCartAnimation(() => setNotice('Đã thêm sản phẩm vào giỏ hàng.'));
  const [reviewPage, setReviewPage] = useState(0); const [reviews, setReviews] = useState<PageResponse<Review> | null>(null); const [reviewError, setReviewError] = useState('');
- const [bidPage, setBidPage] = useState(0); const [bids, setBids] = useState<PageResponse<Bid> | null>(null); const [bidError, setBidError] = useState(''); const [refresh, setRefresh] = useState(0);
+ const [bidPage, setBidPage] = useState(0); const [bids, setBids] = useState<PageResponse<AuctionBidHistoryEntry> | null>(null); const [bidError, setBidError] = useState(''); const [refresh, setRefresh] = useState(0);
  const [skus, setSkus] = useState<CatalogProductSku[]>([]);
  const [selectedSkuId, setSelectedSkuId] = useState<string | null>(null);
  const [clock, setClock] = useState(() => Date.now());

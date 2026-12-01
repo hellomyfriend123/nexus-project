@@ -22,6 +22,8 @@ public interface OrderRepository extends JpaRepository<Order, UUID>, JpaSpecific
 
     boolean existsByOrderNumber(String orderNumber);
 
+    Optional<Order> findByAuctionId(UUID auctionId);
+
     // ---------------------------------------------------------------- Buyer (FR-23)
 
     Page<Order> findAllByBuyerId(UUID buyerId, Pageable pageable);
