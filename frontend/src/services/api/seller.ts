@@ -110,8 +110,27 @@ export async function loadSellerOrders(signal?: AbortSignal) {
  return orders;
 }
 
-export interface Auction {id:string;productId:string;sellerId:string;startingPrice:number;currentPrice:number;startTime:string;endTime:string;status:string;highestBidderId?:string;acceptedBidCount?:number}
-export async function loadSellerAuctions(signal?:AbortSignal){const rows:Auction[]=[];for(let page=0;;page++){const result=await rawGet<Page<Auction>>('/seller/auction/auctions?page='+page+'&size=100',signal);if(!result||!Array.isArray(result.content)||!Number.isInteger(result.totalPages)||result.totalPages<0||typeof result.last!=='boolean')throw new Error('Phản hồi đấu giá không hợp lệ.');rows.push(...result.content);if(result.last||page+1>=result.totalPages)break;}return Promise.all(rows.map(a=>rawGet<Auction>('/auction/auctions/'+encodeURIComponent(a.id),signal)));}
+export interface Auction {id:string;productId:string;sellerId:string;startingPrice:number;currentPrice:number;startTime:string;endTime:string;status:string;highestBidderId:string|null;acceptedBidCount:number;createdAt:string;updatedAt:string}
+export type SellerAuctionDetails = Auction & { product: Product | null };
+export async function loadSellerAuctions(signal?:AbortSignal):Promise<SellerAuctionDetails[]>{
+ const rows:Auction[]=[];
+ for(let page=0;;page++){
+  const result=await rawGet<Page<Auction>>('/seller/auction/auctions?page='+page+'&size=100',signal);
+  if(!result||!Array.isArray(result.content)||!Number.isInteger(result.totalPages)||result.totalPages<0||typeof result.last!=='boolean')throw new Error('Phản hồi đấu giá không hợp lệ.');
+  rows.push(...result.content);
+  if(result.last||page+1>=result.totalPages)break;
+ }
+ const productIds=[...new Set(rows.map(auction=>auction.productId))];
+ const products=await Promise.all(productIds.map(async id=>{
+  try{return [id,await sellerApi.product(id,signal)] as const;}
+  catch(error){
+   if(error instanceof ApiError&&error.status===404)return [id,null] as const;
+   throw error;
+  }
+ }));
+ const productsById=new Map<string,Product|null>(products);
+ return rows.map(auction=>({...auction,product:productsById.get(auction.productId)??null}));
+}
 export const mutateAuction=(id:string|null,data?:unknown)=>rawRequest<Auction>('/seller/auction/auctions'+(id?'/'+encodeURIComponent(id):''),json(id?'PUT':'POST',data));
 export const cancelAuction=(id:string)=>rawRequest<Auction>('/seller/auction/auctions/'+encodeURIComponent(id)+'/cancel',json('POST'));
 

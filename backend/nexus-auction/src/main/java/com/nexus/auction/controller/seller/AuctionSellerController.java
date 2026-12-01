@@ -1,7 +1,6 @@
 package com.nexus.auction.controller.seller;
 
 import com.nexus.auction.dto.common.AuctionResponse;
-import com.nexus.auction.dto.common.AuctionSummaryResponse;
 import com.nexus.auction.dto.seller.CreateAuctionRequest;
 import com.nexus.auction.dto.seller.UpdateAuctionRequest;
 import com.nexus.auction.service.AuctionService;
@@ -41,7 +40,7 @@ public class AuctionSellerController {
     @PreAuthorize("hasRole('SELLER')")
     @Operation(summary = "Seller xem các phiên đấu giá do mình tạo")
     @ApiResponse(responseCode = "200", description = "Lấy danh sách phiên của Seller thành công")
-    public PageResponse<AuctionSummaryResponse> myAuctions(Pageable pageable) {
+    public PageResponse<AuctionResponse> myAuctions(Pageable pageable) {
         return auctionService.listBySeller(SecurityUtils.currentUserId(), pageable);
     }
 

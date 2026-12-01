@@ -38,7 +38,7 @@
 .nx-seller-table th { padding: 14px 18px; background: var(--seller-ui-field); font-size: 12px; font-weight: 650; color: var(--seller-ui-muted); text-align: left; white-space: nowrap; }
 .nx-seller-table td { padding: 18px; border-top: 1px solid var(--seller-ui-border); vertical-align: middle; }
 .nx-seller-orders-table { min-width: 780px; }
-.nx-seller-auctions-table { min-width: 950px; }
+.nx-seller-auctions-table { min-width: 1100px; }
 .nx-seller-auctions-table th:first-child { width: 29%; }
 .nx-seller-product { display: flex; align-items: center; gap: 12px; }
 .nx-seller-thumb { width: 52px; height: 52px; flex-shrink: 0; background: var(--seller-ui-neutral); border-radius: 6px; overflow: hidden; }

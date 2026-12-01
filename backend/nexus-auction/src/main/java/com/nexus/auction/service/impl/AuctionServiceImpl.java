@@ -137,10 +137,9 @@ public class AuctionServiceImpl implements AuctionService {
 
     @Override
     @Transactional(readOnly = true)
-    public PageResponse<AuctionSummaryResponse> listBySeller(UUID sellerId, Pageable pageable) {
-        return PageResponse.from(
-                auctionRepository.findAllBySellerIdOrderByCreatedAtDesc(sellerId, pageable),
-                AuctionMapper::toSummary);
+    public PageResponse<AuctionResponse> listBySeller(UUID sellerId, Pageable pageable) {
+        return PageResponse.from(auctionRepository.findAllBySellerIdOrderByCreatedAtDesc(sellerId, pageable),
+                auction -> AuctionMapper.toResponse(auction, countAcceptedBids(auction.getId())));
     }
 
     @Override

@@ -193,12 +193,17 @@ class AuctionServiceImplTest {
         PageRequest pageable = PageRequest.of(1, 5);
         when(auctionRepository.findAllBySellerIdOrderByCreatedAtDesc(sellerId, pageable))
                 .thenReturn(new PageImpl<>(List.of(auction), pageable, 6));
+        when(bidRepository.countByAuctionIdAndStatus(auctionId, BidStatus.ACCEPTED)).thenReturn(3L);
 
         var result = auctionService.listBySeller(sellerId, pageable);
 
-        assertThat(result.content()).extracting(AuctionSummaryResponse::sellerId).containsExactly(sellerId);
+        assertThat(result.content()).extracting(AuctionResponse::sellerId).containsExactly(sellerId);
+        assertThat(result.content()).extracting(AuctionResponse::acceptedBidCount).containsExactly(3L);
+        assertThat(result.content()).extracting(AuctionResponse::productId)
+                .containsExactly(auction.getProductId());
         assertThat(result.totalPages()).isEqualTo(2);
         verify(auctionRepository).findAllBySellerIdOrderByCreatedAtDesc(sellerId, pageable);
+        verify(bidRepository).countByAuctionIdAndStatus(auctionId, BidStatus.ACCEPTED);
     }
 
     private Auction auction(UUID auctionId, UUID sellerId, AuctionStatus status) {

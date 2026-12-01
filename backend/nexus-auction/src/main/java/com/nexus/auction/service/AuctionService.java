@@ -36,7 +36,7 @@ public interface AuctionService {
     PageResponse<AuctionSummaryResponse> search(String status, String keyword, Pageable pageable);
 
     /** Seller xem các phiên thuộc về mình. */
-    PageResponse<AuctionSummaryResponse> listBySeller(UUID sellerId, Pageable pageable);
+    PageResponse<AuctionResponse> listBySeller(UUID sellerId, Pageable pageable);
 
     /** Buyer xem các phiên mà mình đã đặt bid ACCEPTED. */
     PageResponse<AuctionSummaryResponse> listParticipatedByBuyer(UUID bidderId, Pageable pageable);

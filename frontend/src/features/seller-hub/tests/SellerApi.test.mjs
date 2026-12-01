@@ -49,8 +49,9 @@ test('seller API uses actual paths, IDs, DTOs, pagination, auth and empty delete
 test('seller auctions use the seller-scoped endpoint and shipment mutations',async()=>{
  const server=await createServer({server:{middlewareMode:true,hmr:false,ws:false},appType:'custom'});const old=globalThis.fetch;
  try{const svc=await server.ssrLoadModule('/src/features/seller-hub/services/seller.api.ts');const calls=[];
- globalThis.fetch=async(url,options)=>{calls.push({url,options});if(url.includes('/seller/auction/auctions?'))return Response.json({content:[{id:'own',sellerId:'seller',productId:'p'}],last:true,totalPages:1});if(url.endsWith('/auction/auctions/own'))return Response.json({id:'own',sellerId:'seller',productId:'p',status:'SCHEDULED',acceptedBidCount:2});return Response.json({});};
- const rows=await svc.loadSellerAuctions();assert.equal(rows.length,1);assert.equal(rows[0].id,'own');assert.ok(calls.some(c=>c.url.includes('/seller/auction/auctions?page=0&size=100')));
+ const auction={id:'own',sellerId:'seller',productId:'p',startingPrice:100,currentPrice:125,startTime:'2026-01-01T00:00:00Z',endTime:'2026-01-02T00:00:00Z',status:'SCHEDULED',highestBidderId:null,acceptedBidCount:2,createdAt:'2025-12-01T00:00:00Z',updatedAt:'2025-12-01T00:00:00Z'};
+ globalThis.fetch=async(url,options)=>{calls.push({url,options});if(url.includes('/seller/auction/auctions?'))return Response.json({content:[auction],last:true,totalPages:1});if(url.endsWith('/catalog/products/p'))return Response.json({message:'Product không tồn tại'}, {status:404});return Response.json({});};
+ const rows=await svc.loadSellerAuctions();assert.equal(rows.length,1);assert.equal(rows[0].id,'own');assert.equal(rows[0].acceptedBidCount,2);assert.equal(rows[0].product,null);assert.ok(calls.some(c=>c.url.includes('/seller/auction/auctions?page=0&size=100')));assert.ok(!calls.some(c=>c.url.endsWith('/auction/auctions/own')));
  await svc.mutateAuction(null,{productId:'p',startingPrice:100});assert.equal(calls.at(-1).options.method,'POST');assert.ok(calls.at(-1).url.endsWith('/seller/auction/auctions'));
  await svc.mutateAuction('own',{startingPrice:120});assert.equal(calls.at(-1).options.method,'PUT');
  await svc.cancelAuction('own');assert.ok(calls.at(-1).url.endsWith('/seller/auction/auctions/own/cancel'));
