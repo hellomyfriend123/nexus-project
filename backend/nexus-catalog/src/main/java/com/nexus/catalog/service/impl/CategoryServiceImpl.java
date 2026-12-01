@@ -11,15 +11,18 @@ import com.nexus.catalog.repository.ProductRepository;
 import com.nexus.catalog.service.CategoryService;
 import com.nexus.common.api.ErrorCode;
 import com.nexus.common.api.PageResponse;
+import com.nexus.common.event.SystemEvent;
 import com.nexus.common.exception.BusinessException;
 import com.nexus.common.exception.ResourceNotFoundException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 /**
@@ -38,6 +41,7 @@ public class CategoryServiceImpl implements CategoryService {
 
     private final CategoryRepository categoryRepository;
     private final ProductRepository productRepository;
+    private final ApplicationEventPublisher eventPublisher;
 
     @Override
     @Transactional(readOnly = true)
@@ -61,7 +65,7 @@ public class CategoryServiceImpl implements CategoryService {
     }
 
     @Override
-    public CategoryResponse create(CreateCategoryRequest request) {
+    public CategoryResponse create(UUID operatorId, CreateCategoryRequest request) {
         Category parent = resolveParent(request.parentId());
         Category category = Category.builder()
                 .name(requireName(request.name()))
@@ -71,11 +75,14 @@ public class CategoryServiceImpl implements CategoryService {
                 .status(request.status() == null ? CategoryStatus.ACTIVE : request.status())
                 .sortOrder(request.sortOrder())
                 .build();
-        return CategoryMapper.toResponse(categoryRepository.save(category));
+        Category saved = categoryRepository.save(category);
+        eventPublisher.publishEvent(SystemEvent.of("CategoryCreated", operatorId, "Danh mục mới đã được tạo",
+                Map.of("categoryId", saved.getId(), "name", saved.getName())));
+        return CategoryMapper.toResponse(saved);
     }
 
     @Override
-    public CategoryResponse update(UUID categoryId, UpdateCategoryRequest request) {
+    public CategoryResponse update(UUID operatorId, UUID categoryId, UpdateCategoryRequest request) {
         Category category = requireCategory(categoryId);
         if (request.status() == null) {
             throw new BusinessException(ErrorCode.VALIDATION_ERROR, "Trạng thái danh mục không được để trống");
@@ -93,11 +100,14 @@ public class CategoryServiceImpl implements CategoryService {
         category.setStatus(request.status());
         category.setSortOrder(request.sortOrder());
         categoryRepository.save(category);
+        eventPublisher.publishEvent(SystemEvent.of("CategoryUpdated", operatorId, "Danh mục đã được cập nhật",
+                Map.of("categoryId", category.getId(), "name", category.getName(),
+                        "status", category.getStatus().name())));
         return CategoryMapper.toResponse(category);
     }
 
     @Override
-    public void deactivate(UUID categoryId) {
+    public void deactivate(UUID operatorId, UUID categoryId) {
         Category category = requireCategory(categoryId);
         if (productRepository.existsByCategoryIdAndDeletedAtIsNull(categoryId)) {
             throw new BusinessException(ErrorCode.BUSINESS_RULE_VIOLATION,
@@ -110,6 +120,8 @@ public class CategoryServiceImpl implements CategoryService {
         // FR-09/FR-54: "xoá" danh mục = chuyển sang INACTIVE, KHÔNG hard delete
         category.setStatus(CategoryStatus.INACTIVE);
         categoryRepository.save(category);
+        eventPublisher.publishEvent(SystemEvent.of("CategoryDeleted", operatorId, "Danh mục đã được vô hiệu hoá",
+                Map.of("categoryId", category.getId(), "name", category.getName())));
     }
 
     // ------------------------------------------------------------------ tiện ích nội bộ

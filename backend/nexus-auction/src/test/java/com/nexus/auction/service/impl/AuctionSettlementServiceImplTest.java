@@ -9,12 +9,15 @@ import com.nexus.auction.enums.SettlementStatus;
 import com.nexus.auction.repository.AuctionRepository;
 import com.nexus.auction.repository.AuctionSettlementRepository;
 import com.nexus.auction.repository.BidRepository;
+import com.nexus.common.event.SystemEvent;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.context.ApplicationEventPublisher;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -24,6 +27,7 @@ import java.util.UUID;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -41,6 +45,9 @@ class AuctionSettlementServiceImplTest {
 
     @Mock
     private AuctionSettlementRepository settlementRepository;
+
+    @Mock
+    private ApplicationEventPublisher eventPublisher;
 
     @InjectMocks
     private AuctionSettlementServiceImpl settlementService;
@@ -75,6 +82,7 @@ class AuctionSettlementServiceImplTest {
         // FR-36 chưa làm nên orderId phải để trống.
         assertThat(settlement.getOrderId()).isNull();
         assertThat(settlement.getSettledAt()).isNotNull();
+        assertPublishedEvents("AuctionWon", "AuctionSettled");
     }
 
     @Test
@@ -96,6 +104,7 @@ class AuctionSettlementServiceImplTest {
         assertThat(settlement.getStatus()).isEqualTo(SettlementStatus.NO_BIDS);
         assertThat(settlement.getWinnerId()).isNull();
         assertThat(settlement.getFinalPrice()).isNull();
+        assertPublishedEvents("AuctionSettled");
     }
 
     @Test
@@ -122,5 +131,11 @@ class AuctionSettlementServiceImplTest {
                 .build();
         auction.setId(auctionId);
         return auction;
+    }
+
+    private void assertPublishedEvents(String... eventIds) {
+        ArgumentCaptor<SystemEvent> eventCaptor = ArgumentCaptor.forClass(SystemEvent.class);
+        verify(eventPublisher, times(eventIds.length)).publishEvent(eventCaptor.capture());
+        assertThat(eventCaptor.getAllValues()).extracting(SystemEvent::eventId).containsExactly(eventIds);
     }
 }

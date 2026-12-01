@@ -1,6 +1,7 @@
 package com.nexus.user.service.impl;
 
 import com.nexus.common.api.ErrorCode;
+import com.nexus.common.event.SystemEvent;
 import com.nexus.common.exception.BusinessException;
 import com.nexus.user.dto.publicapi.ForgotPasswordRequest;
 import com.nexus.user.dto.publicapi.ForgotPasswordResponse;
@@ -13,6 +14,7 @@ import com.nexus.user.repository.UserRepository;
 import com.nexus.user.service.PasswordResetService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -56,6 +58,7 @@ public class PasswordResetServiceImpl implements PasswordResetService {
     private final UserRepository userRepository;
     private final PasswordResetTokenRepository passwordResetTokenRepository;
     private final PasswordEncoder passwordEncoder;
+    private final ApplicationEventPublisher eventPublisher;
     private final Duration ttl;
     private final boolean exposeToken;
 
@@ -63,11 +66,13 @@ public class PasswordResetServiceImpl implements PasswordResetService {
             UserRepository userRepository,
             PasswordResetTokenRepository passwordResetTokenRepository,
             PasswordEncoder passwordEncoder,
+            ApplicationEventPublisher eventPublisher,
             @Value("${nexus.security.password-reset.ttl-minutes:" + DEFAULT_TTL_MINUTES + "}") long ttlMinutes,
             @Value("${nexus.security.password-reset.expose-token:false}") boolean exposeToken) {
         this.userRepository = userRepository;
         this.passwordResetTokenRepository = passwordResetTokenRepository;
         this.passwordEncoder = passwordEncoder;
+        this.eventPublisher = eventPublisher;
         this.ttl = Duration.ofMinutes(ttlMinutes);
         this.exposeToken = exposeToken;
     }
@@ -154,6 +159,8 @@ public class PasswordResetServiceImpl implements PasswordResetService {
         passwordResetTokenRepository.markAllUsedByUserId(user.getId(), now);
 
         log.info("Đặt lại mật khẩu thành công cho tài khoản {}", user.getEmail());
+        eventPublisher.publishEvent(SystemEvent.of("UserPasswordChanged", user.getId(),
+                "Người dùng đã đặt lại mật khẩu"));
     }
 
     /** Sinh mã thô: 32 byte ngẫu nhiên, base64url không padding (an toàn cho URL). */

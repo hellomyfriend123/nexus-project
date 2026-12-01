@@ -34,7 +34,7 @@ public interface AuthService {
      * Hệ thống chạy stateless: server không lưu phiên nên không có gì để huỷ, client chỉ cần xoá token.
      * Method này tồn tại để đủ hợp đồng FR và làm điểm mở rộng (danh sách đen token, thu hồi theo thiết bị).
      */
-    void logout();
+    void logout(UUID userId);
 
     /** FR-02 — thông tin người dùng đang đăng nhập (đọc từ token, không nhận từ client). */
     UserResponse getCurrentUser(UUID userId);

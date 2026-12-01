@@ -4,12 +4,15 @@ import com.nexus.common.event.OrderCancelledEvent;
 import com.nexus.common.event.OrderCreatedEvent;
 import com.nexus.common.event.OrderPaidEvent;
 import com.nexus.common.event.BidPlacedEvent;
+import com.nexus.common.event.SystemEvent;
 import com.nexus.notification.enums.NotificationEventType;
 import com.nexus.notification.service.NotificationService;
 import org.springframework.context.event.EventListener;
 import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.UUID;
 
@@ -62,6 +65,22 @@ public class CommerceNotificationEventHandler {
                 "Đơn hàng đã bị hủy",
                 "Buyer đã hủy đơn hàng " + event.orderNumber() + ".",
                 event.orderId());
+    }
+
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public void onSystemEvent(SystemEvent event) {
+        if (!"UserLoggedIn".equals(event.eventId())) {
+            return;
+        }
+
+        notificationService.create(
+                event.operatorId(),
+                NotificationEventType.SYSTEM_ANNOUNCEMENT,
+                "Đăng nhập thành công",
+                "Tài khoản của bạn vừa đăng nhập thành công.",
+                null,
+                null);
     }
 
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)

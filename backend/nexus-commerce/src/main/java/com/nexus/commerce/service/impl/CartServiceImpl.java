@@ -11,14 +11,17 @@ import com.nexus.commerce.mapper.MoneyUtils;
 import com.nexus.commerce.repository.CartItemRepository;
 import com.nexus.commerce.repository.CartRepository;
 import com.nexus.commerce.service.CartService;
+import com.nexus.common.event.SystemEvent;
 import com.nexus.common.exception.BusinessException;
 import com.nexus.common.exception.ResourceNotFoundException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -44,6 +47,7 @@ public class CartServiceImpl implements CartService {
 
     private final CartRepository cartRepository;
     private final CartItemRepository cartItemRepository;
+    private final ApplicationEventPublisher eventPublisher;
 
     @Override
     public CartResponse getOrCreateActiveCart(UUID buyerId) {
@@ -64,6 +68,8 @@ public class CartServiceImpl implements CartService {
                 ? cartItemRepository.findFirstByCartIdAndProductIdAndSkuIdIsNull(cart.getId(), request.productId())
                 : cartItemRepository.findByCartIdAndProductIdAndSkuId(cart.getId(), request.productId(), request.skuId());
 
+        CartItem savedItem;
+        String eventId;
         if (existing.isPresent()) {
             CartItem item = existing.get();
             int newQuantity = (item.getQuantity() == null ? 0 : item.getQuantity()) + request.quantity();
@@ -76,7 +82,8 @@ public class CartServiceImpl implements CartService {
             // TODO (business logic): giá và tên sản phẩm phải lấy từ Catalog; kiểm tra tồn kho phải gọi Fulfillment.
             //       Hiện nhận từ request để phục vụ giai đoạn CRUD.
             item.setUnitPrice(MoneyUtils.money(request.unitPrice()));
-            cartItemRepository.save(item);
+            savedItem = cartItemRepository.save(item);
+            eventId = "CartItemUpdated";
         } else {
             CartItem item = CartItem.builder()
                     .cartId(cart.getId())
@@ -88,9 +95,14 @@ public class CartServiceImpl implements CartService {
                     .quantity(request.quantity())
                     .unitPrice(MoneyUtils.money(request.unitPrice()))
                     .build();
-            cartItemRepository.save(item);
+            savedItem = cartItemRepository.save(item);
+            eventId = "CartItemAdded";
         }
 
+        eventPublisher.publishEvent(SystemEvent.of(eventId, buyerId,
+                eventId.equals("CartItemAdded") ? "Sản phẩm đã được thêm vào giỏ hàng" : "Số lượng trong giỏ đã được cập nhật",
+                Map.of("cartId", cart.getId(), "productId", savedItem.getProductId(),
+                        "quantity", savedItem.getQuantity())));
         return CartMapper.toResponse(cart, recalculateSubtotal(cart));
     }
 
@@ -106,6 +118,10 @@ public class CartServiceImpl implements CartService {
 
         item.setQuantity(request.quantity());
         cartItemRepository.save(item);
+        eventPublisher.publishEvent(SystemEvent.of("CartItemUpdated", buyerId,
+                "Số lượng trong giỏ đã được cập nhật",
+                Map.of("cartId", cart.getId(), "productId", item.getProductId(),
+                        "quantity", item.getQuantity())));
 
         return CartMapper.toResponse(cart, recalculateSubtotal(cart));
     }
@@ -117,6 +133,9 @@ public class CartServiceImpl implements CartService {
                 .orElseThrow(() -> new ResourceNotFoundException("Dòng hàng trong giỏ", itemId));
 
         cartItemRepository.delete(item);
+        eventPublisher.publishEvent(SystemEvent.of("CartItemRemoved", buyerId,
+                "Sản phẩm đã được xoá khỏi giỏ hàng",
+                Map.of("cartId", cart.getId(), "productId", item.getProductId())));
         return CartMapper.toResponse(cart, recalculateSubtotal(cart));
     }
 

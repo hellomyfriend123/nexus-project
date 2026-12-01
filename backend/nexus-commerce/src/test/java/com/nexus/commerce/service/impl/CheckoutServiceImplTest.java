@@ -1,6 +1,7 @@
 package com.nexus.commerce.service.impl;
 
 import com.nexus.common.event.OrderCreatedEvent;
+import com.nexus.common.event.SystemEvent;
 import com.nexus.commerce.dto.buyer.CheckoutRequest;
 import com.nexus.commerce.dto.buyer.OrderResponse;
 import com.nexus.commerce.entity.Cart;
@@ -20,6 +21,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.context.ApplicationEventPublisher;
@@ -98,6 +100,9 @@ class CheckoutServiceImplTest {
         verify(orderRepository, times(2)).save(any(Order.class));
         verify(orderItemRepository, times(2)).saveAll(any());
         verify(eventPublisher, times(2)).publishEvent(any(OrderCreatedEvent.class));
+        ArgumentCaptor<SystemEvent> eventCaptor = ArgumentCaptor.forClass(SystemEvent.class);
+        verify(eventPublisher).publishEvent(eventCaptor.capture());
+        assertThat(eventCaptor.getValue().eventId()).isEqualTo("CheckoutStarted");
         verify(promotionService).registerUsage(discountCode);
     }
 

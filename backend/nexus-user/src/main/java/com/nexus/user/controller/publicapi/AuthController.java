@@ -70,7 +70,7 @@ public class AuthController {
     @Operation(summary = "FR-02 — Đăng xuất (hệ thống stateless: client xoá token)")
     @ApiResponse(responseCode = "204", description = "Đăng xuất thành công")
     public ResponseEntity<Void> logout() {
-        authService.logout();
+        authService.logout(SecurityUtils.currentUserId());
         return ResponseEntity.noContent().build();
     }
 

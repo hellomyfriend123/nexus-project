@@ -8,13 +8,16 @@ import com.nexus.auction.enums.BidStatus;
 import com.nexus.auction.repository.AuctionRepository;
 import com.nexus.auction.repository.AuctionSettlementRepository;
 import com.nexus.auction.repository.BidRepository;
+import com.nexus.common.event.SystemEvent;
 import com.nexus.common.exception.BusinessException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
@@ -51,6 +54,9 @@ class AuctionServiceImplTest {
 
     @Mock
     private AuctionSettlementRepository settlementRepository;
+
+    @Mock
+    private ApplicationEventPublisher eventPublisher;
 
     @InjectMocks
     private AuctionServiceImpl auctionService;
@@ -141,7 +147,11 @@ class AuctionServiceImplTest {
 
         when(auctionRepository.findFirstByProductIdAndStatusIn(eq(productId), anyCollection()))
                 .thenReturn(Optional.empty());
-        when(auctionRepository.save(any(Auction.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(auctionRepository.save(any(Auction.class))).thenAnswer(invocation -> {
+            Auction auction = invocation.getArgument(0);
+            auction.setId(UUID.randomUUID());
+            return auction;
+        });
 
         AuctionResponse response = auctionService.create(sellerId, productId, new BigDecimal("100.00"),
                 START_TIME, END_TIME);
@@ -153,6 +163,36 @@ class AuctionServiceImplTest {
         assertThat(response.currentPrice()).isEqualByComparingTo("100.00");
         assertThat(response.highestBidderId()).isNull();
         verify(auctionRepository).save(any(Auction.class));
+        assertEventPublished("AuctionCreated");
+    }
+
+    @Test
+    @DisplayName("FR-37: cancelling an auction publishes its domain event")
+    void cancelBySeller_publishesAuctionCancelled() {
+        UUID sellerId = UUID.randomUUID();
+        UUID auctionId = UUID.randomUUID();
+        Auction auction = auction(auctionId, sellerId, AuctionStatus.ACTIVE);
+        when(auctionRepository.findById(auctionId)).thenReturn(Optional.of(auction));
+        when(auctionRepository.save(any(Auction.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(bidRepository.countByAuctionIdAndStatus(auctionId, BidStatus.ACCEPTED)).thenReturn(0L);
+
+        auctionService.cancelBySeller(sellerId, auctionId);
+
+        assertEventPublished("AuctionCancelled");
+    }
+
+    @Test
+    @DisplayName("FR-34: closing expired auctions publishes AuctionEnded")
+    void closeExpiredAuctions_publishesAuctionEnded() {
+        UUID auctionId = UUID.randomUUID();
+        Auction auction = auction(auctionId, UUID.randomUUID(), AuctionStatus.ACTIVE);
+        when(auctionRepository.findByStatusAndEndTimeLessThanEqual(eq(AuctionStatus.ACTIVE), any()))
+                .thenReturn(List.of(auction));
+        when(auctionRepository.save(any(Auction.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        assertThat(auctionService.closeExpiredAuctions()).containsExactly(auctionId);
+
+        assertEventPublished("AuctionEnded");
     }
 
     // ------------------------------------------------------------------
@@ -218,5 +258,11 @@ class AuctionServiceImplTest {
                 .build();
         auction.setId(auctionId);
         return auction;
+    }
+
+    private void assertEventPublished(String eventId) {
+        ArgumentCaptor<SystemEvent> eventCaptor = ArgumentCaptor.forClass(SystemEvent.class);
+        verify(eventPublisher).publishEvent(eventCaptor.capture());
+        assertThat(eventCaptor.getValue().eventId()).isEqualTo(eventId);
     }
 }

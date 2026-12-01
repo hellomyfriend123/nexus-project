@@ -20,10 +20,13 @@ import com.nexus.catalog.service.ProductService;
 import com.nexus.catalog.specification.ProductSpecification;
 import com.nexus.common.api.ErrorCode;
 import com.nexus.common.api.PageResponse;
+import com.nexus.common.event.SystemEvent;
 import com.nexus.common.exception.BusinessException;
 import com.nexus.common.exception.ForbiddenOperationException;
 import com.nexus.common.exception.ResourceNotFoundException;
 import lombok.RequiredArgsConstructor;
+
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -64,6 +67,8 @@ public class ProductServiceImpl implements ProductService {
     private final ProductImageRepository productImageRepository;
     private final CategoryRepository categoryRepository;
 
+    private final ApplicationEventPublisher eventPublisher;
+
     @Override
     public ProductResponse create(UUID sellerId, CreateProductRequest request) {
         // 1) Danh mục là bắt buộc và phải tồn tại (FR-05)
@@ -84,6 +89,8 @@ public class ProductServiceImpl implements ProductService {
                 .build();
         Product saved = productRepository.save(product);
         List<ProductImage> images = saveImages(saved.getId(), request.images());
+        eventPublisher.publishEvent(SystemEvent.of("ProductCreated", sellerId, "Sản phẩm mới đã được tạo",
+                Map.of("productId", saved.getId())));
         return ProductMapper.toResponse(saved, images, category.getName());
     }
 
@@ -104,6 +111,8 @@ public class ProductServiceImpl implements ProductService {
         // imageUrl ở giai đoạn sau.
         productImageRepository.deleteByProductId(product.getId());
         List<ProductImage> images = saveImages(product.getId(), request.images());
+        eventPublisher.publishEvent(SystemEvent.of("ProductUpdated", sellerId, "Sản phẩm đã được cập nhật",
+                Map.of("productId", product.getId())));
         return ProductMapper.toResponse(product, images, resolveCategoryName(product.getCategoryId()));
     }
 
@@ -112,16 +121,16 @@ public class ProductServiceImpl implements ProductService {
         Product product = requireOwnedProduct(sellerId, productId);
         // TODO (business logic): FR-08 — chặn xoá sản phẩm đang có auction/transaction
         // active; cần gọi module auction/commerce ở giai đoạn sau.
-        softDelete(product);
+        softDelete(product, sellerId);
     }
 
     @Override
-    public void deleteByAdmin(UUID productId) {
+    public void deleteByAdmin(UUID adminId, UUID productId) {
         Product product = productRepository.findByIdAndDeletedAtIsNull(productId)
                 .orElseThrow(() -> new ResourceNotFoundException("Product", productId));
         // Cùng quy tắc FR-08 như Seller — xem TODO trong delete(sellerId, productId) về
         // auction/transaction.
-        softDelete(product);
+        softDelete(product, adminId);
     }
 
     @Override
@@ -173,23 +182,31 @@ public class ProductServiceImpl implements ProductService {
     }
 
     @Override
-    public ProductResponse updateStatus(UUID productId, UpdateProductStatusRequest request) {
+    public ProductResponse updateStatus(UUID adminId, UUID productId, UpdateProductStatusRequest request) {
         Product product = productRepository.findByIdAndDeletedAtIsNull(productId)
                 .orElseThrow(() -> new ResourceNotFoundException("Product", productId));
         if (request.status() == null) {
             throw new BusinessException(ErrorCode.VALIDATION_ERROR, "Trạng thái sản phẩm không được để trống");
         }
+        ProductStatus previousStatus = product.getStatus();
         product.setStatus(request.status());
         productRepository.save(product);
+        eventPublisher.publishEvent(SystemEvent.of("ProductStatusChanged", adminId,
+                "Trạng thái sản phẩm đã được cập nhật",
+                Map.of("productId", product.getId(),
+                        "previousStatus", previousStatus == null ? "" : previousStatus.name(),
+                        "status", request.status().name())));
         return toDetailResponse(product);
     }
 
     // ------------------------------------------------------------------ tiện ích
     // nội bộ
 
-    private void softDelete(Product product) {
+    private void softDelete(Product product, UUID operatorId) {
         product.setDeletedAt(Instant.now());
         productRepository.save(product);
+        eventPublisher.publishEvent(SystemEvent.of("ProductDeleted", operatorId, "Sản phẩm đã được xoá",
+                Map.of("productId", product.getId())));
     }
 
     private List<ProductImage> saveImages(UUID productId, List<ProductImageRequest> requests) {

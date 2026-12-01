@@ -51,7 +51,7 @@ public interface AuctionService {
     AuctionResponse cancelBySeller(UUID sellerId, UUID auctionId);
 
     /** FR-37 — Admin hủy bất kỳ phiên nào (chỉ khi SCHEDULED/ACTIVE). */
-    AuctionResponse cancelByAdmin(UUID auctionId);
+    AuctionResponse cancelByAdmin(UUID adminId, UUID auctionId);
 
     /** Xem kết quả chốt phiên (winner, finalPrice, status). */
     SettlementResponse getSettlement(UUID auctionId);

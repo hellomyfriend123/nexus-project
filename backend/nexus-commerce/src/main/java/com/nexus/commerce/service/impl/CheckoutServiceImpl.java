@@ -1,6 +1,7 @@
 package com.nexus.commerce.service.impl;
 
 import com.nexus.common.event.OrderCreatedEvent;
+import com.nexus.common.event.SystemEvent;
 import com.nexus.commerce.dto.buyer.CheckoutRequest;
 import com.nexus.commerce.dto.buyer.OrderResponse;
 import com.nexus.commerce.entity.Cart;
@@ -94,6 +95,9 @@ public class CheckoutServiceImpl implements CheckoutService {
         if (itemsBySeller.size() > 1 && request.paymentMethod() != PaymentMethod.COD) {
             throw new BusinessException("Checkout nhiều Seller hiện chỉ hỗ trợ thanh toán COD");
         }
+        eventPublisher.publishEvent(SystemEvent.of("CheckoutStarted", buyerId, "Người mua bắt đầu thanh toán",
+                Map.of("cartId", cart.getId(), "itemCount", cartItems.size(),
+                        "sellerCount", itemsBySeller.size())));
 
         // Snapshot dòng hàng: tên và giá được chốt tại thời điểm đặt.
         // TODO (business logic): giá và tên sản phẩm phải lấy từ Catalog; kiểm tra tồn kho phải gọi Fulfillment.

@@ -3,6 +3,7 @@ package com.nexus.fulfillment.service.impl;
 import com.nexus.common.exception.BusinessException;
 import com.nexus.common.exception.ForbiddenOperationException;
 import com.nexus.common.exception.ResourceNotFoundException;
+import com.nexus.common.event.SystemEvent;
 import com.nexus.fulfillment.dto.common.ShipmentResponse;
 import com.nexus.fulfillment.dto.seller.CreateShipmentRequest;
 import com.nexus.fulfillment.dto.seller.UpdateShipmentStatusRequest;
@@ -17,6 +18,7 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.context.ApplicationEventPublisher;
 
 import java.util.List;
 import java.util.Optional;
@@ -48,6 +50,9 @@ class ShipmentServiceImplTest {
 
     @Mock
     private BuyerOrderOwnershipVerifier buyerOrderOwnershipVerifier;
+
+    @Mock
+    private ApplicationEventPublisher eventPublisher;
 
     @InjectMocks
     private ShipmentServiceImpl shipmentService;
@@ -106,6 +111,7 @@ class ShipmentServiceImplTest {
                 new UpdateShipmentStatusRequest(ShipmentStatus.DELIVERED));
 
         assertThat(response.status()).isEqualTo(ShipmentStatus.DELIVERED);
+        assertEventPublished("ShipmentDelivered");
     }
 
     @Test
@@ -153,6 +159,7 @@ class ShipmentServiceImplTest {
         ArgumentCaptor<Shipment> captor = ArgumentCaptor.forClass(Shipment.class);
         verify(shipmentRepository).save(captor.capture());
         assertThat(captor.getValue().getSellerId()).isEqualTo(SELLER_ID);
+        assertEventPublished("ShipmentCreated");
     }
 
     @Test
@@ -253,5 +260,11 @@ class ShipmentServiceImplTest {
                 .build();
         shipment.setId(SHIPMENT_ID);
         return shipment;
+    }
+
+    private void assertEventPublished(String eventId) {
+        ArgumentCaptor<SystemEvent> eventCaptor = ArgumentCaptor.forClass(SystemEvent.class);
+        verify(eventPublisher).publishEvent(eventCaptor.capture());
+        assertThat(eventCaptor.getValue().eventId()).isEqualTo(eventId);
     }
 }

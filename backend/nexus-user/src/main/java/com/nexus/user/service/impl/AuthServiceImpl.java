@@ -1,6 +1,7 @@
 package com.nexus.user.service.impl;
 
 import com.nexus.common.api.ErrorCode;
+import com.nexus.common.event.SystemEvent;
 import com.nexus.common.exception.BusinessException;
 import com.nexus.common.exception.DuplicateResourceException;
 import com.nexus.common.exception.ResourceNotFoundException;
@@ -24,6 +25,8 @@ import com.nexus.user.service.AuthService;
 import com.nexus.user.service.RoleService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -56,6 +59,7 @@ public class AuthServiceImpl implements AuthService {
     private final PasswordEncoder passwordEncoder;
     private final TokenService tokenService;
     private final OAuth2LoginCodeStore oAuth2LoginCodeStore;
+    private final ApplicationEventPublisher eventPublisher;
 
     @Override
     @Transactional
@@ -96,6 +100,7 @@ public class AuthServiceImpl implements AuthService {
                 .build());
 
         log.info("Đăng ký thành công tài khoản {} với vai trò {}", email, roleCode);
+        eventPublisher.publishEvent(SystemEvent.of("UserRegistered", user.getId(), "Tài khoản mới đã được tạo"));
         return UserMapper.toResponse(saved, List.of(role.getCode()));
     }
 
@@ -119,16 +124,18 @@ public class AuthServiceImpl implements AuthService {
         String accessToken = tokenService.generate(user.getId(), user.getEmail(), roles);
 
         log.info("Đăng nhập thành công: {} (vai trò: {})", user.getEmail(), roles);
+        eventPublisher.publishEvent(SystemEvent.of("UserLoggedIn", user.getId(), "Người dùng đăng nhập thành công"));
         return AuthResponse.of(accessToken, tokenService.ttlSeconds(), UserMapper.toResponse(user, roles));
     }
 
     @Override
-    public void logout() {
+    public void logout(UUID userId) {
         // Hệ thống chạy stateless (xem SecurityConfig: SessionCreationPolicy.STATELESS) nên server
         // KHÔNG giữ phiên đăng nhập: client chỉ cần xoá token đang giữ.
         // Endpoint này tồn tại để đủ hợp đồng FR-02 và là điểm mở rộng sau này
         // (ví dụ: danh sách đen token trong Redis/bảng revoked_tokens, thu hồi theo thiết bị).
         log.debug("Đăng xuất (stateless) — không cần thao tác phía server");
+        eventPublisher.publishEvent(SystemEvent.of("UserLoggedOut", userId, "Người dùng đăng xuất thành công"));
     }
 
     @Override
@@ -163,6 +170,12 @@ public class AuthServiceImpl implements AuthService {
                     "Tài khoản " + describe(user.getStatus()) + " nên không thể đăng nhập");
         }
 
+        if (result.newUser()) {
+            eventPublisher.publishEvent(SystemEvent.of("UserRegistered", user.getId(),
+                    "Tài khoản mới đã được tạo qua OAuth2"));
+        }
+        eventPublisher.publishEvent(SystemEvent.of("UserLoggedIn", user.getId(),
+                "Người dùng đăng nhập OAuth2 thành công"));
         log.info("Đổi mã OAuth2 thành công: {}", user.getEmail());
         return AuthResponse.of(result.accessToken(), result.expiresInSeconds(),
                 UserMapper.toResponse(user, result.roles()));
@@ -193,6 +206,8 @@ public class AuthServiceImpl implements AuthService {
         user.setPasswordHash(passwordEncoder.encode(request.newPassword()));
         userRepository.save(user);
         log.info("Đổi mật khẩu thành công cho người dùng: {}", user.getEmail());
+        eventPublisher.publishEvent(SystemEvent.of("UserPasswordChanged", userId,
+                "Người dùng đã thay đổi mật khẩu"));
     }
 
     private User requireActiveUser(UUID userId) {
