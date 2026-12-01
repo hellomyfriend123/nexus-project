@@ -2,11 +2,13 @@ package com.nexus.commerce.service.impl;
 
 import com.nexus.commerce.dto.buyer.AddCartItemRequest;
 import com.nexus.commerce.dto.buyer.CartResponse;
+import com.nexus.commerce.dto.buyer.UpdateCartItemRequest;
 import com.nexus.commerce.entity.Cart;
 import com.nexus.commerce.entity.CartItem;
 import com.nexus.commerce.enums.CartStatus;
 import com.nexus.commerce.repository.CartItemRepository;
 import com.nexus.commerce.repository.CartRepository;
+import com.nexus.common.event.DomainEvent;
 import com.nexus.common.exception.BusinessException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -15,6 +17,7 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.context.ApplicationEventPublisher;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -25,6 +28,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -39,6 +43,9 @@ class CartServiceImplTest {
 
     @Mock
     private CartItemRepository cartItemRepository;
+
+    @Mock
+    private ApplicationEventPublisher eventPublisher;
 
     @InjectMocks
     private CartServiceImpl cartService;
@@ -90,6 +97,7 @@ class CartServiceImplTest {
         assertThat(response.items()).hasSize(1);
         assertThat(response.items().get(0).quantity()).isEqualTo(5);
         assertThat(response.items().get(0).lineTotal()).isEqualByComparingTo("50.00");
+        assertEventPublished("CartItemUpdated");
     }
 
     @Test
@@ -122,6 +130,36 @@ class CartServiceImplTest {
         assertThat(captor.getValue().getQuantity()).isEqualTo(1);
         assertThat(response.subtotal()).isEqualByComparingTo("0.00");
         assertThat(response.items()).isEmpty();
+        assertEventPublished("CartItemAdded");
+    }
+
+    @Test
+    @DisplayName("Cart item updates and removals publish corresponding events")
+    void updateAndRemoveItem_publishDomainEvents() {
+        UUID buyerId = UUID.randomUUID();
+        UUID cartId = UUID.randomUUID();
+        UUID itemId = UUID.randomUUID();
+        Cart cart = Cart.builder().buyerId(buyerId).status(CartStatus.ACTIVE)
+                .subtotal(BigDecimal.ZERO.setScale(2)).build();
+        cart.setId(cartId);
+        CartItem item = CartItem.builder().cartId(cartId).productId(UUID.randomUUID())
+                .sellerId(UUID.randomUUID()).quantity(1).unitPrice(new BigDecimal("10.00")).build();
+        item.setId(itemId);
+
+        when(cartRepository.findByBuyerIdAndStatus(buyerId, CartStatus.ACTIVE)).thenReturn(Optional.of(cart));
+        when(cartItemRepository.findByIdAndCartId(itemId, cartId)).thenReturn(Optional.of(item));
+        when(cartItemRepository.save(any(CartItem.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(cartItemRepository.findAllByCartId(cartId)).thenReturn(List.of(item), List.of());
+        when(cartRepository.save(any(Cart.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        cartService.updateItem(buyerId, itemId, new UpdateCartItemRequest(2));
+        cartService.removeItem(buyerId, itemId);
+
+        ArgumentCaptor<Object> eventCaptor = ArgumentCaptor.forClass(Object.class);
+        verify(eventPublisher, times(2)).publishEvent(eventCaptor.capture());
+        assertThat(eventCaptor.getAllValues())
+                .extracting(event -> ((DomainEvent) event).eventId())
+                .containsExactly("CartItemUpdated", "CartItemRemoved");
     }
 
     @Test
@@ -187,4 +225,11 @@ void getOrCreateActiveCart_twoBuyers_getSeparateCarts() {
     assertThat(a.id()).isNotEqualTo(b.id());
 
 }
+
+    private void assertEventPublished(String eventId) {
+        ArgumentCaptor<Object> eventCaptor = ArgumentCaptor.forClass(Object.class);
+        verify(eventPublisher).publishEvent(eventCaptor.capture());
+        assertThat(eventCaptor.getValue()).isInstanceOf(DomainEvent.class);
+        assertThat(((DomainEvent) eventCaptor.getValue()).eventId()).isEqualTo(eventId);
+    }
 }

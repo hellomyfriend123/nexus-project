@@ -1,6 +1,7 @@
 package com.nexus.user.service.impl;
 
 import com.nexus.common.api.ErrorCode;
+import com.nexus.common.event.DomainEvent;
 import com.nexus.common.exception.BusinessException;
 import com.nexus.user.dto.publicapi.ForgotPasswordRequest;
 import com.nexus.user.dto.publicapi.ForgotPasswordResponse;
@@ -17,6 +18,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.nio.charset.StandardCharsets;
@@ -63,6 +65,9 @@ class PasswordResetServiceImplTest {
     @Mock
     private PasswordEncoder passwordEncoder;
 
+    @Mock
+    private ApplicationEventPublisher eventPublisher;
+
     /** {@code exposeToken = true}: chế độ dev/demo — response chứa mã thô để dùng ngay trên Swagger. */
     private PasswordResetServiceImpl serviceExposingToken;
 
@@ -72,9 +77,9 @@ class PasswordResetServiceImplTest {
     @BeforeEach
     void setUp() {
         serviceExposingToken = new PasswordResetServiceImpl(
-                userRepository, passwordResetTokenRepository, passwordEncoder, 15L, true);
+                userRepository, passwordResetTokenRepository, passwordEncoder, eventPublisher, 15L, true);
         serviceHidingToken = new PasswordResetServiceImpl(
-                userRepository, passwordResetTokenRepository, passwordEncoder, 15L, false);
+                userRepository, passwordResetTokenRepository, passwordEncoder, eventPublisher, 15L, false);
     }
 
     private static User activeUser() {
@@ -239,6 +244,10 @@ class PasswordResetServiceImplTest {
 
         // Mọi mã khác còn sống của người dùng cũng phải bị vô hiệu hoá.
         verify(passwordResetTokenRepository).markAllUsedByUserId(eq(user.getId()), any(Instant.class));
+        ArgumentCaptor<Object> eventCaptor = ArgumentCaptor.forClass(Object.class);
+        verify(eventPublisher).publishEvent(eventCaptor.capture());
+        assertTrue(eventCaptor.getValue() instanceof DomainEvent);
+        assertEquals("UserPasswordChanged", ((DomainEvent) eventCaptor.getValue()).eventId());
     }
 
     @Test

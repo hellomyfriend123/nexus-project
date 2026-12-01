@@ -1,6 +1,7 @@
 package com.nexus.user.service.impl;
 
 import com.nexus.common.api.ErrorCode;
+import com.nexus.common.event.DomainEvent;
 import com.nexus.common.exception.BusinessException;
 import com.nexus.common.exception.DuplicateResourceException;
 import com.nexus.common.security.TokenService;
@@ -22,6 +23,7 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.util.List;
@@ -40,7 +42,8 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 /**
- * Test nghiệp vụ {@link AuthServiceImpl} — thuần Mockito, KHÔNG nạp Spring context (§14 CONVENTIONS).
+ * Test nghiệp vụ {@link AuthServiceImpl} — thuần Mockito, KHÔNG nạp Spring
+ * context (§14 CONVENTIONS).
  */
 @ExtendWith(MockitoExtension.class)
 class AuthServiceImplTest {
@@ -67,6 +70,9 @@ class AuthServiceImplTest {
     /** Cần cho {@code exchangeOAuth2Code} — luồng đăng nhập Google. */
     @Mock
     private com.nexus.common.security.oauth2.OAuth2LoginCodeStore oAuth2LoginCodeStore;
+
+    @Mock
+    ApplicationEventPublisher eventPublisher;
 
     @InjectMocks
     private AuthServiceImpl authService;
@@ -152,6 +158,7 @@ class AuthServiceImplTest {
         assertEquals(UserStatus.ACTIVE, response.status());
         assertEquals(List.of(RoleService.ROLE_BUYER), response.roles());
         verify(userRoleRepository).save(any(UserRole.class));
+        assertEventPublished("UserRegistered");
     }
 
     @Test
@@ -216,6 +223,7 @@ class AuthServiceImplTest {
         assertEquals(28800L, response.expiresIn());
         assertEquals(userId, response.user().id());
         assertEquals(roles, response.user().roles());
+        assertEventPublished("UserLoggedIn");
     }
 
     @Test
@@ -247,8 +255,9 @@ class AuthServiceImplTest {
     @Test
     @DisplayName("FR-02: đăng xuất là no-op phía server (stateless)")
     void logout_khongNemLoi() {
-        authService.logout();
+        authService.logout(UUID.randomUUID());
 
+        assertEventPublished("UserLoggedOut");
         verifyNoInteractions(userRepository, userRoleRepository, roleService, passwordEncoder, tokenService);
     }
 
@@ -271,5 +280,12 @@ class AuthServiceImplTest {
         assertEquals(PASSWORD_HASH, captor.getValue().getPasswordHash());
         assertTrue(!PASSWORD.equals(captor.getValue().getPasswordHash()),
                 "Không được lưu mật khẩu thô");
+    }
+
+    private void assertEventPublished(String eventId) {
+        ArgumentCaptor<Object> eventCaptor = ArgumentCaptor.forClass(Object.class);
+        verify(eventPublisher).publishEvent(eventCaptor.capture());
+        assertTrue(eventCaptor.getValue() instanceof DomainEvent);
+        assertEquals(eventId, ((DomainEvent) eventCaptor.getValue()).eventId());
     }
 }

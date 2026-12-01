@@ -1,5 +1,6 @@
 package com.nexus.fulfillment.service.impl;
 
+import com.nexus.common.event.SystemEvent;
 import com.nexus.common.exception.BusinessException;
 import com.nexus.common.exception.ForbiddenOperationException;
 import com.nexus.common.exception.ResourceNotFoundException;
@@ -13,10 +14,12 @@ import com.nexus.fulfillment.repository.ShipmentRepository;
 import com.nexus.fulfillment.service.BuyerOrderOwnershipVerifier;
 import com.nexus.fulfillment.service.ShipmentService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
 
@@ -30,6 +33,7 @@ public class ShipmentServiceImpl implements ShipmentService {
 
     private final ShipmentRepository shipmentRepository;
     private final BuyerOrderOwnershipVerifier buyerOrderOwnershipVerifier;
+    private final ApplicationEventPublisher eventPublisher;
 
     @Override
     @Transactional
@@ -53,7 +57,10 @@ public class ShipmentServiceImpl implements ShipmentService {
                 .status(ShipmentStatus.PENDING)
                 .build();
 
-        return ShipmentMapper.toResponse(shipmentRepository.save(shipment));
+        Shipment saved = shipmentRepository.save(shipment);
+        eventPublisher.publishEvent(SystemEvent.of("ShipmentCreated", sellerId, "Vận đơn mới đã được tạo",
+                Map.of("orderId", saved.getOrderId(), "trackingNumber", saved.getTrackingNumber())));
+        return ShipmentMapper.toResponse(saved);
     }
 
     /**
@@ -100,7 +107,13 @@ public class ShipmentServiceImpl implements ShipmentService {
         }
 
         shipment.setStatus(target);
-        return ShipmentMapper.toResponse(shipmentRepository.save(shipment));
+        Shipment saved = shipmentRepository.save(shipment);
+        if (target == ShipmentStatus.DELIVERED) {
+            eventPublisher.publishEvent(SystemEvent.of("ShipmentDelivered", sellerId,
+                    "Vận đơn đã được giao thành công",
+                    Map.of("orderId", saved.getOrderId(), "trackingNumber", saved.getTrackingNumber())));
+        }
+        return ShipmentMapper.toResponse(saved);
     }
 
     @Override

@@ -10,13 +10,16 @@ import com.nexus.auction.repository.AuctionRepository;
 import com.nexus.auction.repository.AuctionSettlementRepository;
 import com.nexus.auction.repository.BidRepository;
 import com.nexus.auction.service.AuctionSettlementService;
+import com.nexus.common.event.SystemEvent;
 import com.nexus.common.exception.BusinessException;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -36,12 +39,14 @@ public class AuctionSettlementServiceImpl implements AuctionSettlementService {
     private final AuctionRepository auctionRepository;
     private final BidRepository bidRepository;
     private final AuctionSettlementRepository settlementRepository;
+    private final ApplicationEventPublisher eventPublisher;
 
     public AuctionSettlementServiceImpl(AuctionRepository auctionRepository, BidRepository bidRepository,
-            AuctionSettlementRepository settlementRepository) {
+            AuctionSettlementRepository settlementRepository, ApplicationEventPublisher eventPublisher) {
         this.auctionRepository = auctionRepository;
         this.bidRepository = bidRepository;
         this.settlementRepository = settlementRepository;
+        this.eventPublisher = eventPublisher;
     }
 
     @Override
@@ -107,6 +112,14 @@ public class AuctionSettlementServiceImpl implements AuctionSettlementService {
                     .finalPrice(winningBid.getAmount());
         }
 
-        return settlementRepository.save(builder.build());
+        AuctionSettlement settlement = settlementRepository.save(builder.build());
+        if (settlement.getStatus() == SettlementStatus.WON) {
+            eventPublisher.publishEvent(SystemEvent.of("AuctionWon", null, "Phiên đấu giá đã xác định người thắng",
+                    Map.of("auctionId", auctionId, "winnerId", settlement.getWinnerId(),
+                            "finalPrice", settlement.getFinalPrice().toPlainString())));
+        }
+        eventPublisher.publishEvent(SystemEvent.of("AuctionSettled", null, "Kết quả phiên đấu giá đã được chốt",
+                Map.of("auctionId", auctionId, "status", settlement.getStatus().name())));
+        return settlement;
     }
 }

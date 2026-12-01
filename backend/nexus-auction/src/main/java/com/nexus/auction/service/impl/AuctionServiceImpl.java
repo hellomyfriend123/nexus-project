@@ -18,11 +18,13 @@ import com.nexus.auction.repository.BidRepository;
 import com.nexus.auction.service.AuctionService;
 import com.nexus.common.api.ErrorCode;
 import com.nexus.common.api.PageResponse;
+import com.nexus.common.event.SystemEvent;
 import com.nexus.common.exception.BusinessException;
 import com.nexus.common.exception.ForbiddenOperationException;
 import com.nexus.common.exception.ResourceNotFoundException;
 import lombok.Builder;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -33,6 +35,7 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Locale;
 import java.util.UUID;
 
@@ -54,12 +57,14 @@ public class AuctionServiceImpl implements AuctionService {
     private final AuctionRepository auctionRepository;
     private final BidRepository bidRepository;
     private final AuctionSettlementRepository settlementRepository;
+    private final ApplicationEventPublisher eventPublisher;
 
     public AuctionServiceImpl(AuctionRepository auctionRepository, BidRepository bidRepository,
-            AuctionSettlementRepository settlementRepository) {
+            AuctionSettlementRepository settlementRepository, ApplicationEventPublisher eventPublisher) {
         this.auctionRepository = auctionRepository;
         this.bidRepository = bidRepository;
         this.settlementRepository = settlementRepository;
+        this.eventPublisher = eventPublisher;
     }
 
     // ------------------------------------------------------------------
@@ -86,6 +91,8 @@ public class AuctionServiceImpl implements AuctionService {
                 .status(AuctionStatus.SCHEDULED)
                 .build();
         Auction saved = auctionRepository.save(auction);
+        eventPublisher.publishEvent(SystemEvent.of("AuctionCreated", sellerId, "Phiên đấu giá mới đã được tạo",
+                Map.of("auctionId", saved.getId(), "productId", saved.getProductId())));
         log.info("FR-26: Seller {} đã tạo phiên đấu giá {} cho sản phẩm {}", sellerId, saved.getId(), productId);
         return AuctionMapper.toResponse(saved, 0L);
     }
@@ -196,14 +203,14 @@ public class AuctionServiceImpl implements AuctionService {
     public AuctionResponse cancelBySeller(UUID sellerId, UUID auctionId) {
         Auction auction = findAuction(auctionId);
         ensureOwner(auction, sellerId);
-        return doCancel(auction, "Seller " + sellerId);
+        return doCancel(auction, sellerId, "Seller " + sellerId);
     }
 
     @Override
     @Transactional
-    public AuctionResponse cancelByAdmin(UUID auctionId) {
+    public AuctionResponse cancelByAdmin(UUID adminId, UUID auctionId) {
         Auction auction = findAuction(auctionId);
-        return doCancel(auction, "Admin");
+        return doCancel(auction, adminId, "Admin");
     }
 
     // ------------------------------------------------------------------
@@ -252,6 +259,8 @@ public class AuctionServiceImpl implements AuctionService {
             auction.setStatus(AuctionStatus.ENDED);
             auctionRepository.save(auction);
             closed.add(auction.getId());
+            eventPublisher.publishEvent(SystemEvent.of("AuctionEnded", null, "Phiên đấu giá đã kết thúc",
+                    Map.of("auctionId", auction.getId(), "productId", auction.getProductId())));
             log.info("FR-34: phiên {} chuyển ACTIVE → ENDED", auction.getId());
             // TODO (giai đoạn business logic): gọi nexus-notification để phát AUCTION_ENDED.
         }
@@ -274,12 +283,14 @@ public class AuctionServiceImpl implements AuctionService {
     // Hàm dùng chung
     // ------------------------------------------------------------------
 
-    private AuctionResponse doCancel(Auction auction, String actor) {
+    private AuctionResponse doCancel(Auction auction, UUID actorId, String actor) {
         if (auction.getStatus() != AuctionStatus.SCHEDULED && auction.getStatus() != AuctionStatus.ACTIVE) {
             throw new BusinessException("Chỉ được hủy phiên đang ở trạng thái SCHEDULED hoặc ACTIVE");
         }
         auction.setStatus(AuctionStatus.CANCELLED);
         Auction saved = auctionRepository.save(auction);
+        eventPublisher.publishEvent(SystemEvent.of("AuctionCancelled", actorId, "Phiên đấu giá đã bị huỷ",
+                Map.of("auctionId", saved.getId(), "productId", saved.getProductId())));
         log.info("FR-37: {} đã hủy phiên {}", actor, auction.getId());
         // TODO (giai đoạn business logic): gọi nexus-notification để phát AUCTION_CANCELLED
         //  cho seller và toàn bộ bidder đã tham gia.

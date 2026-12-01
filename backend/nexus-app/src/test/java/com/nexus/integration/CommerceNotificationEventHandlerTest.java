@@ -4,6 +4,7 @@ import com.nexus.common.event.OrderCancelledEvent;
 import com.nexus.common.event.OrderCreatedEvent;
 import com.nexus.common.event.OrderPaidEvent;
 import com.nexus.common.event.BidPlacedEvent;
+import com.nexus.common.event.SystemEvent;
 import com.nexus.notification.enums.NotificationEventType;
 import com.nexus.notification.service.NotificationService;
 import org.junit.jupiter.api.Test;
@@ -12,6 +13,7 @@ import java.util.UUID;
 
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 
 class CommerceNotificationEventHandlerTest {
 
@@ -108,5 +110,36 @@ class CommerceNotificationEventHandlerTest {
                 "Giá của bạn đã bị vượt. Phiên đấu giá hiện đang ở mức 250000.",
                 "AUCTION",
                 auctionId);
+    }
+
+    @Test
+    void successfulLogin_notifiesTheLoggedInBuyerOrSeller() {
+        UUID buyerId = UUID.randomUUID();
+        UUID sellerId = UUID.randomUUID();
+
+        handler.onSystemEvent(SystemEvent.of("UserLoggedIn", buyerId, "Người dùng đăng nhập thành công"));
+        handler.onSystemEvent(SystemEvent.of("UserLoggedIn", sellerId, "Người dùng đăng nhập thành công"));
+
+        verify(notificationService).create(
+                buyerId,
+                NotificationEventType.SYSTEM_ANNOUNCEMENT,
+                "Đăng nhập thành công",
+                "Tài khoản của bạn vừa đăng nhập thành công.",
+                null,
+                null);
+        verify(notificationService).create(
+                sellerId,
+                NotificationEventType.SYSTEM_ANNOUNCEMENT,
+                "Đăng nhập thành công",
+                "Tài khoản của bạn vừa đăng nhập thành công.",
+                null,
+                null);
+    }
+
+    @Test
+    void logout_doesNotCreateSuccessfulLoginNotification() {
+        handler.onSystemEvent(SystemEvent.of("UserLoggedOut", UUID.randomUUID(), "Đăng xuất thành công"));
+
+        verifyNoInteractions(notificationService);
     }
 }

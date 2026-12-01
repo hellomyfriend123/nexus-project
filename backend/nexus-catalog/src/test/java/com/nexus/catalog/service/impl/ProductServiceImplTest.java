@@ -15,6 +15,7 @@ import com.nexus.catalog.repository.CategoryRepository;
 import com.nexus.catalog.repository.ProductImageRepository;
 import com.nexus.catalog.repository.ProductRepository;
 import com.nexus.common.api.PageResponse;
+import com.nexus.common.event.DomainEvent;
 import com.nexus.common.exception.BusinessException;
 import com.nexus.common.exception.ForbiddenOperationException;
 import com.nexus.common.exception.ResourceNotFoundException;
@@ -27,6 +28,7 @@ import org.mockito.ArgumentMatchers;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -64,9 +66,11 @@ class ProductServiceImplTest {
 
     private ProductServiceImpl productService;
 
+    @Mock ApplicationEventPublisher eventPublisher;
+
     @BeforeEach
     void setUp() {
-        productService = new ProductServiceImpl(productRepository, productImageRepository, categoryRepository);
+        productService = new ProductServiceImpl(productRepository, productImageRepository, categoryRepository, eventPublisher);
     }
 
     // ------------------------------------------------------------------ FR-05 tạo sản phẩm
@@ -121,6 +125,7 @@ class ProductServiceImplTest {
         then(productRepository).should().save(productCaptor.capture());
         assertThat(productCaptor.getValue().getSellerId()).isEqualTo(sellerId);
         assertThat(productCaptor.getValue().getDeletedAt()).isNull();
+        assertEventPublished("ProductCreated");
     }
 
     @Test
@@ -178,6 +183,7 @@ class ProductServiceImplTest {
         assertThat(response.primaryImageUrl()).isEqualTo("https://cdn.nexus/new.jpg");
         then(productImageRepository).should().deleteByProductId(productId);
         then(productRepository).should().save(product);
+        assertEventPublished("ProductUpdated");
     }
 
     // ------------------------------------------------------------------ FR-08 xoá mềm
@@ -195,6 +201,7 @@ class ProductServiceImplTest {
         assertThat(product.getDeletedAt()).isNotNull();
         then(productRepository).should().save(product);
         then(productRepository).should(never()).delete(any(Product.class));
+        assertEventPublished("ProductDeleted");
     }
 
     @Test
@@ -279,11 +286,12 @@ class ProductServiceImplTest {
         Product product = product(productId, UUID.randomUUID(), UUID.randomUUID());
         given(productRepository.findByIdAndDeletedAtIsNull(productId)).willReturn(Optional.of(product));
 
-        ProductResponse response = productService.updateStatus(productId,
+        ProductResponse response = productService.updateStatus(UUID.randomUUID(), productId,
                 new UpdateProductStatusRequest(ProductStatus.INACTIVE));
 
         assertThat(response.status()).isEqualTo(ProductStatus.INACTIVE);
         then(productRepository).should().save(product);
+        assertEventPublished("ProductStatusChanged");
     }
 
     // ------------------------------------------------------------------ verifyOwnership
@@ -349,5 +357,12 @@ class ProductServiceImplTest {
                 .build();
         product.setId(id);
         return product;
+    }
+
+    private void assertEventPublished(String eventId) {
+        ArgumentCaptor<Object> eventCaptor = ArgumentCaptor.forClass(Object.class);
+        then(eventPublisher).should().publishEvent(eventCaptor.capture());
+        assertThat(eventCaptor.getValue()).isInstanceOf(DomainEvent.class);
+        assertThat(((DomainEvent) eventCaptor.getValue()).eventId()).isEqualTo(eventId);
     }
 }
