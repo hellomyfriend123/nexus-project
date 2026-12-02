@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { adminNotify, adminConfirm } from '../../../roles/administrator/layouts/AdminLayout';
 import { adminCommerceApi } from '../services/admin.service';
-import { loadAllAdminPages } from '../services/adminPagination';
+import { ADMIN_PAGE_SIZE, EMPTY_ADMIN_PAGE_INFO, type AdminPageInfo } from '../services/adminPagination';
 import type {
   OrderStatus,
   CampaignStatus,
@@ -9,20 +9,22 @@ import type {
 import type { DetailedAdminOrder, DetailedAdminCampaign, DetailedAdminCoupon } from '../types/commerce.types';
 
 export function useAdminCommerce() {
-  const [activeTab, setActiveTab] = useState<'orders' | 'campaigns' | 'coupons'>('orders');
+  const [activeTab, setActiveTabState] = useState<'orders' | 'campaigns' | 'coupons'>('orders');
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [page, setPageState] = useState(0);
+  const [pageInfo, setPageInfo] = useState<AdminPageInfo>(EMPTY_ADMIN_PAGE_INFO);
 
   // Orders State (4 tasks)
   const [orders, setOrders] = useState<DetailedAdminOrder[]>([]);
   const [selectedOrder, setSelectedOrder] = useState<DetailedAdminOrder | null>(null);
-  const [orderStatusFilter, setOrderStatusFilter] = useState('ALL');
+  const [orderStatusFilter, setOrderStatusFilterState] = useState('ALL');
 
   // Campaigns State
   const [campaigns, setCampaigns] = useState<DetailedAdminCampaign[]>([]);
   const [selectedCampaign, setSelectedCampaign] = useState<DetailedAdminCampaign | null>(null);
   const [showCampaignModal, setShowCampaignModal] = useState(false);
-  const [campaignStatusFilter, setCampaignStatusFilter] = useState('ALL');
+  const [campaignStatusFilter, setCampaignStatusFilterState] = useState('ALL');
   const [campaignForm, setCampaignForm] = useState({
     name: '',
     description: '',
@@ -35,8 +37,8 @@ export function useAdminCommerce() {
   const [coupons, setCoupons] = useState<DetailedAdminCoupon[]>([]);
   const [selectedCoupon, setSelectedCoupon] = useState<DetailedAdminCoupon | null>(null);
   const [showCouponModal, setShowCouponModal] = useState(false);
-  const [couponStatusFilter, setCouponStatusFilter] = useState('ALL');
-  const [couponCampaignFilter, setCouponCampaignFilter] = useState('ALL');
+  const [couponStatusFilter, setCouponStatusFilterState] = useState('ALL');
+  const [couponCampaignFilter, setCouponCampaignFilterState] = useState('ALL');
   const [couponForm, setCouponForm] = useState({
     campaignId: '',
     code: '',
@@ -53,6 +55,28 @@ export function useAdminCommerce() {
   const requestRevision = useRef(0);
   const detailRevision = useRef(0);
 
+  const setPage = useCallback((value: number) => setPageState(value), []);
+  const setActiveTab = useCallback((value: 'orders' | 'campaigns' | 'coupons') => {
+    setPageState(0);
+    setActiveTabState(value);
+  }, []);
+  const setOrderStatusFilter = useCallback((value: string) => {
+    setPageState(0);
+    setOrderStatusFilterState(value);
+  }, []);
+  const setCampaignStatusFilter = useCallback((value: string) => {
+    setPageState(0);
+    setCampaignStatusFilterState(value);
+  }, []);
+  const setCouponStatusFilter = useCallback((value: string) => {
+    setPageState(0);
+    setCouponStatusFilterState(value);
+  }, []);
+  const setCouponCampaignFilter = useCallback((value: string) => {
+    setPageState(0);
+    setCouponCampaignFilterState(value);
+  }, []);
+
   const loadData = useCallback(async () => {
     const revision = ++requestRevision.current;
     const isCurrent = () => revision === requestRevision.current;
@@ -60,34 +84,40 @@ export function useAdminCommerce() {
     setError(null);
     try {
       if (activeTab === 'orders') {
-        const res = await loadAllAdminPages((pagination) => adminCommerceApi.listOrders({ status: orderStatusFilter === 'ALL' ? undefined : (orderStatusFilter as OrderStatus), ...pagination }), isCurrent);
+        const res = await adminCommerceApi.listOrders({ status: orderStatusFilter === 'ALL' ? undefined : (orderStatusFilter as OrderStatus), page, size: ADMIN_PAGE_SIZE });
         if (!isCurrent()) return;
         if (res && Array.isArray(res.content)) {
           setOrders(res.content as DetailedAdminOrder[]);
+          setPageInfo(res);
         } else {
           setOrders([]);
+          setPageInfo(EMPTY_ADMIN_PAGE_INFO);
         }
       } else if (activeTab === 'campaigns') {
-        const res = await loadAllAdminPages((pagination) => adminCommerceApi.listCampaigns({ status: campaignStatusFilter === 'ALL' ? undefined : (campaignStatusFilter as CampaignStatus), ...pagination }), isCurrent);
+        const res = await adminCommerceApi.listCampaigns({ status: campaignStatusFilter === 'ALL' ? undefined : (campaignStatusFilter as CampaignStatus), page, size: ADMIN_PAGE_SIZE });
         if (!isCurrent()) return;
         if (res && Array.isArray(res.content)) {
           setCampaigns(res.content as any);
+          setPageInfo(res);
         } else {
           setCampaigns([]);
+          setPageInfo(EMPTY_ADMIN_PAGE_INFO);
         }
       } else if (activeTab === 'coupons') {
         const [couponRes, campRes] = await Promise.allSettled([
-          loadAllAdminPages((pagination) => adminCommerceApi.listDiscountCodes({ status: couponStatusFilter === 'ALL' ? undefined : couponStatusFilter,
-            campaignId: couponCampaignFilter === 'ALL' ? undefined : couponCampaignFilter, ...pagination }), isCurrent),
-          loadAllAdminPages((pagination) => adminCommerceApi.listCampaigns({  ...pagination }), isCurrent),
+          adminCommerceApi.listDiscountCodes({ status: couponStatusFilter === 'ALL' ? undefined : couponStatusFilter,
+            campaignId: couponCampaignFilter === 'ALL' ? undefined : couponCampaignFilter, page, size: ADMIN_PAGE_SIZE }),
+          adminCommerceApi.listCampaigns({ page: 0, size: ADMIN_PAGE_SIZE }),
         ]);
         if (!isCurrent()) return;
         if (couponRes.status === 'rejected') throw couponRes.reason;
         if (campRes.status === 'rejected') throw campRes.reason;
         if (couponRes.status === 'fulfilled' && Array.isArray(couponRes.value?.content)) {
           setCoupons(couponRes.value.content as any);
+          setPageInfo(couponRes.value);
         } else {
           setCoupons([]);
+          setPageInfo(EMPTY_ADMIN_PAGE_INFO);
         }
         if (campRes.status === 'fulfilled' && Array.isArray(campRes.value?.content)) {
           setCampaigns(campRes.value.content as any);
@@ -99,10 +129,11 @@ export function useAdminCommerce() {
       if (activeTab === 'orders') setOrders([]);
       else if (activeTab === 'campaigns') setCampaigns([]);
       else if (activeTab === 'coupons') setCoupons([]);
+      setPageInfo(EMPTY_ADMIN_PAGE_INFO);
     } finally {
       if (isCurrent()) setLoading(false);
     }
-  }, [activeTab, orderStatusFilter, campaignStatusFilter, couponStatusFilter, couponCampaignFilter]);
+  }, [activeTab, orderStatusFilter, campaignStatusFilter, couponStatusFilter, couponCampaignFilter, page]);
 
   useEffect(() => {
     loadData();
@@ -376,5 +407,5 @@ export function useAdminCommerce() {
     orderStatusFilter === 'ALL' ? true : o.status === orderStatusFilter,
   );
 
-  return { activeTab, setActiveTab, error, setError, loading, setLoading, orders, setOrders, selectedOrder, setSelectedOrder, orderStatusFilter, setOrderStatusFilter, campaigns, setCampaigns, selectedCampaign, setSelectedCampaign, showCampaignModal, setShowCampaignModal, campaignStatusFilter, setCampaignStatusFilter, campaignForm, setCampaignForm, coupons, setCoupons, selectedCoupon, setSelectedCoupon, showCouponModal, setShowCouponModal, couponStatusFilter, setCouponStatusFilter, couponCampaignFilter, setCouponCampaignFilter, couponForm, setCouponForm, loadData, handleViewOrderDetails, handleUpdateOrderStatus, handleCancelOrder, handleOpenCreateCampaign, handleOpenEditCampaign, handleEndCampaign, handleSaveCampaign, handleOpenCreateCoupon, handleOpenEditCoupon, handleToggleCoupon, handleSaveCoupon, getCampaignName, formatCurrency, filteredOrders };
+  return { activeTab, setActiveTab, error, setError, loading, setLoading, page, setPage, pageInfo, orders, setOrders, selectedOrder, setSelectedOrder, orderStatusFilter, setOrderStatusFilter, campaigns, setCampaigns, selectedCampaign, setSelectedCampaign, showCampaignModal, setShowCampaignModal, campaignStatusFilter, setCampaignStatusFilter, campaignForm, setCampaignForm, coupons, setCoupons, selectedCoupon, setSelectedCoupon, showCouponModal, setShowCouponModal, couponStatusFilter, setCouponStatusFilter, couponCampaignFilter, setCouponCampaignFilter, couponForm, setCouponForm, loadData, handleViewOrderDetails, handleUpdateOrderStatus, handleCancelOrder, handleOpenCreateCampaign, handleOpenEditCampaign, handleEndCampaign, handleSaveCampaign, handleOpenCreateCoupon, handleOpenEditCoupon, handleToggleCoupon, handleSaveCoupon, getCampaignName, formatCurrency, filteredOrders };
 }

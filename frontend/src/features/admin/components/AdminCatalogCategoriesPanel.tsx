@@ -1,8 +1,9 @@
 import { AdminCatalogTable } from './AdminCatalogTable';
+import { AdminPagination } from './AdminPagination';
 import type { useAdminCatalog } from '../hooks/useAdminCatalog';
 
 export function AdminCatalogCategoriesPanel(model: ReturnType<typeof useAdminCatalog>) {
-  const { activeTab, categoryStatusFilter, setCategoryStatusFilter, handleOpenCategoryCreate } = model;
+  const { activeTab, categoryStatusFilter, setCategoryStatusFilter, handleOpenCategoryCreate, page, setPage, pageInfo, loading } = model;
   return (
     <>
           {activeTab === 'categories' && (
@@ -37,6 +38,7 @@ export function AdminCatalogCategoriesPanel(model: ReturnType<typeof useAdminCat
               <div className="nx-table-container">
                 <AdminCatalogTable {...model} />
               </div>
+              <AdminPagination page={page} pageInfo={pageInfo} loading={loading} onPageChange={setPage} />
             </div>
           )}
         </>

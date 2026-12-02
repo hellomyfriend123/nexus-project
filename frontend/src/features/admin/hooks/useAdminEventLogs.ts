@@ -2,8 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { adminEventLogApi } from '../services/admin.service';
 import type { AdminEventLog, AdminEventLogSummary } from '../../../services/api/admin.contracts';
 import type { PageResponse } from '../../../services/api/client';
-
-const PAGE_SIZE = 20;
+import { ADMIN_PAGE_SIZE } from '../services/adminPagination';
 
 export function useAdminEventLogs() {
   const [logs, setLogs] = useState<PageResponse<AdminEventLogSummary> | null>(null);
@@ -34,7 +33,7 @@ export function useAdminEventLogs() {
         from: from ? new Date(from).toISOString() : undefined,
         to: to ? new Date(to).toISOString() : undefined,
         page,
-        size: PAGE_SIZE,
+        size: ADMIN_PAGE_SIZE,
       });
       if (isCurrent()) setLogs(result);
     } catch (err) {

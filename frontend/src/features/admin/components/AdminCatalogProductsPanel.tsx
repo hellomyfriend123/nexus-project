@@ -1,7 +1,8 @@
 import type { useAdminCatalog } from '../hooks/useAdminCatalog';
+import { AdminPagination } from './AdminPagination';
 
 export function AdminCatalogProductsPanel(model: ReturnType<typeof useAdminCatalog>) {
-  const { activeTab, categories, productKeyword, setProductKeyword, productCategoryFilter, setProductCategoryFilter, handleToggleProductStatus, handleDeleteProduct, filteredProducts, formatCurrency } = model;
+  const { activeTab, categories, productKeyword, setProductKeyword, productCategoryFilter, setProductCategoryFilter, handleToggleProductStatus, handleDeleteProduct, filteredProducts, formatCurrency, page, setPage, pageInfo, loading } = model;
   return (
     <>
           {activeTab === 'products' && (
@@ -102,6 +103,7 @@ export function AdminCatalogProductsPanel(model: ReturnType<typeof useAdminCatal
                   </tbody>
                 </table>
               </div>
+              <AdminPagination page={page} pageInfo={pageInfo} loading={loading} onPageChange={setPage} />
             </div>
           )}
         </>

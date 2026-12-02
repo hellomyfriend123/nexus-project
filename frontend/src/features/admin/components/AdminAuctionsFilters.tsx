@@ -29,7 +29,7 @@ export function AdminAuctionsFilters(model: ReturnType<typeof useAdminAuctions>)
       <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
         <input
           type="text"
-          placeholder="Tìm sản phẩm, người bán, người trả giá..."
+          placeholder="Tìm trong trang: sản phẩm, người bán, người trả giá..."
           value={keyword}
           onChange={(e) => setKeyword(e.target.value)}
           style={{ width: '270px' }}

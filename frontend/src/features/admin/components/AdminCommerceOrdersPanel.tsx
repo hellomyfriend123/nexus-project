@@ -1,8 +1,9 @@
 import { AdminCommerceTable } from './AdminCommerceTable';
+import { AdminPagination } from './AdminPagination';
 import type { useAdminCommerce } from '../hooks/useAdminCommerce';
 
 export function AdminCommerceOrdersPanel(model: ReturnType<typeof useAdminCommerce>) {
-  const { activeTab, orderStatusFilter, setOrderStatusFilter } = model;
+  const { activeTab, orderStatusFilter, setOrderStatusFilter, page, setPage, pageInfo, loading } = model;
   return (
     <>
           {activeTab === 'orders' && (
@@ -24,6 +25,7 @@ export function AdminCommerceOrdersPanel(model: ReturnType<typeof useAdminCommer
               <div className="nx-table-container">
                 <AdminCommerceTable {...model} />
               </div>
+              <AdminPagination page={page} pageInfo={pageInfo} loading={loading} onPageChange={setPage} />
             </div>
           )}
         </>

@@ -1,7 +1,8 @@
 import type { useAdminFulfillment } from '../hooks/useAdminFulfillment';
+import { AdminPagination } from './AdminPagination';
 
 export function AdminFulfillmentWarehousesPanel(model: ReturnType<typeof useAdminFulfillment>) {
-  const { activeTab, warehouses, handleOpenCreateWarehouse, handleOpenEditWarehouse, handleToggleWarehouseStatus } = model;
+  const { activeTab, warehouses, handleOpenCreateWarehouse, handleOpenEditWarehouse, handleToggleWarehouseStatus, page, setPage, pageInfo, loading } = model;
   return (
     <>
           {activeTab === 'warehouses' && (
@@ -86,6 +87,7 @@ export function AdminFulfillmentWarehousesPanel(model: ReturnType<typeof useAdmi
                   </tbody>
                 </table>
               </div>
+              <AdminPagination page={page} pageInfo={pageInfo} loading={loading} onPageChange={setPage} />
             </div>
           )}
         </>

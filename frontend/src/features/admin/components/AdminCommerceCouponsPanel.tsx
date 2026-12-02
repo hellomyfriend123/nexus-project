@@ -1,7 +1,8 @@
 import type { useAdminCommerce } from '../hooks/useAdminCommerce';
+import { AdminPagination } from './AdminPagination';
 
 export function AdminCommerceCouponsPanel(model: ReturnType<typeof useAdminCommerce>) {
-  const { activeTab, campaigns, coupons, couponStatusFilter, setCouponStatusFilter, couponCampaignFilter, setCouponCampaignFilter, handleOpenCreateCoupon, handleOpenEditCoupon, handleToggleCoupon, getCampaignName, formatCurrency } = model;
+  const { activeTab, campaigns, coupons, couponStatusFilter, setCouponStatusFilter, couponCampaignFilter, setCouponCampaignFilter, handleOpenCreateCoupon, handleOpenEditCoupon, handleToggleCoupon, getCampaignName, formatCurrency, page, setPage, pageInfo, loading } = model;
   return (
     <>
           {activeTab === 'coupons' && (
@@ -157,6 +158,7 @@ export function AdminCommerceCouponsPanel(model: ReturnType<typeof useAdminComme
                   </tbody>
                 </table>
               </div>
+              <AdminPagination page={page} pageInfo={pageInfo} loading={loading} onPageChange={setPage} />
             </div>
           )}
         </>

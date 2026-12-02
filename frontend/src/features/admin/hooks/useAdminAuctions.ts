@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { adminNotify, adminConfirm } from '../../../roles/administrator/layouts/AdminLayout';
 import { adminAuctionApi } from '../services/admin.service';
 import { adminCatalogApi, adminUsersApi } from '../../../services/api/adminApi';
-import { loadAllAdminPages } from '../services/adminPagination';
+import { ADMIN_PAGE_SIZE, EMPTY_ADMIN_PAGE_INFO, type AdminPageInfo } from '../services/adminPagination';
 import type { AdminAuction, AdminBid } from '../types/admin.types';
 
 export interface AuctionBidView extends Partial<AdminBid> {
@@ -33,13 +33,25 @@ export function useAdminAuctions() {
   const [auctions, setAuctions] = useState<AuctionItemView[]>([]);
   const [userMap, setUserMap] = useState<Record<string, AuctionUserLookup>>({});
   const [productMap, setProductMap] = useState<Record<string, string>>({});
-  const [statusFilter, setStatusFilter] = useState('ALL');
-  const [keyword, setKeyword] = useState('');
+  const [statusFilter, setStatusFilterState] = useState('ALL');
+  const [keyword, setKeywordState] = useState('');
+  const [page, setPageState] = useState(0);
+  const [pageInfo, setPageInfo] = useState<AdminPageInfo>(EMPTY_ADMIN_PAGE_INFO);
   const [selectedAuction, setSelectedAuction] = useState<AuctionItemView | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
   const requestRevision = useRef(0);
+
+  const setStatusFilter = useCallback((value: string) => {
+    setPageState(0);
+    setStatusFilterState(value);
+  }, []);
+  const setKeyword = useCallback((value: string) => {
+    setPageState(0);
+    setKeywordState(value);
+  }, []);
+  const setPage = useCallback((value: number) => setPageState(value), []);
 
   const loadAuctions = useCallback(async () => {
     const revision = ++requestRevision.current;
@@ -48,16 +60,14 @@ export function useAdminAuctions() {
     setError(null);
     try {
       const [auctionResult, usersResult, productsResult] = await Promise.allSettled([
-        loadAllAdminPages(
-          (pagination) =>
-            adminAuctionApi.list({
-              status: statusFilter === 'ALL' ? undefined : statusFilter,
-              ...pagination,
-            }),
-          isCurrent,
-        ),
-        adminUsersApi.list({ size: 200 }),
-        adminCatalogApi.listProducts({ size: 200, includeDeleted: true }),
+        adminAuctionApi.list({
+          status: statusFilter === 'ALL' ? undefined : statusFilter,
+          keyword: keyword.trim() || undefined,
+          page,
+          size: ADMIN_PAGE_SIZE,
+        }),
+        adminUsersApi.list({ page: 0, size: ADMIN_PAGE_SIZE }),
+        adminCatalogApi.listProducts({ page: 0, size: ADMIN_PAGE_SIZE, includeDeleted: true }),
       ]);
 
       if (!isCurrent()) return;
@@ -85,6 +95,7 @@ export function useAdminAuctions() {
 
       const res = auctionResult.value;
       if (res && Array.isArray(res.content)) {
+        setPageInfo(res);
         const list = res.content as unknown as AuctionItemView[];
 
         const missingIds = new Set<string>();
@@ -118,19 +129,22 @@ export function useAdminAuctions() {
         setAuctions(list);
       } else {
         setAuctions([]);
+        setPageInfo(EMPTY_ADMIN_PAGE_INFO);
       }
     } catch (err) {
       if (!isCurrent()) return;
       setError(err instanceof Error ? err.message : 'Không thể tải dữ liệu.');
       setAuctions([]);
+      setPageInfo(EMPTY_ADMIN_PAGE_INFO);
     } finally {
       if (isCurrent()) setLoading(false);
     }
-  }, [statusFilter]);
+  }, [statusFilter, keyword, page]);
 
   useEffect(() => {
-    loadAuctions();
+    const timer = window.setTimeout(() => void loadAuctions(), 250);
     return () => {
+      window.clearTimeout(timer);
       requestRevision.current += 1;
     };
   }, [loadAuctions]);
@@ -205,24 +219,23 @@ export function useAdminAuctions() {
     return resolveUser(bidderId, topBid?.bidderName, topBid?.bidderEmail);
   };
 
-  const q = keyword.trim().toLowerCase();
+  const query = keyword.trim().toLowerCase();
   const filteredAuctions = auctions.filter((a) => {
     const matchStatus = statusFilter === 'ALL' ? true : a.status === statusFilter;
     if (!matchStatus) return false;
-    if (!q) return true;
-    const prodName = resolveProductName(a).toLowerCase();
-    const seller = resolveUser(a.sellerId, a.sellerName)?.fullName.toLowerCase() || '';
-    const bidder = getHighestBidder(a)?.fullName.toLowerCase() || '';
-    return (
-      prodName.includes(q) ||
-      a.id.toLowerCase().includes(q) ||
-      seller.includes(q) ||
-      bidder.includes(q)
-    );
+    if (!query) return true;
+    const productName = resolveProductName(a).toLowerCase();
+    const sellerName = resolveUser(a.sellerId, a.sellerName)?.fullName.toLowerCase() || '';
+    const bidderName = getHighestBidder(a)?.fullName.toLowerCase() || '';
+    return productName.includes(query)
+      || a.id.toLowerCase().includes(query)
+      || a.sellerId?.toLowerCase().includes(query)
+      || sellerName.includes(query)
+      || bidderName.includes(query);
   });
 
   const summary = {
-    total: auctions.length,
+    total: pageInfo.totalElements,
     active: auctions.filter((a) => a.status === 'ACTIVE').length,
     ended: auctions.filter((a) => a.status === 'ENDED').length,
     totalBids: auctions.reduce((sum, a) => sum + getBidCount(a), 0),
@@ -251,6 +264,9 @@ export function useAdminAuctions() {
     setStatusFilter,
     keyword,
     setKeyword,
+    page,
+    setPage,
+    pageInfo,
     selectedAuction,
     setSelectedAuction,
     error,

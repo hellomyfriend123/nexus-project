@@ -73,6 +73,7 @@ public final class UserMapper {
                 user.getEmail(),
                 user.getUsername(),
                 user.getFullName(),
+                user.getPhone(),
                 user.getStatus(),
                 safeRoles(roles),
                 user.getCreatedAt());

@@ -1,8 +1,9 @@
 import { AdminFulfillmentTable } from './AdminFulfillmentTable';
+import { AdminPagination } from './AdminPagination';
 import type { useAdminFulfillment } from '../hooks/useAdminFulfillment';
 
 export function AdminFulfillmentInventoryPanel(model: ReturnType<typeof useAdminFulfillment>) {
-  const { activeTab, warehouseFilter, setWarehouseFilter, stockStatusFilter, setStockStatusFilter, warehouses } = model;
+  const { activeTab, warehouseFilter, setWarehouseFilter, stockStatusFilter, setStockStatusFilter, warehouses, page, setPage, pageInfo, loading } = model;
   return (
     <>
           {activeTab === 'inventory' && (
@@ -34,6 +35,7 @@ export function AdminFulfillmentInventoryPanel(model: ReturnType<typeof useAdmin
               <div className="nx-table-container">
                 <AdminFulfillmentTable {...model} />
               </div>
+              <AdminPagination page={page} pageInfo={pageInfo} loading={loading} onPageChange={setPage} />
             </div>
           )}
         </>

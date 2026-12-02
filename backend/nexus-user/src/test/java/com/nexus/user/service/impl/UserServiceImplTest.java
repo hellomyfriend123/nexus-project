@@ -206,6 +206,7 @@ class UserServiceImplTest {
     void searchUsers_traVePageResponseKemVaiTro() {
         UUID userId = UUID.randomUUID();
         User entity = user(userId, "buyer01@nexus.local", "buyer01");
+        entity.setPhone("0912345678");
         Pageable pageable = PageRequest.of(0, 20);
         Page<User> page = new PageImpl<>(List.of(entity), pageable, 1);
 
@@ -223,6 +224,7 @@ class UserServiceImplTest {
         assertTrue(response.first());
         assertNotNull(response.content().get(0).roles());
         assertEquals(List.of(RoleService.ROLE_BUYER), response.content().get(0).roles());
+        assertEquals("0912345678", response.content().get(0).phone());
     }
 
     @Test

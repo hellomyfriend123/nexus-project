@@ -1,4 +1,5 @@
 import { AdminDashboardTable } from './AdminDashboardTable';
+import { AdminPagination } from './AdminPagination';
 import type { useAdminDashboard } from '../hooks/useAdminDashboard';
 
 export function AdminDashboardRecentOrders(model: ReturnType<typeof useAdminDashboard>) {
@@ -20,6 +21,12 @@ export function AdminDashboardRecentOrders(model: ReturnType<typeof useAdminDash
         <div className="nx-table-container">
           <AdminDashboardTable {...model} />
         </div>
+        <AdminPagination
+          page={model.page}
+          pageInfo={model.pageInfo}
+          loading={model.loading}
+          onPageChange={model.setPage}
+        />
       </section>
     </div>
   );

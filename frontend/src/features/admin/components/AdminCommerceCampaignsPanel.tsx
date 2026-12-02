@@ -1,7 +1,8 @@
 import type { useAdminCommerce } from '../hooks/useAdminCommerce';
+import { AdminPagination } from './AdminPagination';
 
 export function AdminCommerceCampaignsPanel(model: ReturnType<typeof useAdminCommerce>) {
-  const { activeTab, setActiveTab, campaigns, campaignStatusFilter, setCampaignStatusFilter, setCouponCampaignFilter, handleOpenCreateCampaign, handleOpenEditCampaign, handleEndCampaign } = model;
+  const { activeTab, setActiveTab, campaigns, campaignStatusFilter, setCampaignStatusFilter, setCouponCampaignFilter, handleOpenCreateCampaign, handleOpenEditCampaign, handleEndCampaign, page, setPage, pageInfo, loading } = model;
   return (
     <>
           {activeTab === 'campaigns' && (
@@ -128,6 +129,7 @@ export function AdminCommerceCampaignsPanel(model: ReturnType<typeof useAdminCom
                   </tbody>
                 </table>
               </div>
+              <AdminPagination page={page} pageInfo={pageInfo} loading={loading} onPageChange={setPage} />
             </div>
           )}
         </>

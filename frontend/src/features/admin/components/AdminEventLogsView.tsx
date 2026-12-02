@@ -1,5 +1,7 @@
 import AdminModal from './AdminModal';
+import { AdminPagination } from './AdminPagination';
 import type { useAdminEventLogs } from '../hooks/useAdminEventLogs';
+import { EMPTY_ADMIN_PAGE_INFO } from '../services/adminPagination';
 
 export function AdminEventLogsView(model: ReturnType<typeof useAdminEventLogs>) {
   const {
@@ -7,8 +9,6 @@ export function AdminEventLogsView(model: ReturnType<typeof useAdminEventLogs>) 
     from, setFrom, to, setTo, page, setPage, loading, error, loadLogs,
     selectedLog, detailLoading, detailError, viewDetails, closeDetails,
   } = model;
-  const totalPages = logs?.totalPages ?? 0;
-
   return (
     <div>
       <div className="nx-page-header">
@@ -60,15 +60,7 @@ export function AdminEventLogsView(model: ReturnType<typeof useAdminEventLogs>) 
           </table>
         </div>
 
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '14px 18px' }}>
-          <span style={{ fontSize: '13px', color: '#64748b' }}>
-            {logs ? `${logs.totalElements} sự kiện · Trang ${page + 1} / ${Math.max(totalPages, 1)}` : ''}
-          </span>
-          <div style={{ display: 'flex', gap: '8px' }}>
-            <button type="button" className="nx-btn nx-btn-outline nx-btn-sm" disabled={loading || page <= 0} onClick={() => setPage(page - 1)}>Trước</button>
-            <button type="button" className="nx-btn nx-btn-outline nx-btn-sm" disabled={loading || !logs || logs.last} onClick={() => setPage(page + 1)}>Sau</button>
-          </div>
-        </div>
+        <AdminPagination page={page} pageInfo={logs ?? EMPTY_ADMIN_PAGE_INFO} loading={loading} onPageChange={setPage} />
       </div>
 
       <AdminModal isOpen={Boolean(selectedLog || detailLoading || detailError)} onClose={closeDetails} title="Chi tiết sự kiện" maxWidth="760px">

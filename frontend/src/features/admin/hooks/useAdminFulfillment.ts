@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { adminNotify } from '../../../roles/administrator/layouts/AdminLayout';
 import { adminFulfillmentApi } from '../services/admin.service';
-import { loadAllAdminPages } from '../services/adminPagination';
+import { ADMIN_PAGE_SIZE, EMPTY_ADMIN_PAGE_INFO, type AdminPageInfo } from '../services/adminPagination';
 import type {
   AdminInventoryItem,
   AdminWarehouse,
@@ -9,14 +9,16 @@ import type {
 
 
 export function useAdminFulfillment() {
-  const [activeTab, setActiveTab] = useState<'inventory' | 'warehouses'>('inventory');
+  const [activeTab, setActiveTabState] = useState<'inventory' | 'warehouses'>('inventory');
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [page, setPageState] = useState(0);
+  const [pageInfo, setPageInfo] = useState<AdminPageInfo>(EMPTY_ADMIN_PAGE_INFO);
 
   // Inventory State (1 task)
   const [inventory, setInventory] = useState<AdminInventoryItem[]>([]);
-  const [warehouseFilter, setWarehouseFilter] = useState('ALL');
-  const [stockStatusFilter, setStockStatusFilter] = useState('ALL');
+  const [warehouseFilter, setWarehouseFilterState] = useState('ALL');
+  const [stockStatusFilter, setStockStatusFilterState] = useState('ALL');
 
   // Warehouse State (4 tasks)
   const [warehouses, setWarehouses] = useState<AdminWarehouse[]>([]);
@@ -32,6 +34,20 @@ export function useAdminFulfillment() {
   const requestRevision = useRef(0);
   const detailRevision = useRef(0);
 
+  const setPage = useCallback((value: number) => setPageState(value), []);
+  const setActiveTab = useCallback((value: 'inventory' | 'warehouses') => {
+    setPageState(0);
+    setActiveTabState(value);
+  }, []);
+  const setWarehouseFilter = useCallback((value: string) => {
+    setPageState(0);
+    setWarehouseFilterState(value);
+  }, []);
+  const setStockStatusFilter = useCallback((value: string) => {
+    setPageState(0);
+    setStockStatusFilterState(value);
+  }, []);
+
   const loadData = useCallback(async () => {
     const revision = ++requestRevision.current;
     const isCurrent = () => revision === requestRevision.current;
@@ -39,24 +55,28 @@ export function useAdminFulfillment() {
     setError(null);
     try {
       if (activeTab === 'inventory') {
-        const warehousePage = await loadAllAdminPages((pagination) => adminFulfillmentApi.listWarehouses({  ...pagination }), isCurrent);
+        const warehousePage = await adminFulfillmentApi.listWarehouses({ page: 0, size: ADMIN_PAGE_SIZE });
         if (!isCurrent()) return;
         setWarehouses(warehousePage.content);
-        const res = await loadAllAdminPages((pagination) => adminFulfillmentApi.listInventories({ warehouseId: warehouseFilter === 'ALL' ? undefined : warehouseFilter,
-          status: stockStatusFilter === 'ALL' ? undefined : stockStatusFilter, ...pagination }), isCurrent);
+        const res = await adminFulfillmentApi.listInventories({ warehouseId: warehouseFilter === 'ALL' ? undefined : warehouseFilter,
+          status: stockStatusFilter === 'ALL' ? undefined : stockStatusFilter, page, size: ADMIN_PAGE_SIZE });
         if (!isCurrent()) return;
         if (res && Array.isArray(res.content)) {
           setInventory(res.content);
+          setPageInfo(res);
         } else {
           setInventory([]);
+          setPageInfo(EMPTY_ADMIN_PAGE_INFO);
         }
       } else if (activeTab === 'warehouses') {
-        const res = await loadAllAdminPages((pagination) => adminFulfillmentApi.listWarehouses({  ...pagination }), isCurrent);
+        const res = await adminFulfillmentApi.listWarehouses({ page, size: ADMIN_PAGE_SIZE });
         if (!isCurrent()) return;
         if (res && Array.isArray(res.content)) {
           setWarehouses(res.content);
+          setPageInfo(res);
         } else {
           setWarehouses([]);
+          setPageInfo(EMPTY_ADMIN_PAGE_INFO);
         }
       }
     } catch (error) {
@@ -64,10 +84,11 @@ export function useAdminFulfillment() {
       setError(error instanceof Error ? error.message : 'Không thể tải dữ liệu.');
       if (activeTab === 'inventory') setInventory([]);
       else if (activeTab === 'warehouses') setWarehouses([]);
+      setPageInfo(EMPTY_ADMIN_PAGE_INFO);
     } finally {
       if (isCurrent()) setLoading(false);
     }
-  }, [activeTab, warehouseFilter, stockStatusFilter]);
+  }, [activeTab, warehouseFilter, stockStatusFilter, page]);
 
   useEffect(() => {
     loadData();
@@ -165,5 +186,5 @@ export function useAdminFulfillment() {
     return matchWh && matchStatus;
   });
 
-  return { activeTab, setActiveTab, error, setError, loading, setLoading, inventory, setInventory, warehouseFilter, setWarehouseFilter, stockStatusFilter, setStockStatusFilter, warehouses, setWarehouses, selectedWarehouse, setSelectedWarehouse, showWarehouseModal, setShowWarehouseModal, warehouseForm, setWarehouseForm, loadData, handleOpenCreateWarehouse, handleOpenEditWarehouse, handleSaveWarehouse, handleToggleWarehouseStatus, filteredInventory };
+  return { activeTab, setActiveTab, error, setError, loading, setLoading, page, setPage, pageInfo, inventory, setInventory, warehouseFilter, setWarehouseFilter, stockStatusFilter, setStockStatusFilter, warehouses, setWarehouses, selectedWarehouse, setSelectedWarehouse, showWarehouseModal, setShowWarehouseModal, warehouseForm, setWarehouseForm, loadData, handleOpenCreateWarehouse, handleOpenEditWarehouse, handleSaveWarehouse, handleToggleWarehouseStatus, filteredInventory };
 }

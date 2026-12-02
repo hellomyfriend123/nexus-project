@@ -1,43 +1,42 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { adminNotify } from '../../../roles/administrator/layouts/AdminLayout';
 import { adminUsersApi } from '../services/admin.service';
-import { loadAllAdminPages } from '../services/adminPagination';
+import { ADMIN_PAGE_SIZE, EMPTY_ADMIN_PAGE_INFO, type AdminPageInfo } from '../services/adminPagination';
 import type {
-  AdminUserDetails,
   UserStatus,
 } from '../types/admin.types';
-
-
-
 import type { DetailedAdminUser } from '../types/users.types';
 
 export function useAdminUsers() {
   const [users, setUsers] = useState<DetailedAdminUser[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
-  const [searchKeyword, setSearchKeyword] = useState('');
-  const [statusFilter, setStatusFilter] = useState<string>('ALL');
-  const [roleFilter, setRoleFilter] = useState<string>('ALL');
+  const [searchKeyword, setSearchKeywordState] = useState('');
+  const [statusFilter, setStatusFilterState] = useState<string>('ALL');
+  const [roleFilter, setRoleFilterState] = useState<string>('ALL');
+  const [page, setPageState] = useState(0);
+  const [pageInfo, setPageInfo] = useState<AdminPageInfo>(EMPTY_ADMIN_PAGE_INFO);
   const [selectedUser, setSelectedUser] = useState<DetailedAdminUser | null>(null);
   const [showStatusModal, setShowStatusModal] = useState(false);
   const [targetStatus, setTargetStatus] = useState<UserStatus>('ACTIVE');
   const [actionLoading, setActionLoading] = useState(false);
 
-  // Helper tìm kiếm số điện thoại linh hoạt (hỗ trợ vài số đầu, số bất kỳ, số đầy đủ, 0xxx vs 84xxx)
-  const isPhoneMatch = (userPhoneStr?: string, queryStr?: string) => {
-    if (!userPhoneStr || !queryStr) return false;
-    const cleanUser = userPhoneStr.replace(/\D/g, '');
-    const cleanQuery = queryStr.replace(/\D/g, '');
-    if (!cleanQuery) return false;
-    if (cleanUser.includes(cleanQuery)) return true;
-    const userNorm = cleanUser.startsWith('84') ? '0' + cleanUser.slice(2) : cleanUser;
-    const queryNorm = cleanQuery.startsWith('84') ? '0' + cleanQuery.slice(2) : cleanQuery;
-    return userNorm.includes(queryNorm) || cleanUser.includes(queryNorm);
-  };
-
-  // Fetch users directly from REST API and enrich details (phone, roles)
   const requestRevision = useRef(0);
   const detailRevision = useRef(0);
+
+  const setSearchKeyword = useCallback((value: string) => {
+    setPageState(0);
+    setSearchKeywordState(value);
+  }, []);
+  const setStatusFilter = useCallback((value: string) => {
+    setPageState(0);
+    setStatusFilterState(value);
+  }, []);
+  const setRoleFilter = useCallback((value: string) => {
+    setPageState(0);
+    setRoleFilterState(value);
+  }, []);
+  const setPage = useCallback((value: number) => setPageState(value), []);
 
   const fetchUsers = useCallback(async () => {
     const revision = ++requestRevision.current;
@@ -45,71 +44,27 @@ export function useAdminUsers() {
     setLoading(true);
     setError(null);
     try {
-      const trimmedKeyword = searchKeyword.trim();
-      const hasDigits = /\d/.test(trimmedKeyword);
-
-      // Backend UserRepository.java chỉ lọc LIKE trên email, username, fullName (KHÔNG lọc trên phone).
-      // Nếu gửi từ khóa có chứa số (như SĐT) lên backend thì backend sẽ trả về mảng rỗng.
-      // Do đó, khi tìm theo số điện thoại, frontend gọi toàn bộ các trang danh sách và tự lọc trên client.
-      const response = await loadAllAdminPages((pagination) => adminUsersApi.list({ keyword: hasDigits ? undefined : (trimmedKeyword || undefined),
+      const response = await adminUsersApi.list({ keyword: searchKeyword.trim() || undefined,
         status: statusFilter === 'ALL' ? undefined : (statusFilter as UserStatus),
-        role: roleFilter === 'ALL' ? undefined : roleFilter, ...pagination }), isCurrent);
-        if (!isCurrent()) return;
+        role: roleFilter === 'ALL' ? undefined : roleFilter, page, size: ADMIN_PAGE_SIZE });
+      if (!isCurrent()) return;
 
       if (response && Array.isArray(response.content)) {
-        // Lấy chi tiết để có số điện thoại (phone), vai trò (roles) chính xác từ backend
-        const enrichedList = await Promise.all(
-          response.content.map(async (u) => {
-            try {
-              const detail = await adminUsersApi.getById(u.id);
-              return {
-                ...u,
-                ...detail,
-                phone: detail.phone || u.phone || u.phoneNumber,
-                phoneNumber: detail.phone || u.phoneNumber || u.phone,
-                roles: detail.roles || u.roles || (u.role ? [u.role] : []),
-              };
-            } catch (error) {
-              if (!isCurrent()) return u;
-              setError(error instanceof Error ? error.message : 'Không thể tải chi tiết người dùng.');
-              return {
-                ...u,
-                roles: u.roles || (u.role ? [u.role] : []),
-                phone: u.phone || u.phoneNumber,
-              };
-            }
-          }),
-        );
-
-        if (!isCurrent()) return;
-
-        // Lọc toàn diện: Tìm theo Số điện thoại (vài số đầu, số bất kỳ, số đầy đủ), họ tên, email, username
-        let finalUsers = enrichedList;
-        if (trimmedKeyword) {
-          const lowerTerm = trimmedKeyword.toLowerCase();
-          finalUsers = enrichedList.filter((u: any) => {
-            const userPhone = (u.phone || u.phoneNumber || '').toString();
-            const phoneMatched = isPhoneMatch(userPhone, trimmedKeyword);
-            const nameMatched = (u.fullName || '').toLowerCase().includes(lowerTerm);
-            const emailMatched = (u.email || '').toLowerCase().includes(lowerTerm);
-            const usernameMatched = (u.username || '').toLowerCase().includes(lowerTerm);
-            return phoneMatched || nameMatched || emailMatched || usernameMatched;
-          });
-        }
-
-        if (!isCurrent()) return;
-        setUsers(finalUsers as DetailedAdminUser[]);
+        setUsers(response.content);
+        setPageInfo(response);
       } else {
         setUsers([]);
+        setPageInfo(EMPTY_ADMIN_PAGE_INFO);
       }
     } catch (error) {
       if (!isCurrent()) return;
       setError(error instanceof Error ? error.message : 'Không thể tải dữ liệu.');
       setUsers([]);
+      setPageInfo(EMPTY_ADMIN_PAGE_INFO);
     } finally {
       if (isCurrent()) setLoading(false);
     }
-  }, [searchKeyword, statusFilter, roleFilter]);
+  }, [searchKeyword, statusFilter, roleFilter, page]);
 
   useEffect(() => {
     const debounceTimer = setTimeout(() => {
@@ -117,7 +72,8 @@ export function useAdminUsers() {
     }, 300);
     return () => {
       clearTimeout(debounceTimer);
-      requestRevision.current += 1; detailRevision.current += 1;
+      requestRevision.current += 1;
+      detailRevision.current += 1;
     };
   }, [fetchUsers]);
 
@@ -170,5 +126,5 @@ export function useAdminUsers() {
     }
   };
 
-  return { users, setUsers, error, setError, loading, setLoading, searchKeyword, setSearchKeyword, statusFilter, setStatusFilter, roleFilter, setRoleFilter, selectedUser, setSelectedUser, showStatusModal, setShowStatusModal, targetStatus, setTargetStatus, actionLoading, setActionLoading, isPhoneMatch, fetchUsers, handleViewDetails, handleOpenStatusModal, handleUpdateStatus };
+  return { users, setUsers, error, setError, loading, setLoading, searchKeyword, setSearchKeyword, statusFilter, setStatusFilter, roleFilter, setRoleFilter, page, setPage, pageInfo, selectedUser, setSelectedUser, showStatusModal, setShowStatusModal, targetStatus, setTargetStatus, actionLoading, setActionLoading, fetchUsers, handleViewDetails, handleOpenStatusModal, handleUpdateStatus };
 }

@@ -3,10 +3,11 @@ import { AdminUsersDetailsModal } from './AdminUsersDetailsModal';
 import { AdminUsersFilters } from './AdminUsersFilters';
 import { AdminUsersTable } from './AdminUsersTable';
 import { AdminUsersHeader } from './AdminUsersHeader';
+import { AdminPagination } from './AdminPagination';
 import type { useAdminUsers } from '../hooks/useAdminUsers';
 
 export function AdminUsersView(model: ReturnType<typeof useAdminUsers>) {
-  const { error } = model;
+  const { error, page, setPage, pageInfo, loading } = model;
   return (
     <div>
       {error && <div className="alert alert-danger" role="alert">{error}</div>}
@@ -20,6 +21,7 @@ export function AdminUsersView(model: ReturnType<typeof useAdminUsers>) {
         <div className="nx-table-container">
           <AdminUsersTable {...model} />
         </div>
+        <AdminPagination page={page} pageInfo={pageInfo} loading={loading} onPageChange={setPage} />
       </div>
 
       {/* User Details Modal (Task U-2) */}
