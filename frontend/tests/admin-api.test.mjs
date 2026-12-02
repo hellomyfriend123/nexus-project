@@ -10,7 +10,7 @@ test('admin DTO transport and feature adapters use real contracts with mocked fe
  let payload={}; let status=200;
  globalThis.fetch=async (url,options={})=>{calls.push({url,options});return new Response(status===204?null:JSON.stringify(payload),{status,headers:{'Content-Type':'application/json'}});};
  const page=row=>({content:[row],page:0,size:20,totalElements:37,totalPages:2,first:true,last:false});
- const expectCall=(url,method='GET',body)=>{const call=calls.at(-1);assert.equal(call.url,url);assert.equal(call.options.method??'GET',method);if(body!==undefined)assert.deepEqual(JSON.parse(call.options.body),body);};
+ const expectCall=(url,method='GET',body)=>{const call=calls.at(-1);assert.equal(new URL(call.url,'http://localhost').pathname+new URL(call.url,'http://localhost').search,url);assert.equal(call.options.method??'GET',method);if(body!==undefined)assert.deepEqual(JSON.parse(call.options.body),body);};
  try {
   const api=await server.ssrLoadModule('/src/services/api/adminApi.ts');
   const feature=await server.ssrLoadModule('/src/features/admin/services/admin.service.ts');
@@ -38,6 +38,14 @@ test('admin DTO transport and feature adapters use real contracts with mocked fe
   const warehouse={name:'Warehouse',code:'WH',address:'Address'};payload={id:'w',...warehouse,status:'ACTIVE'};await api.adminFulfillmentApi.createWarehouse(warehouse);expectCall('/api/v1/admin/fulfillment/warehouses','POST',warehouse);
   payload=page({id:'a',productId:'p',sellerId:'s',currentPrice:100,startingPrice:10,status:'ACTIVE',highestBidderId:'b',bidCount:8,acceptedBidCount:2,bids:[{id:'bid',auctionId:'a',bidderId:'b',amount:100,status:'ACCEPTED',placedAt:'today'}]});const auctions=await feature.adminAuctionApi.list({status:'ACTIVE'});expectCall('/api/v1/admin/auction/auctions?status=ACTIVE');assert.equal(auctions.content[0].currentBid,100);assert.equal(auctions.content[0].totalBids,8);assert.equal(auctions.content[0].bids[0].bidTime,'today');
   await api.adminAuctionApi.cancel('a');expectCall('/api/v1/admin/auction/auctions/a/cancel','POST');
+  payload=page({id:'event-1',action:'ORDER_CREATED',message:'Order created',operatorId:'operator-id',createdAt:'2026-01-01T00:00:00Z'});
+  const eventLogs=await feature.adminEventLogApi.list({keyword:'order created',action:'ORDER_CREATED',operatorId:'operator-id',from:'2026-01-01T00:00:00Z',to:'2026-01-02T00:00:00Z',page:1,size:20});
+  expectCall('/api/v1/admin/notification/event-logs?keyword=order+created&action=ORDER_CREATED&operatorId=operator-id&from=2026-01-01T00%3A00%3A00Z&to=2026-01-02T00%3A00%3A00Z&page=1&size=20');
+  assert.equal(eventLogs.content[0].action,'ORDER_CREATED');
+  payload={id:'event-1',action:'ORDER_CREATED',message:'Order created',operatorId:'operator-id',payload:'{"orderId":"order-1"}',createdAt:'2026-01-01T00:00:00Z'};
+  const eventDetail=await feature.adminEventLogApi.getById('event-1');
+  expectCall('/api/v1/admin/notification/event-logs/event-1');
+  assert.equal(eventDetail.payload,'{"orderId":"order-1"}');
   status=403;payload={message:'Forbidden'};await assert.rejects(feature.adminAuctionApi.list(),error=>error.status===403&&error.message==='Forbidden');
   globalThis.fetch=async()=>{throw new Error('offline');};await assert.rejects(feature.adminCatalogApi.listReviews(),error=>error.status===0);
   const transport=readFileSync(new URL('../src/services/api/adminApi.ts',import.meta.url),'utf8');assert.doesNotMatch(transport,/features\/admin/);

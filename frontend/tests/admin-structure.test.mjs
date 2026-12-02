@@ -6,10 +6,10 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter } from 'react-router-dom';
 import { createServer } from 'vite';
 
-test('six admin pages mount named views and role routes are guarded without mock auth', async () => {
+test('seven admin pages mount named views and role routes are guarded without mock auth', async () => {
   const server = await createServer({ server: { middlewareMode: true, hmr: false, ws: false }, appType: 'custom' });
   try {
-    for (const domain of ['Dashboard', 'Users', 'Catalog', 'Commerce', 'Fulfillment', 'Auctions']) {
+    for (const domain of ['Dashboard', 'Users', 'Catalog', 'Commerce', 'Fulfillment', 'Auctions', 'EventLogs']) {
       const { default: Page } = await server.ssrLoadModule('/src/features/admin/pages/Admin' + domain + 'Page.tsx');
       const html = renderToStaticMarkup(createElement(MemoryRouter, null, createElement(Page)));
       assert.match(html, /nx-page-header/);
@@ -27,7 +27,8 @@ test('six admin pages mount named views and role routes are guarded without mock
     }
     const { default: routes } = await server.ssrLoadModule('/src/roles/administrator/routes.tsx');
     assert.equal(routes[0].path, '/admin');
-    assert.equal(routes[0].children[0].children.length, 6);
+    assert.equal(routes[0].children[0].children.length, 7);
+    assert.match(readFileSync('src/roles/administrator/services/adminNavigation.ts', 'utf8'), /\/admin\/event-logs/);
     const guard = readFileSync('src/roles/administrator/layouts/AdminGuard.tsx', 'utf8');
     assert.doesNotMatch(guard, /loginAsMockAdmin|saveSession|adminAccount/);
   } finally { await server.close(); }

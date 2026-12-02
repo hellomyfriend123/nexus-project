@@ -7,6 +7,7 @@ import AdminCatalogPage from '../../features/admin/pages/AdminCatalogPage';
 import AdminCommercePage from '../../features/admin/pages/AdminCommercePage';
 import AdminFulfillmentPage from '../../features/admin/pages/AdminFulfillmentPage';
 import AdminAuctionsPage from '../../features/admin/pages/AdminAuctionsPage';
+import AdminEventLogsPage from '../../features/admin/pages/AdminEventLogsPage';
 
 const administratorRoutes: RouteObject[] = [
   {
@@ -22,6 +23,7 @@ const administratorRoutes: RouteObject[] = [
           { path: 'commerce', element: <AdminCommercePage /> },
           { path: 'fulfillment', element: <AdminFulfillmentPage /> },
           { path: 'auctions', element: <AdminAuctionsPage /> },
+          { path: 'event-logs', element: <AdminEventLogsPage /> },
         ],
       },
     ],

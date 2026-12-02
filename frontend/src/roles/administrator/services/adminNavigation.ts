@@ -7,4 +7,5 @@ export const adminMenuItems: AdminMenuItem[] = [
   { to: '/admin/commerce', label: 'Đơn hàng & Khuyến mãi', icon: 'bi-receipt-cutoff', badge: 'Commerce' },
   { to: '/admin/fulfillment', label: 'Tồn kho & Kho hàng', icon: 'bi-building-fill-gear', badge: 'Fulfillment' },
   { to: '/admin/auctions', label: 'Quản lý đấu giá', icon: 'bi-hammer', badge: 'Auction' },
+  { to: '/admin/event-logs', label: 'Nhật ký sự kiện', icon: 'bi-journal-text', badge: 'Logs' },
 ];

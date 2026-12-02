@@ -100,3 +100,15 @@ export type DiscountCodeRequest = Omit<DetailedAdminCoupon, 'id' | 'usedCount' |
 export interface WarehouseRequest { name: string; address: string; status?: 'ACTIVE' | 'INACTIVE' }
 
 export interface AuctionMutationResponse extends Omit<AuctionResponse, 'bidCount' | 'bids'> { createdAt: string; updatedAt: string }
+
+export interface AdminEventLogSummary {
+  id: string;
+  action: string;
+  message: string;
+  operatorId: string | null;
+  createdAt: string;
+}
+
+export interface AdminEventLog extends AdminEventLogSummary {
+  payload: string | null;
+}

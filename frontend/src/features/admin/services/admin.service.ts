@@ -1,5 +1,5 @@
 /** Feature orchestration: view adapters never run in transport. */
-import { adminUsersApi as users, adminCatalogApi as catalog, adminCommerceApi as commerce, adminAuctionApi as auction, adminFulfillmentApi as fulfillment } from '../../../services/api/adminApi';
+import { adminUsersApi as users, adminCatalogApi as catalog, adminCommerceApi as commerce, adminAuctionApi as auction, adminFulfillmentApi as fulfillment, adminEventLogApi as eventLog } from '../../../services/api/adminApi';
 import { mapPage, reviewView, auctionView, inventoryView } from './admin.adapters';
 import type { CategoryResponse, ProductResponse } from '../../../services/api/admin.contracts';
 import type { AdminCategory, AdminProduct } from '../types/admin.types';
@@ -17,3 +17,4 @@ export const adminCatalogApi = { ...catalog,
 };
 export const adminAuctionApi = { ...auction, list: async (...args: Parameters<typeof auction.list>) => mapPage(await auction.list(...args), auctionView) };
 export const adminFulfillmentApi = { ...fulfillment, listInventories: async (...args: Parameters<typeof fulfillment.listInventories>) => mapPage(await fulfillment.listInventories(...args), inventoryView) };
+export const adminEventLogApi = eventLog;

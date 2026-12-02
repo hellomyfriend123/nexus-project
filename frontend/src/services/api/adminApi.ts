@@ -1,6 +1,6 @@
 import { api as apiClient } from './client';
 import type { PageResponse } from './client';
-import type { DetailedAdminCampaign, DetailedAdminCoupon, DetailedAdminOrder, DetailedAdminUser, UserStatus, OrderStatus, ProductStatus, CategoryResponse, ProductResponse, WarehouseResponse, ReviewResponse, InventoryResponse, AuctionResponse, CategoryRequest, CampaignRequest, DiscountCodeRequest, WarehouseRequest, AuctionMutationResponse } from './admin.contracts';
+import type { DetailedAdminCampaign, DetailedAdminCoupon, DetailedAdminOrder, DetailedAdminUser, UserStatus, OrderStatus, ProductStatus, CategoryResponse, ProductResponse, WarehouseResponse, ReviewResponse, InventoryResponse, AuctionResponse, CategoryRequest, CampaignRequest, DiscountCodeRequest, WarehouseRequest, AuctionMutationResponse, AdminEventLog, AdminEventLogSummary } from './admin.contracts';
 
 // ==========================================
 // 1. USERS ADMIN API (FR-04, FR-52)
@@ -318,4 +318,35 @@ export const adminAuctionApi = {
       method: 'POST',
     });
   },
+};
+
+// ==========================================
+// 6. EVENT LOG ADMIN API
+// ==========================================
+export const adminEventLogApi = {
+  list: (params?: {
+    keyword?: string;
+    action?: string;
+    operatorId?: string;
+    from?: string;
+    to?: string;
+    page?: number;
+    size?: number;
+  }) => {
+    const sp = new URLSearchParams();
+    if (params?.keyword) sp.set('keyword', params.keyword);
+    if (params?.action) sp.set('action', params.action);
+    if (params?.operatorId) sp.set('operatorId', params.operatorId);
+    if (params?.from) sp.set('from', params.from);
+    if (params?.to) sp.set('to', params.to);
+    if (params?.page !== undefined) sp.set('page', String(params.page));
+    if (params?.size !== undefined) sp.set('size', String(params.size));
+    const qs = sp.toString();
+    return apiClient<PageResponse<AdminEventLogSummary>>(
+      `/api/v1/admin/notification/event-logs${qs ? `?${qs}` : ''}`,
+    );
+  },
+
+  getById: (id: string) =>
+    apiClient<AdminEventLog>(`/api/v1/admin/notification/event-logs/${encodeURIComponent(id)}`),
 };
