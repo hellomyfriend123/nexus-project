@@ -1,0 +1,22 @@
+/* Auction details and bid history. */
+.nx-seller-result { display: flex; flex-direction: column; gap: 24px; max-width: var(--nx-page-max-width); }
+.nx-seller-result :is(h1,h2,p) { margin: 0; }
+.nx-seller-detail-heading h1 { font-size: 30px; line-height: 1.25; font-weight: 700; letter-spacing: -.6px; }
+.nx-seller-detail-heading p { margin-top: 12px; color: var(--seller-ui-muted); }
+.nx-seller-result-summary,.nx-seller-bids { padding: 28px; }
+.nx-seller-result-product { display: flex; align-items: center; gap: 20px; }
+.nx-seller-result-product img { width: 88px; height: 88px; object-fit: contain; background: var(--seller-ui-field); border-radius: 8px; }
+.nx-seller-result-product h2,.nx-seller-bids h2 { font-size: 20px; font-weight: 650; line-height: 1.4; }
+.nx-seller-result-product p { color: var(--seller-ui-muted); margin-top: 6px; }
+.nx-seller-result-metrics { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 24px; margin: 28px 0 0; padding-top: 24px; border-top: 1px solid var(--seller-ui-border); }
+.nx-seller-result-metrics dt { font-size: 13px; font-weight: 400; color: var(--seller-ui-muted); }
+.nx-seller-result-metrics dd { font-size: 23px; font-weight: 650; margin: 7px 0 0; font-variant-numeric: tabular-nums; }
+.nx-seller-winner-id { margin-top: 22px !important; overflow-wrap: anywhere; color: var(--seller-ui-muted); font-size: 13px; }
+.nx-seller-result-summary > a { margin-top: 18px; }
+.nx-seller-bids > p { margin-top: 8px; }
+.nx-seller-bids .nx-seller-table-wrap { margin-top: 20px; }
+.nx-seller-bids .nx-seller-table { min-width: 580px; }
+.nx-seller-bidder-id { display: inline-block; max-width: 320px; overflow-wrap: anywhere; font-size: 13px; }
+.nx-seller-winner-badge { display: inline-block; margin-left: 8px; font-size: 12px; padding: 3px 7px; border-radius: 5px; background: var(--seller-ui-primary-soft); color: var(--seller-ui-primary); white-space: nowrap; }
+.nx-seller-bids > button { margin-top: 20px; }
+@media(max-width:639px) { .nx-seller-detail-heading h1 { font-size: 26px; } .nx-seller-result-summary,.nx-seller-bids { padding: 20px; } .nx-seller-result-metrics { grid-template-columns: 1fr; gap: 18px; } .nx-seller-result-metrics dd { font-size: 21px; } }

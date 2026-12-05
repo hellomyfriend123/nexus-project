@@ -1,5 +1,6 @@
 package com.nexus.commerce.service.impl;
 
+import com.nexus.common.event.OrderPaidEvent;
 import com.nexus.commerce.dto.buyer.CreatePaymentRequest;
 import com.nexus.commerce.dto.buyer.PaymentResponse;
 import com.nexus.commerce.entity.Order;
@@ -15,6 +16,7 @@ import com.nexus.common.exception.BusinessException;
 import com.nexus.common.exception.ForbiddenOperationException;
 import com.nexus.common.exception.ResourceNotFoundException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -43,6 +45,7 @@ public class PaymentServiceImpl implements PaymentService {
 
     private final PaymentRepository paymentRepository;
     private final OrderRepository orderRepository;
+    private final ApplicationEventPublisher eventPublisher;
 
     @Override
     public PaymentResponse createPayment(UUID buyerId, UUID orderId, CreatePaymentRequest request) {
@@ -116,6 +119,7 @@ public class PaymentServiceImpl implements PaymentService {
                 order.setStatus(OrderStatus.CONFIRMED);
                 orderRepository.save(order);
             }
+            eventPublisher.publishEvent(new OrderPaidEvent(order.getBuyerId(), order.getId(), order.getOrderNumber()));
         } else {
             paymentRepository.save(payment);
         }

@@ -15,6 +15,7 @@ import com.nexus.catalog.service.CategoryService;
 import com.nexus.catalog.service.ProductReviewService;
 import com.nexus.catalog.service.ProductService;
 import com.nexus.common.api.PageResponse;
+import com.nexus.common.security.SecurityUtils;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -71,21 +72,22 @@ public class CatalogAdminController {
     @Operation(summary = "FR-09/FR-54 — Tạo danh mục")
     @ApiResponse(responseCode = "201", description = "Tạo danh mục thành công")
     public ResponseEntity<CategoryResponse> createCategory(@Valid @RequestBody CreateCategoryRequest request) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(categoryService.create(request));
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(categoryService.create(SecurityUtils.currentUserId(), request));
     }
 
     @PutMapping("/categories/{id}")
     @Operation(summary = "FR-09/FR-54 — Cập nhật danh mục (không thể đặt chính nó làm danh mục cha)")
     public CategoryResponse updateCategory(@PathVariable UUID id,
                                            @Valid @RequestBody UpdateCategoryRequest request) {
-        return categoryService.update(id, request);
+        return categoryService.update(SecurityUtils.currentUserId(), id, request);
     }
 
     @DeleteMapping("/categories/{id}")
     @Operation(summary = "FR-09/FR-54 — Xoá danh mục (chuyển sang INACTIVE; chặn nếu còn sản phẩm hoạt động)")
     @ApiResponse(responseCode = "204", description = "Chuyển danh mục sang INACTIVE thành công")
     public ResponseEntity<Void> deleteCategory(@PathVariable UUID id) {
-        categoryService.deactivate(id);
+        categoryService.deactivate(SecurityUtils.currentUserId(), id);
         return ResponseEntity.noContent().build();
     }
 
@@ -106,14 +108,14 @@ public class CatalogAdminController {
     @Operation(summary = "FR-53 — Đổi trạng thái sản phẩm (DRAFT / ACTIVE / INACTIVE)")
     public ProductResponse updateProductStatus(@PathVariable UUID id,
                                                @Valid @RequestBody UpdateProductStatusRequest request) {
-        return productService.updateStatus(id, request);
+        return productService.updateStatus(SecurityUtils.currentUserId(), id, request);
     }
 
     @DeleteMapping("/products/{id}")
     @Operation(summary = "FR-08 — Admin xoá mềm sản phẩm (không hard delete)")
     @ApiResponse(responseCode = "204", description = "Xoá mềm sản phẩm thành công")
     public ResponseEntity<Void> deleteProduct(@PathVariable UUID id) {
-        productService.deleteByAdmin(id);
+        productService.deleteByAdmin(SecurityUtils.currentUserId(), id);
         return ResponseEntity.noContent().build();
     }
 

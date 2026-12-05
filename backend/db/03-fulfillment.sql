@@ -22,6 +22,8 @@ ALTER TABLE nexus_fulfillment.warehouses
 -- seller_id được lưu kèm (denormalized) để FR-13 lọc được tồn kho theo Seller mà
 -- không phải gọi sang module catalog. Nguồn sự thật của seller vẫn là Product.
 CREATE TABLE IF NOT EXISTS nexus_fulfillment.skus (
+    deleted_at TIMESTAMPTZ,
+    selling_enabled BOOLEAN NOT NULL DEFAULT true,
     id         UUID          PRIMARY KEY,
     product_id UUID          NOT NULL,
     seller_id  UUID          NOT NULL,
@@ -68,9 +70,10 @@ ALTER TABLE nexus_fulfillment.inventories
 CREATE TABLE IF NOT EXISTS nexus_fulfillment.shipments (
     id              UUID         PRIMARY KEY,
     order_id        UUID         NOT NULL,           -- tham chiếu logic tới nexus_commerce.orders
+    source_auction_id UUID,                          -- idempotency key for an auction-generated shipment
     warehouse_id    UUID         REFERENCES nexus_fulfillment.warehouses (id),
     seller_id       UUID,
-    tracking_number VARCHAR(100),                    -- FR-40: nhập tay, KHÔNG tích hợp carrier thật
+    tracking_number VARCHAR(100),                    -- FR-40: hệ thống tự sinh TRK-001, TRK-002, … (KHÔNG nhập tay)
     status          VARCHAR(20)  NOT NULL DEFAULT 'PENDING',
     created_at      TIMESTAMPTZ  NOT NULL DEFAULT now(),
     updated_at      TIMESTAMPTZ
@@ -79,5 +82,21 @@ CREATE TABLE IF NOT EXISTS nexus_fulfillment.shipments (
 CREATE INDEX IF NOT EXISTS ix_shipments_order_id  ON nexus_fulfillment.shipments (order_id);
 CREATE INDEX IF NOT EXISTS ix_shipments_seller_id ON nexus_fulfillment.shipments (seller_id);
 CREATE INDEX IF NOT EXISTS ix_shipments_status    ON nexus_fulfillment.shipments (status);
+ALTER TABLE nexus_fulfillment.shipments ADD COLUMN IF NOT EXISTS source_auction_id UUID;
+CREATE UNIQUE INDEX IF NOT EXISTS ux_shipments_source_auction_id
+    ON nexus_fulfillment.shipments (source_auction_id) WHERE source_auction_id IS NOT NULL;
+
+-- Mã vận đơn do hệ thống sinh (TRK-001, TRK-002, …) nên phải duy nhất: đây là lớp bảo vệ cuối
+-- nếu hai request tạo vận đơn song song cùng tính ra một số thứ tự.
+CREATE UNIQUE INDEX IF NOT EXISTS ux_shipments_tracking_number
+    ON nexus_fulfillment.shipments (tracking_number) WHERE tracking_number IS NOT NULL;
+
 ALTER TABLE nexus_fulfillment.shipments
     ADD CONSTRAINT ck_shipments_status CHECK (status IN ('PENDING', 'SHIPPED', 'DELIVERED'));
+
+CREATE TABLE IF NOT EXISTS nexus_fulfillment.auction_stock_reservations (
+ id UUID PRIMARY KEY, auction_id UUID NOT NULL UNIQUE, inventory_id UUID NOT NULL REFERENCES nexus_fulfillment.inventories(id),
+ state VARCHAR(20) NOT NULL CHECK (state IN ('HELD','RELEASED','CONSUMED')), created_at TIMESTAMPTZ NOT NULL DEFAULT now(), updated_at TIMESTAMPTZ
+);
+
+ALTER TABLE nexus_fulfillment.skus ADD COLUMN IF NOT EXISTS attributes JSONB NOT NULL DEFAULT '[]'::jsonb;

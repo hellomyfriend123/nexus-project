@@ -18,11 +18,13 @@ import com.nexus.auction.repository.BidRepository;
 import com.nexus.auction.service.AuctionService;
 import com.nexus.common.api.ErrorCode;
 import com.nexus.common.api.PageResponse;
+import com.nexus.common.event.SystemEvent;
 import com.nexus.common.exception.BusinessException;
 import com.nexus.common.exception.ForbiddenOperationException;
 import com.nexus.common.exception.ResourceNotFoundException;
 import lombok.Builder;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -33,6 +35,7 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Locale;
 import java.util.UUID;
 
@@ -41,7 +44,6 @@ import java.util.UUID;
  */
 @Slf4j
 @Service
-@Builder 
 public class AuctionServiceImpl implements AuctionService {
 
     /** Trạng thái được coi là "phiên đang chạy" khi kiểm tra trùng sản phẩm (FR-26). */
@@ -51,15 +53,20 @@ public class AuctionServiceImpl implements AuctionService {
     /** Số bid tối đa trả kèm cho mỗi phiên ở màn hình Admin (FR-57). */
     private static final int ADMIN_BID_HISTORY_LIMIT = 50;
 
+    private final com.nexus.auction.service.AuctionStockPort stock;
     private final AuctionRepository auctionRepository;
     private final BidRepository bidRepository;
     private final AuctionSettlementRepository settlementRepository;
+    private final ApplicationEventPublisher eventPublisher;
 
+    @Builder
     public AuctionServiceImpl(AuctionRepository auctionRepository, BidRepository bidRepository,
-            AuctionSettlementRepository settlementRepository) {
+            AuctionSettlementRepository settlementRepository, ApplicationEventPublisher eventPublisher, com.nexus.auction.service.AuctionStockPort stock) {
+        this.stock = stock;
         this.auctionRepository = auctionRepository;
         this.bidRepository = bidRepository;
         this.settlementRepository = settlementRepository;
+        this.eventPublisher = eventPublisher;
     }
 
     // ------------------------------------------------------------------
@@ -67,16 +74,19 @@ public class AuctionServiceImpl implements AuctionService {
     // ------------------------------------------------------------------
     @Override
     @Transactional
-    public AuctionResponse create(UUID sellerId, UUID productId, BigDecimal startingPrice,
+    public AuctionResponse create(UUID sellerId, UUID productId, UUID skuId, BigDecimal startingPrice,
                                   Instant startTime, Instant endTime) {
         if (productId == null) {
             throw new BusinessException(ErrorCode.VALIDATION_ERROR, "productId không được để trống");
         }
         validatePriceAndTime(startingPrice, startTime, endTime);
+        if (skuId == null) throw new BusinessException("Vui lòng chọn SKU đấu giá");
+        stock.verifyProduct(sellerId, productId);
         ensureProductHasNoRunningAuction(productId);
 
         Auction auction = Auction.builder()
                 .productId(productId)
+                .skuId(skuId)
                 .sellerId(sellerId)
                 .startingPrice(startingPrice)
                 .currentPrice(startingPrice)
@@ -86,6 +96,10 @@ public class AuctionServiceImpl implements AuctionService {
                 .status(AuctionStatus.SCHEDULED)
                 .build();
         Auction saved = auctionRepository.save(auction);
+        var selected = stock.reserve(saved.getId(), sellerId, productId, skuId);
+        saved.setSkuCodeSnapshot(selected.code()); saved.setSkuNameSnapshot(selected.name());
+        eventPublisher.publishEvent(SystemEvent.of("AuctionCreated", sellerId, "Phiên đấu giá mới đã được tạo",
+                Map.of("auctionId", saved.getId(), "productId", saved.getProductId())));
         log.info("FR-26: Seller {} đã tạo phiên đấu giá {} cho sản phẩm {}", sellerId, saved.getId(), productId);
         return AuctionMapper.toResponse(saved, 0L);
     }
@@ -135,6 +149,21 @@ public class AuctionServiceImpl implements AuctionService {
         return PageResponse.from(page, AuctionMapper::toSummary);
     }
 
+    @Override
+    @Transactional(readOnly = true)
+    public PageResponse<AuctionResponse> listBySeller(UUID sellerId, Pageable pageable) {
+        return PageResponse.from(auctionRepository.findAllBySellerIdOrderByCreatedAtDesc(sellerId, pageable),
+                auction -> AuctionMapper.toResponse(auction, countAcceptedBids(auction.getId())));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public PageResponse<AuctionSummaryResponse> listParticipatedByBuyer(UUID bidderId, Pageable pageable) {
+        return PageResponse.from(
+                bidRepository.findAuctionsByBidderIdAndStatus(bidderId, BidStatus.ACCEPTED, pageable),
+                AuctionMapper::toSummary);
+    }
+
     // ------------------------------------------------------------------
     // FR-57 — Admin xem toàn bộ phiên + lịch sử bid
     // ------------------------------------------------------------------
@@ -181,14 +210,14 @@ public class AuctionServiceImpl implements AuctionService {
     public AuctionResponse cancelBySeller(UUID sellerId, UUID auctionId) {
         Auction auction = findAuction(auctionId);
         ensureOwner(auction, sellerId);
-        return doCancel(auction, "Seller " + sellerId);
+        return doCancel(auction, sellerId, "Seller " + sellerId);
     }
 
     @Override
     @Transactional
-    public AuctionResponse cancelByAdmin(UUID auctionId) {
+    public AuctionResponse cancelByAdmin(UUID adminId, UUID auctionId) {
         Auction auction = findAuction(auctionId);
-        return doCancel(auction, "Admin");
+        return doCancel(auction, adminId, "Admin");
     }
 
     // ------------------------------------------------------------------
@@ -237,6 +266,8 @@ public class AuctionServiceImpl implements AuctionService {
             auction.setStatus(AuctionStatus.ENDED);
             auctionRepository.save(auction);
             closed.add(auction.getId());
+            eventPublisher.publishEvent(SystemEvent.of("AuctionEnded", null, "Phiên đấu giá đã kết thúc",
+                    Map.of("auctionId", auction.getId(), "productId", auction.getProductId())));
             log.info("FR-34: phiên {} chuyển ACTIVE → ENDED", auction.getId());
             // TODO (giai đoạn business logic): gọi nexus-notification để phát AUCTION_ENDED.
         }
@@ -259,12 +290,15 @@ public class AuctionServiceImpl implements AuctionService {
     // Hàm dùng chung
     // ------------------------------------------------------------------
 
-    private AuctionResponse doCancel(Auction auction, String actor) {
+    private AuctionResponse doCancel(Auction auction, UUID actorId, String actor) {
         if (auction.getStatus() != AuctionStatus.SCHEDULED && auction.getStatus() != AuctionStatus.ACTIVE) {
             throw new BusinessException("Chỉ được hủy phiên đang ở trạng thái SCHEDULED hoặc ACTIVE");
         }
+        stock.release(auction.getId());
         auction.setStatus(AuctionStatus.CANCELLED);
         Auction saved = auctionRepository.save(auction);
+        eventPublisher.publishEvent(SystemEvent.of("AuctionCancelled", actorId, "Phiên đấu giá đã bị huỷ",
+                Map.of("auctionId", saved.getId(), "productId", saved.getProductId())));
         log.info("FR-37: {} đã hủy phiên {}", actor, auction.getId());
         // TODO (giai đoạn business logic): gọi nexus-notification để phát AUCTION_CANCELLED
         //  cho seller và toàn bộ bidder đã tham gia.

@@ -100,6 +100,14 @@ psql "$DB_URL" -f db/06-notification.sql
 psql "$DB_URL" -f db/99-seed.sql
 ```
 
+Với database đã có từ trước nhưng thiếu `nexus_user.user_roles.assigned_at`, chạy migration bổ sung một lần:
+
+```bash
+psql "$DB_URL" -v ON_ERROR_STOP=1 -f db/07-user-roles-assigned-at.sql
+```
+
+Migration gán thời điểm chạy migration cho các bản ghi phân quyền cũ vì không có dữ liệu thời điểm gốc.
+
 > Trên DB dùng chung / demo, đặt `DDL_AUTO=validate` để Hibernate **không** tự sửa schema.
 > Trên máy cá nhân có thể để `DDL_AUTO=update` cho nhanh.
 > **Tuyệt đối không** dùng `create`, `create-drop`, `DROP`, `TRUNCATE` trên Supabase.
@@ -167,7 +175,7 @@ Cần tài khoản Seller/Buyer thì gọi `POST /api/v1/auth/register` với `r
 | 4 | Luật bid là `amount > currentPrice` (bid đầu `>= startingPrice`) | FR-30 chỉ yêu cầu "lớn hơn giá cao nhất hiện tại". **Không** dùng `bid_increment` vì baseline 59 FR không có khái niệm này. |
 | 5 | `Bid` **có** cột `status` (ACCEPTED/REJECTED) | FR-30 nêu rõ hai kết quả này. |
 | 6 | **Không** làm anti-sniping, đặt cọc, `AuctionRegistration`, reputation, inventory reservation, idempotency webhook, tích hợp GHN/GHTK/Stripe thật | Đều **không thuộc 59 FR** (chỉ có trong SRS đầy đủ của thầy). Ghi rõ trong báo cáo là phần hoãn, không phải phần bỏ sót. |
-| 7 | Mỗi order giới hạn **một Seller** | Giả định của nhóm cho MVP; đã ghi rõ trong code checkout và trong tài liệu. |
+| 7 | Mỗi order thuộc **một Seller**; checkout giỏ nhiều Seller tạo các order riêng trong cùng giao dịch | Giữ nguyên luồng quản lý theo Seller; thanh toán COD hỗ trợ checkout nhiều Seller. |
 | 8 | Đăng nhập trả **token ký HMAC nội bộ** thay vì JWT thư viện | Đủ cho FR-02 (có token + hạn dùng + chữ ký), không thêm dependency ngoài. Muốn chuẩn JWT: viết thêm một implementation `TokenService` và đánh dấu `@Primary` — không phải sửa controller. |
 
 ---

@@ -37,6 +37,7 @@ public class InventoryServiceImpl implements InventoryService {
     private static final int LOW_STOCK_THRESHOLD = 5;
 
     private final InventoryRepository inventoryRepository;
+    private final com.nexus.fulfillment.repository.AuctionStockReservationRepository auctionReservations;
 
     @Override
     @Transactional(readOnly = true)
@@ -83,7 +84,7 @@ public class InventoryServiceImpl implements InventoryService {
         switch (request.operation()) {
             case INCREASE -> total = total + quantity;
             case DECREASE -> total = Math.max(0, total - quantity);
-            case SET_AVAILABLE -> total = Math.max(total, newAvailable);
+            case SET_AVAILABLE -> total = Math.max(total, Math.addExact(newAvailable, Math.toIntExact(auctionReservations.countByInventoryIdAndState(inventory.getId(), "HELD"))));
         }
 
         inventory.setAvailableQuantity(newAvailable);
@@ -127,6 +128,7 @@ public class InventoryServiceImpl implements InventoryService {
                                                        UUID warehouseId, InventoryStatus status, String keyword) {
         return (root, query, cb) -> {
             List<Predicate> predicates = new ArrayList<>();
+            predicates.add(cb.isNull(root.get("sku").get("deletedAt")));
             if (sellerId != null || productId != null || StringUtils.hasText(keyword)) {
                 Join<Inventory, Sku> skuJoin = root.join("sku", JoinType.INNER);
                 if (sellerId != null) {

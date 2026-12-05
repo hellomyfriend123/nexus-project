@@ -10,16 +10,19 @@ import com.nexus.auction.repository.AuctionRepository;
 import com.nexus.auction.repository.AuctionSettlementRepository;
 import com.nexus.auction.repository.BidRepository;
 import com.nexus.auction.service.AuctionSettlementService;
+import com.nexus.common.event.SystemEvent;
 import com.nexus.common.exception.BusinessException;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
+import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
-
 /**
  * Cài đặt {@link AuctionSettlementService} — FR-35 (chốt người thắng sau khi
  * FR-34 đóng phiên).
@@ -33,35 +36,37 @@ import java.util.UUID;
 @Service
 public class AuctionSettlementServiceImpl implements AuctionSettlementService {
 
+    private final com.nexus.auction.service.AuctionStockPort stock;
     private final AuctionRepository auctionRepository;
     private final BidRepository bidRepository;
     private final AuctionSettlementRepository settlementRepository;
+    private final ApplicationEventPublisher eventPublisher;
 
     public AuctionSettlementServiceImpl(AuctionRepository auctionRepository, BidRepository bidRepository,
-            AuctionSettlementRepository settlementRepository) {
+            AuctionSettlementRepository settlementRepository, ApplicationEventPublisher eventPublisher, com.nexus.auction.service.AuctionStockPort stock) {
+        this.stock = stock;
         this.auctionRepository = auctionRepository;
         this.bidRepository = bidRepository;
         this.settlementRepository = settlementRepository;
+        this.eventPublisher = eventPublisher;
     }
 
     @Override
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
     public Optional<AuctionSettlement> settle(UUID auctionId) {
         try {
             AuctionSettlement settlement = finalizeAuction(auctionId);
             if (settlement == null) {
                 return Optional.empty();
             }
-            // FR-36 — tạo Order loại AUCTION sẽ gọi module nexus-commerce ở giai đoạn
-            // business logic.
-            // Hiện tại chỉ ghi log để chứng minh luồng chốt phiên đã hoàn tất.
-            log.info("FR-35: phiên {} đã chốt — settlement {} status {} winner {} finalPrice {} "
-                    + "(FR-36 sẽ tạo Order AUCTION ở giai đoạn business logic)",
+            log.info("FR-35: phiên {} đã chốt — settlement {} status {} winner {} finalPrice {}",
                     auctionId, settlement.getId(), settlement.getStatus(),
                     settlement.getWinnerId(), settlement.getFinalPrice());
             return Optional.of(settlement);
         } catch (RuntimeException ex) {
             // Cô lập lỗi từng phiên: một phiên hỏng không được làm dừng cả lượt chạy
             // scheduler.
+            org.springframework.transaction.interceptor.TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
             log.error("FR-35: không chốt được phiên {}", auctionId, ex);
             return Optional.empty();
         }
@@ -93,10 +98,10 @@ public class AuctionSettlementServiceImpl implements AuctionSettlementService {
         AuctionSettlement.AuctionSettlementBuilder builder = AuctionSettlement.builder()
                 .auctionId(auctionId)
                 .settledAt(Instant.now())
-                // orderId để trống — FR-36 (Order loại AUCTION) thuộc giai đoạn business logic.
                 .orderId(null);
 
         if (winningBid == null) {
+            stock.release(auctionId);
             // Không có bid ACCEPTED nào → phiên không có người thắng.
             builder.status(SettlementStatus.NO_BIDS)
                     .winnerId(null)
@@ -107,6 +112,34 @@ public class AuctionSettlementServiceImpl implements AuctionSettlementService {
                     .finalPrice(winningBid.getAmount());
         }
 
-        return settlementRepository.save(builder.build());
+        AuctionSettlement settlement = settlementRepository.save(builder.build());
+        if (settlement.getStatus() == SettlementStatus.WON) {
+            eventPublisher.publishEvent(SystemEvent.of("AuctionWon", null, "Phiên đấu giá đã xác định người thắng",
+                    Map.of("auctionId", auctionId, "winnerId", settlement.getWinnerId(),
+                            "finalPrice", settlement.getFinalPrice().toPlainString())));
+        }
+        eventPublisher.publishEvent(SystemEvent.of("AuctionSettled", null, "Kết quả phiên đấu giá đã được chốt",
+                Map.of("auctionId", auctionId, "status", settlement.getStatus().name())));
+        return settlement;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<AuctionSettlement> findWonSettlementsPendingFulfillment() {
+        return settlementRepository.findAllByStatusAndWinnerIdIsNotNullAndShipmentIdIsNullOrderBySettledAtAsc(
+                SettlementStatus.WON);
+    }
+
+    @Override
+    @Transactional
+    public void markFulfillmentCreated(UUID settlementId, UUID orderId, UUID shipmentId) {
+        AuctionSettlement settlement = settlementRepository.findById(settlementId)
+                .orElseThrow(() -> new BusinessException("Không tìm thấy kết quả chốt đấu giá " + settlementId));
+        if (settlement.getStatus() != SettlementStatus.WON || settlement.getWinnerId() == null) {
+            throw new BusinessException("Chỉ settlement WON mới được liên kết đơn hàng và vận đơn");
+        }
+        settlement.setOrderId(orderId);
+        settlement.setShipmentId(shipmentId);
+        settlementRepository.save(settlement);
     }
 }

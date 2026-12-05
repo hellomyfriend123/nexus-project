@@ -16,6 +16,16 @@ public record AuctionSummaryResponse(
         Instant startTime,
         Instant endTime,
         AuctionStatus status,
-        UUID highestBidderId
+        UUID highestBidderId,
+        UUID skuId, String skuCode, String skuName
 ) {
+    public AuctionSummaryResponse(UUID id,
+        UUID productId,
+        UUID sellerId,
+        BigDecimal startingPrice,
+        BigDecimal currentPrice,
+        Instant startTime,
+        Instant endTime,
+        AuctionStatus status,
+        UUID highestBidderId) { this(id, productId, sellerId, startingPrice, currentPrice, startTime, endTime, status, highestBidderId, null, null, null); }
 }

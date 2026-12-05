@@ -22,7 +22,8 @@ import java.util.UUID;
 public interface AuctionService {
 
     /** FR-26 — Seller tạo phiên đấu giá (status SCHEDULED, currentPrice = startingPrice). */
-    AuctionResponse create(UUID sellerId, UUID productId, BigDecimal startingPrice,
+    default AuctionResponse create(UUID sellerId, UUID productId, BigDecimal startingPrice, Instant startTime, Instant endTime) { return create(sellerId, productId, null, startingPrice, startTime, endTime); }
+    AuctionResponse create(UUID sellerId, UUID productId, UUID skuId, BigDecimal startingPrice,
                            Instant startTime, Instant endTime);
 
     /** FR-27 — Seller cấu hình lại phiên, chỉ khi phiên còn SCHEDULED. */
@@ -35,6 +36,12 @@ public interface AuctionService {
     /** FR-29 — Danh sách phiên, lọc theo status + keyword (productId/sellerId). */
     PageResponse<AuctionSummaryResponse> search(String status, String keyword, Pageable pageable);
 
+    /** Seller xem các phiên thuộc về mình. */
+    PageResponse<AuctionResponse> listBySeller(UUID sellerId, Pageable pageable);
+
+    /** Buyer xem các phiên mà mình đã đặt bid ACCEPTED. */
+    PageResponse<AuctionSummaryResponse> listParticipatedByBuyer(UUID bidderId, Pageable pageable);
+
     /**
      * FR-57 — Admin xem toàn bộ phiên kèm lịch sử bid, có thể lọc theo status + keyword.
      * Truyền {@code null} cho cả hai tham số để lấy toàn bộ.
@@ -45,7 +52,7 @@ public interface AuctionService {
     AuctionResponse cancelBySeller(UUID sellerId, UUID auctionId);
 
     /** FR-37 — Admin hủy bất kỳ phiên nào (chỉ khi SCHEDULED/ACTIVE). */
-    AuctionResponse cancelByAdmin(UUID auctionId);
+    AuctionResponse cancelByAdmin(UUID adminId, UUID auctionId);
 
     /** Xem kết quả chốt phiên (winner, finalPrice, status). */
     SettlementResponse getSettlement(UUID auctionId);

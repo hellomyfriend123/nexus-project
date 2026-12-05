@@ -29,6 +29,7 @@ import java.util.UUID;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
+@org.hibernate.annotations.DynamicUpdate
 public class Product extends BaseEntity {
 
     @Column(name = "seller_id", nullable = false, updatable = false)
@@ -49,6 +50,9 @@ public class Product extends BaseEntity {
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false, length = 20)
     private ProductStatus status;
+    @Builder.Default
+    @Column(name = "selling_enabled", nullable = false, columnDefinition = "boolean default true")
+    private boolean sellingEnabled = true;
 
     /**
      * Soft delete (FR-08). Khác {@code null} nghĩa là sản phẩm đã bị xoá.

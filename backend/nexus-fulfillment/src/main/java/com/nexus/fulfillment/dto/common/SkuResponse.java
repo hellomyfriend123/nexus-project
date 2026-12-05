@@ -11,8 +11,14 @@ public record SkuResponse(
         UUID sellerId,
         String skuCode,
         String name,
+        BigDecimal costPrice,
         BigDecimal price,
         Instant createdAt,
-        Instant updatedAt
+        Instant updatedAt,
+        java.util.List<VariantAttribute> attributes,
+        boolean sellingEnabled
 ) {
+    public SkuResponse(UUID id, UUID productId, UUID sellerId, String skuCode, String name, BigDecimal costPrice, BigDecimal price, Instant createdAt, Instant updatedAt) {
+        this(id, productId, sellerId, skuCode, name, costPrice, price, createdAt, updatedAt, java.util.List.of(), true);
+    }
 }

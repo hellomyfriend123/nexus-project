@@ -20,6 +20,8 @@ public interface ProductReviewService {
     /** FR-41 — Danh sách đánh giá đang hiển thị (VISIBLE) của một sản phẩm. */
     PageResponse<ReviewResponse> listVisibleByProduct(UUID productId, Pageable pageable);
 
+    com.nexus.catalog.dto.common.ReviewSummaryResponse summary(UUID productId);
+
     /** FR-45 — Admin xem danh sách đánh giá để kiểm duyệt. */
     PageResponse<ReviewResponse> listForAdmin(ReviewStatus status, UUID productId, Pageable pageable);
 

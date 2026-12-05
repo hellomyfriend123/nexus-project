@@ -15,6 +15,7 @@ import com.nexus.catalog.repository.CategoryRepository;
 import com.nexus.catalog.repository.ProductImageRepository;
 import com.nexus.catalog.repository.ProductRepository;
 import com.nexus.common.api.PageResponse;
+import com.nexus.common.event.DomainEvent;
 import com.nexus.common.exception.BusinessException;
 import com.nexus.common.exception.ForbiddenOperationException;
 import com.nexus.common.exception.ResourceNotFoundException;
@@ -27,6 +28,7 @@ import org.mockito.ArgumentMatchers;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -64,9 +66,11 @@ class ProductServiceImplTest {
 
     private ProductServiceImpl productService;
 
+    @Mock ApplicationEventPublisher eventPublisher;
+
     @BeforeEach
     void setUp() {
-        productService = new ProductServiceImpl(productRepository, productImageRepository, categoryRepository);
+        productService = new ProductServiceImpl(productRepository, productImageRepository, categoryRepository, eventPublisher, org.mockito.Mockito.mock(com.nexus.catalog.service.ProductDeletionGuard.class));
     }
 
     // ------------------------------------------------------------------ FR-05 tạo sản phẩm
@@ -121,6 +125,7 @@ class ProductServiceImplTest {
         then(productRepository).should().save(productCaptor.capture());
         assertThat(productCaptor.getValue().getSellerId()).isEqualTo(sellerId);
         assertThat(productCaptor.getValue().getDeletedAt()).isNull();
+        assertEventPublished("ProductCreated");
     }
 
     @Test
@@ -178,6 +183,7 @@ class ProductServiceImplTest {
         assertThat(response.primaryImageUrl()).isEqualTo("https://cdn.nexus/new.jpg");
         then(productImageRepository).should().deleteByProductId(productId);
         then(productRepository).should().save(product);
+        assertEventPublished("ProductUpdated");
     }
 
     // ------------------------------------------------------------------ FR-08 xoá mềm
@@ -190,11 +196,13 @@ class ProductServiceImplTest {
         Product product = product(productId, sellerId, UUID.randomUUID());
         given(productRepository.findByIdAndDeletedAtIsNull(productId)).willReturn(Optional.of(product));
 
+        given(productRepository.lockForAuction(productId)).willReturn(Optional.of(product));
         productService.delete(sellerId, productId);
 
         assertThat(product.getDeletedAt()).isNotNull();
         then(productRepository).should().save(product);
         then(productRepository).should(never()).delete(any(Product.class));
+        assertEventPublished("ProductDeleted");
     }
 
     @Test
@@ -279,11 +287,52 @@ class ProductServiceImplTest {
         Product product = product(productId, UUID.randomUUID(), UUID.randomUUID());
         given(productRepository.findByIdAndDeletedAtIsNull(productId)).willReturn(Optional.of(product));
 
-        ProductResponse response = productService.updateStatus(productId,
+        ProductResponse response = productService.updateStatus(UUID.randomUUID(), productId,
                 new UpdateProductStatusRequest(ProductStatus.INACTIVE));
 
         assertThat(response.status()).isEqualTo(ProductStatus.INACTIVE);
         then(productRepository).should().save(product);
+        assertEventPublished("ProductStatusChanged");
+    }
+
+    // ------------------------------------------------------------------ verifyOwnership
+
+    @Test
+    @DisplayName("verifyOwnership: productId không tồn tại → ResourceNotFoundException")
+    void verifyOwnership_khiProductKhongTonTai_nemResourceNotFoundException() {
+        UUID sellerId = UUID.randomUUID();
+        UUID productId = UUID.randomUUID();
+        given(productRepository.findByIdAndDeletedAtIsNull(productId)).willReturn(Optional.empty());
+
+        assertThatThrownBy(() -> productService.verifyOwnership(sellerId, productId))
+                .isInstanceOf(ResourceNotFoundException.class);
+    }
+
+    @Test
+    @DisplayName("verifyOwnership: sellerId không khớp với chủ sở hữu sản phẩm → ForbiddenOperationException")
+    void verifyOwnership_khiKhongPhaiChuSoHuu_nemForbiddenOperationException() {
+        UUID ownerId = UUID.randomUUID();
+        UUID attackerId = UUID.randomUUID();
+        UUID productId = UUID.randomUUID();
+        Product product = product(productId, ownerId, UUID.randomUUID());
+        given(productRepository.findByIdAndDeletedAtIsNull(productId)).willReturn(Optional.of(product));
+
+        assertThatThrownBy(() -> productService.verifyOwnership(attackerId, productId))
+                .isInstanceOf(ForbiddenOperationException.class)
+                .hasMessageContaining("Bạn không phải chủ sở hữu sản phẩm này");
+    }
+
+    @Test
+    @DisplayName("verifyOwnership: đúng chủ sở hữu sản phẩm → thực thi thành công không ném exception")
+    void verifyOwnership_khiLaChuSoHuu_thanhCong() {
+        UUID sellerId = UUID.randomUUID();
+        UUID productId = UUID.randomUUID();
+        Product product = product(productId, sellerId, UUID.randomUUID());
+        given(productRepository.findByIdAndDeletedAtIsNull(productId)).willReturn(Optional.of(product));
+
+        productService.verifyOwnership(sellerId, productId);
+
+        then(productRepository).should().findByIdAndDeletedAtIsNull(productId);
     }
 
     // ------------------------------------------------------------------ dữ liệu mẫu
@@ -309,5 +358,12 @@ class ProductServiceImplTest {
                 .build();
         product.setId(id);
         return product;
+    }
+
+    private void assertEventPublished(String eventId) {
+        ArgumentCaptor<Object> eventCaptor = ArgumentCaptor.forClass(Object.class);
+        then(eventPublisher).should().publishEvent(eventCaptor.capture());
+        assertThat(eventCaptor.getValue()).isInstanceOf(DomainEvent.class);
+        assertThat(((DomainEvent) eventCaptor.getValue()).eventId()).isEqualTo(eventId);
     }
 }

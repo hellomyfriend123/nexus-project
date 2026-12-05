@@ -1,0 +1,306 @@
+/* Listing form: only persisted fields. */
+.nx-listing-focused { max-width: 900px; }
+.nx-listing-page :is(h1,h2,p,figure) { margin: 0; }
+.nx-listing-header { margin-bottom: 28px; }
+.nx-listing-header h1 { font-size: 30px; font-weight: 700; letter-spacing: -.6px; line-height: 1.25; }
+.nx-listing-header p { margin-top: 8px; color: var(--seller-ui-muted); }
+.nx-listing-card { background: var(--nx-theme-surface, white); border: 1px solid var(--seller-ui-border); border-radius: 12px; padding: 28px; }
+.nx-listing-card-head { margin-bottom: 24px; }
+.nx-listing-card-head-main { display: flex; align-items: flex-start; gap: 12px; }
+.nx-listing-step { width: 30px; height: 30px; flex-shrink: 0; display: grid; place-items: center; border-radius: 8px; background: var(--seller-ui-primary-soft); color: var(--seller-ui-primary); font-weight: 650; }
+.nx-listing-card-head h2 { font-size: 19px; line-height: 1.4; font-weight: 650; }
+.nx-listing-card-head p { font-size: 13px; color: var(--seller-ui-muted); margin-top: 4px; }
+.nx-listing-stack { display: flex; flex-direction: column; gap: 20px; }
+.nx-listing-two-col { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 20px; }
+.nx-listing-label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 8px; }
+.nx-listing-label em { color: var(--seller-ui-secondary); font-style: normal; }
+.nx-listing-input-wrap { position: relative; }
+.nx-listing-input-wrap input,.nx-listing-select select { width: 100%; min-width: 0; min-height: 46px; padding: 11px 14px; border: 1px solid var(--seller-ui-border); border-radius: 8px; background: var(--nx-theme-surface, white); color: var(--seller-ui-text); font: inherit; }
+.nx-listing-input-wrap:has(.nx-listing-counter) input { padding-right: 78px; }
+.nx-listing-counter { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: var(--seller-ui-muted); font-size: 12px; }
+.nx-listing-description { margin-top: 24px; }
+.nx-listing-editor { overflow: hidden; border: 1px solid var(--seller-ui-border); border-radius: 8px; background: var(--nx-theme-surface, white); }
+.nx-listing-editor:focus-within { outline: 2px solid var(--seller-ui-primary); outline-offset: 2px; }
+.nx-listing-toolbar { display: flex; gap: 4px; align-items: center; padding: 8px; border-bottom: 1px solid var(--seller-ui-border); background: var(--seller-ui-field); }
+.nx-listing-toolbar button { display: grid; place-items: center; width: 36px; height: 34px; background: transparent; border: 0; border-radius: 5px; color: var(--seller-ui-text); }
+.nx-listing-toolbar button[aria-pressed=true] { background: var(--seller-ui-primary-soft); color: var(--seller-ui-primary); }
+.nx-listing-toolbar-note { margin-left: auto; font-size: 12px; color: var(--seller-ui-muted); padding-right: 4px; }
+.nx-listing-editor-content { display: block; width: 100%; min-height: 160px; padding: 14px; outline: 0; font-size: 14px; line-height: 1.6; color: var(--seller-ui-text); overflow: auto; }
+.nx-listing-editor-content[data-empty=true]::before { content: attr(data-placeholder); color: var(--seller-ui-muted); pointer-events: none; float: left; height: 0; }
+.nx-listing-media-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 14px; }
+.nx-listing-media { position: relative; aspect-ratio: 1; border: 1px solid var(--seller-ui-border); border-radius: 8px; overflow: hidden; background: var(--seller-ui-field); }
+.nx-listing-media img { width: 100%; height: 100%; object-fit: contain; }
+.nx-listing-media-cover { position: absolute; bottom: 0; left: 0; padding: 4px 8px; background: var(--nx-theme-button-bg, var(--seller-ui-primary)); color: white; font-size: 12px; border-radius: 0 5px 0 0; }
+.nx-listing-page .nx-listing-remove-image { position: absolute; top: 6px; right: 6px; display: grid; place-items: center; width: 32px; height: 32px; border: 1px solid var(--seller-ui-border); border-radius: 6px; color: var(--seller-ui-secondary); background: var(--nx-theme-surface, white); }
+.nx-listing-media-add { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; aspect-ratio: 1; padding: 12px; border: 1px dashed var(--nx-theme-border, #aebed8); border-radius: 8px; background: var(--seller-ui-field); color: var(--seller-ui-primary); }
+.nx-listing-media-add > i { font-size: 24px; }
+.nx-listing-media-add span { font-size: 12px; color: var(--seller-ui-muted); }
+.nx-listing-price { display: flex; align-items: center; border: 1px solid var(--seller-ui-border); border-radius: 8px; overflow: hidden; }
+.nx-listing-price input { width: 100%; min-width: 0; border: 0; background: var(--nx-theme-surface, white); padding: 11px 14px; min-height: 46px; font: inherit; }
+.nx-listing-price > span { padding: 0 16px; color: var(--seller-ui-muted); }
+.nx-listing-guide { margin-bottom: 20px; padding: 14px 18px; background: var(--nx-theme-danger-soft, #fff1f2); color: var(--nx-theme-danger, #8a1c2a); border-radius: 8px; }
+.nx-listing-guide ul { margin: 0; padding-left: 20px; }
+@media(max-width:639px) { .nx-listing-header h1 { font-size: 26px; } .nx-listing-card { padding: 20px; } .nx-listing-two-col { grid-template-columns: 1fr; } .nx-listing-media-grid { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; } .nx-listing-toolbar-note { display: none; } }
+@media(max-width:399px) { .nx-listing-media-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+
+/* Dialog variant: the form now runs inside the shared Modal instead of a full page, so the
+   page-level width/padding wrappers must not add a second gutter. */
+.nx-listing-dialog .nx-listing-guide { margin-bottom: 16px; }
+.nx-listing-dialog .nx-listing-card { padding: 20px; }
+.nx-listing-dialog .nx-listing-btn:not(.nx-listing-btn--primary) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 10px 18px;
+  border: 1px solid var(--nx-border);
+  border-radius: 8px;
+  background: var(--nx-surface);
+  color: var(--nx-text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.nx-listing-dialog .nx-listing-btn:disabled { opacity: .55; cursor: not-allowed; }
+
+/* The remove-image control is styled through the page wrapper; keep it working in the dialog. */
+.nx-listing-dialog .nx-listing-remove-image {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #172033b3;
+  color: #fff;
+  cursor: pointer;
+}
+
+.nx-listing-dialog .nx-listing-discard {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 auto 0 0;
+  color: var(--nx-text);
+  font-weight: 600;
+}
+.nx-listing-dialog .nx-listing-discard button { border: 0; background: none; padding: 4px 2px; font: inherit; text-decoration: underline; cursor: pointer; }
+.nx-listing-dialog .nx-listing-discard-confirm { color: var(--nx-danger); }
+.nx-listing-dialog .nx-listing-discard-cancel { color: var(--nx-primary); }
+
+/* Compact layout for Add product only; other seller dialogs retain their sizing. */
+.nx-modal.nx-add-product-dialog { font-size: 14px; line-height: 1.5; }
+.nx-add-product-dialog .nx-modal__header,
+.nx-add-product-dialog .nx-modal__footer { flex-shrink: 0; padding: 14px 20px; }
+.nx-add-product-dialog .nx-modal__title { font-size: 20px; }
+.nx-add-product-dialog .nx-modal__body { padding: 20px; scrollbar-gutter: stable; }
+.nx-add-product-dialog .nx-seller-form-fields { display: flex; flex-direction: column; gap: 16px; }
+.nx-add-product-dialog .nx-listing-card { padding: 16px; min-width: 0; }
+.nx-add-product-dialog .nx-listing-card-head { margin-bottom: 16px; }
+.nx-add-product-dialog .nx-listing-card-head-main { gap: 10px; }
+.nx-add-product-dialog .nx-listing-card-head h2 { margin: 0; font-size: 16px; }
+.nx-add-product-dialog .nx-listing-card-head p { margin: 4px 0 0; font-size: 12px; }
+.nx-add-product-dialog .nx-listing-card-head p:empty { display: none; }
+.nx-add-product-dialog .nx-listing-step { width: 26px; height: 26px; font-size: 13px; }
+.nx-add-product-dialog .nx-listing-stack { gap: 14px; }
+.nx-add-product-dialog .nx-listing-two-col { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.nx-add-product-dialog .nx-listing-label { margin-bottom: 6px; font-size: 13px; }
+.nx-add-product-dialog :is(.nx-listing-input-wrap input, .nx-listing-select select, .nx-listing-price input) {
+  min-height: 38px; padding: 8px 10px; font-size: 14px; line-height: 1.4;
+}
+.nx-add-product-dialog .nx-listing-description { margin-top: 16px; }
+.nx-add-product-dialog .nx-listing-editor-content { min-height: 120px; padding: 10px 12px; font-size: 14px; }
+.nx-add-product-dialog .nx-listing-toolbar { padding: 5px; }
+.nx-add-product-dialog .nx-listing-toolbar button { width: 30px; height: 30px; }
+.nx-add-product-dialog .nx-listing-media-grid { grid-template-columns: repeat(auto-fill, minmax(80px, 96px)); gap: 10px; }
+.nx-add-product-dialog .nx-listing-media { margin: 0; }
+.nx-add-product-dialog .nx-listing-media-add { padding: 8px; gap: 4px; font-size: 12px; }
+.nx-add-product-dialog .nx-listing-media-add > i { font-size: 20px; }
+.nx-add-product-dialog .nx-listing-media-add span { font-size: 11px; }
+.nx-add-product-dialog .nx-listing-base-price { max-width: 340px; }
+.nx-add-product-dialog .nx-listing-field-hint { margin: 6px 0 0; font-size: 12px; color: var(--seller-ui-muted); }
+.nx-add-product-dialog .nx-listing-variants { display: flex; flex-direction: column; gap: 10px; }
+.nx-add-product-dialog .nx-listing-variant-row {
+  display: flex; align-items: flex-end; gap: 8px; padding: 12px;
+  border: 1px solid var(--seller-ui-border); border-radius: 8px; background: var(--seller-ui-field);
+}
+.nx-add-product-dialog .nx-listing-variant-fields {
+  display: grid; grid-template-columns: minmax(0, 1.5fr) repeat(2, minmax(0, 1fr)) minmax(0, .7fr);
+  align-items: end; gap: 10px; flex: 1; min-width: 0;
+}
+.nx-add-product-dialog .nx-listing-variant-fields > div { min-width: 0; }
+.nx-add-product-dialog .nx-listing-variant-remove {
+  display: grid; place-items: center; flex: 0 0 32px; height: 38px; padding: 0;
+  border: 1px solid var(--seller-ui-border); border-radius: 6px;
+  background: var(--nx-surface); color: var(--nx-danger); font-size: 22px; cursor: pointer;
+}
+.nx-add-product-dialog .nx-listing-variant-remove:hover:not(:disabled) { border-color: currentColor; }
+.nx-listing-dialog.nx-add-product-dialog .nx-listing-btn { min-height: 38px; padding: 8px 14px; font-size: 14px; }
+.nx-add-product-dialog .nx-listing-add-variant { align-self: flex-start; }
+.nx-add-product-dialog .nx-listing-basic-fields {
+  display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 16px;
+}
+.nx-add-product-dialog .nx-listing-basic-fields > div { min-width: 0; }
+.nx-add-product-dialog :is(.nx-listing-input-wrap, .nx-listing-select, .nx-listing-price):focus-within {
+  outline: 2px solid var(--seller-ui-primary); outline-offset: 2px; border-radius: 8px;
+}
+.nx-add-product-dialog :is(.nx-listing-input-wrap input, .nx-listing-select select, .nx-listing-price input):focus-visible { outline: none; }
+.nx-add-product-dialog input::placeholder { color: var(--seller-ui-muted); opacity: 1; }
+.nx-add-product-dialog .nx-listing-upload {
+  display: flex; flex-direction: column; gap: 10px; padding: 14px;
+  border: 1px dashed var(--seller-ui-border); border-radius: 10px; background: var(--seller-ui-field);
+}
+.nx-add-product-dialog .nx-listing-upload[data-dragging=true] { border-color: var(--seller-ui-primary); background: var(--seller-ui-primary-soft); }
+.nx-add-product-dialog .nx-listing-upload > .nx-listing-field-hint { margin: 0; }
+.nx-add-product-dialog .nx-listing-upload-empty {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 8px; min-height: 150px; padding: 20px; border: 0; border-radius: 8px;
+  background: transparent; color: var(--seller-ui-text); font: inherit; text-align: center; cursor: pointer;
+}
+.nx-add-product-dialog .nx-listing-upload-empty > span:last-child { font-size: 13px; color: var(--seller-ui-muted); }
+.nx-add-product-dialog .nx-listing-upload-icon {
+  display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px;
+  background: var(--seller-ui-primary-soft); color: var(--seller-ui-primary); font-size: 22px;
+}
+.nx-add-product-dialog .nx-listing-image-workspace { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 16px; }
+.nx-add-product-dialog .nx-listing-primary-preview { margin: 0; min-width: 0; }
+.nx-add-product-dialog .nx-listing-primary-frame {
+  position: relative; aspect-ratio: 1; overflow: hidden;
+  border: 1px solid var(--seller-ui-border); border-radius: 8px; background: var(--nx-surface);
+}
+.nx-add-product-dialog .nx-listing-primary-frame img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.nx-add-product-dialog .nx-listing-primary-frame > span {
+  position: absolute; left: 8px; bottom: 8px; padding: 3px 8px; border-radius: 5px;
+  background: var(--nx-theme-button-bg, var(--seller-ui-primary)); color: white; font-size: 12px; font-weight: 600;
+}
+.nx-add-product-dialog .nx-listing-primary-preview figcaption { margin-top: 6px; font-size: 12px; color: var(--seller-ui-muted); overflow-wrap: anywhere; }
+.nx-add-product-dialog .nx-listing-image-choices { min-width: 0; }
+.nx-add-product-dialog .nx-listing-image-choices > .nx-listing-field-hint { margin: 0 0 10px; }
+.nx-add-product-dialog .nx-listing-media[data-primary=true] { border-color: var(--seller-ui-primary); box-shadow: 0 0 0 1px var(--seller-ui-primary); }
+.nx-add-product-dialog .nx-listing-choose-primary {
+  display: block; width: 100%; height: 100%; padding: 0; border: 0;
+  background: var(--nx-surface); cursor: pointer;
+}
+.nx-add-product-dialog .nx-listing-choose-primary img { display: block; }
+.nx-add-product-dialog .nx-listing-media button:focus-visible { outline-offset: -3px; }
+.nx-add-product-dialog .nx-listing-upload button:disabled { cursor: not-allowed; }
+.nx-add-product-dialog .nx-listing-price-range-panel,
+.nx-add-product-dialog .nx-listing-sku-panel {
+  padding: 14px; border: 1px solid var(--seller-ui-border); border-radius: 8px; background: var(--seller-ui-field);
+}
+.nx-add-product-dialog .nx-listing-price-range-panel .nx-listing-price { background: var(--nx-surface); }
+.nx-add-product-dialog .nx-listing-price-range-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.nx-add-product-dialog .nx-listing-price-range-fields > div { min-width: 0; }
+.nx-add-product-dialog .nx-listing-optional { display: inline-block; margin-left: 4px; color: var(--seller-ui-muted); font-size: 12px; font-weight: 400; }
+.nx-add-product-dialog .nx-listing-price-range-summary { margin: 8px 0 0; font-size: 12px; color: var(--seller-ui-muted); }
+.nx-add-product-dialog .nx-listing-price-range-summary strong { color: var(--seller-ui-primary); }
+.nx-add-product-dialog .nx-listing-price-range-panel .nx-listing-price[data-invalid=true] { border-color: var(--nx-danger); outline-color: var(--nx-danger); }
+.nx-add-product-dialog .nx-listing-sku-heading { margin-bottom: 12px; }
+.nx-add-product-dialog .nx-listing-sku-heading h3 { margin: 0; font-size: 14px; font-weight: 650; line-height: 1.5; }
+.nx-add-product-dialog .nx-listing-sku-heading p { margin: 4px 0 0; font-size: 12px; color: var(--seller-ui-muted); }
+.nx-add-product-dialog .nx-listing-sku-card {
+  min-width: 0; padding: 10px; border: 1px solid var(--seller-ui-border); border-radius: 7px; background: var(--nx-surface);
+}
+.nx-add-product-dialog .nx-listing-sku-card[data-highlighted=true] { border-color: var(--seller-ui-primary); }
+.nx-add-product-dialog .nx-listing-sku-code { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; font-size: 12px; color: var(--seller-ui-muted); }
+.nx-add-product-dialog .nx-listing-sku-code:empty { display: none; }
+.nx-add-product-dialog .nx-listing-sku-code:not(:empty) { margin-bottom: 8px; }
+.nx-add-product-dialog .nx-listing-sku-code strong { color: var(--seller-ui-primary); }
+.nx-add-product-dialog .nx-listing-sku-panel input[readonly] { background: var(--seller-ui-field); color: var(--seller-ui-muted); }
+.nx-add-product-dialog .nx-listing-sku-fields {
+  display: grid; grid-template-columns: minmax(0, 4fr) repeat(2, minmax(0, 3fr)) minmax(0, 2.2fr); align-items: end; gap: 10px;
+}
+.nx-add-product-dialog .nx-listing-sku-fields > div { min-width: 0; }
+.nx-add-product-dialog .nx-listing-sku-panel .nx-listing-label { font-size: 12px; margin-bottom: 5px; }
+.nx-add-product-dialog .nx-listing-sku-cost-label { color: var(--nx-danger); }
+.nx-add-product-dialog .nx-listing-sku-price-label { color: var(--seller-ui-primary); }
+.nx-add-product-dialog .nx-listing-sku-panel .nx-listing-input-wrap input { min-height: 34px; padding: 6px 8px; font-size: 13px; }
+.nx-add-product-dialog .nx-listing-sku-quantity { display: flex; align-items: center; gap: 6px; }
+.nx-add-product-dialog .nx-listing-sku-quantity .nx-listing-input-wrap { flex: 1; min-width: 0; }
+.nx-add-product-dialog .nx-listing-sku-quantity .nx-listing-variant-remove { flex-basis: 26px; height: 34px; font-size: 20px; }
+.nx-add-product-dialog .nx-listing-sku-summary {
+  display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px;
+  margin-top: 8px; font-size: 12px; line-height: 1.5; color: var(--seller-ui-muted); overflow-wrap: anywhere;
+}
+.nx-add-product-dialog .nx-listing-sku-summary strong { color: var(--seller-ui-text); }
+.nx-add-product-dialog .nx-listing-sku-profit { color: var(--nx-success, #15803d); font-weight: 600; }
+.nx-add-product-dialog .nx-listing-sku-error { color: var(--nx-danger); font-weight: 600; }
+.nx-add-product-dialog .nx-listing-sku-panel .nx-listing-input-wrap[data-invalid=true] input { border-color: var(--nx-danger); }
+.nx-add-product-dialog .nx-listing-sku-panel .nx-listing-input-wrap[data-invalid=true]:focus-within { outline-color: var(--nx-danger); }
+.nx-add-product-dialog .nx-listing-btn.nx-listing-sku-add {
+  width: 100%; margin-top: 12px; border-color: var(--seller-ui-primary); color: var(--seller-ui-primary); background: var(--nx-surface);
+}
+.nx-add-product-dialog .nx-listing-sku-add:hover:not(:disabled) { background: var(--seller-ui-primary-soft); }
+@media (max-width: 720px) {
+  .nx-add-product-dialog .nx-listing-sku-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .nx-add-product-dialog .nx-listing-variant-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .nx-add-product-dialog .nx-listing-basic-fields { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .nx-add-product-dialog .nx-listing-image-workspace { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .nx-add-product-dialog .nx-listing-primary-preview { width: min(180px, 100%); }
+  .nx-add-product-dialog .nx-modal__body { padding: 16px; }
+  .nx-add-product-dialog .nx-modal__header,
+  .nx-add-product-dialog .nx-modal__footer { padding-left: 16px; padding-right: 16px; }
+  .nx-add-product-dialog .nx-modal__footer { padding-bottom: max(14px, env(safe-area-inset-bottom)); }
+}
+@media (max-width: 480px) {
+  .nx-add-product-dialog .nx-listing-price-range-fields { grid-template-columns: minmax(0, 1fr); }
+  .nx-add-product-dialog .nx-listing-sku-fields { grid-template-columns: minmax(0, 1fr); }
+  .nx-add-product-dialog .nx-listing-price-range-panel .nx-listing-price { max-width: none; }
+  .nx-add-product-dialog .nx-listing-variant-fields { grid-template-columns: minmax(0, 1fr); }
+  .nx-add-product-dialog .nx-listing-base-price { max-width: none; }
+}
+
+/* Structured variant editor, limited to the listing dialog. */
+.nx-add-product-dialog .nx-listing-options { margin: 12px 0; padding: 12px; border: 1px solid var(--seller-ui-border); border-radius: 8px; background: var(--nx-surface); }
+.nx-add-product-dialog .nx-listing-options summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--seller-ui-primary); }
+.nx-add-product-dialog .nx-listing-option-fields { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) auto; align-items: end; gap: 10px; min-width: 0; margin-top: 12px; padding: 12px; border-radius: 8px; background: var(--seller-ui-field); }
+.nx-add-product-dialog .nx-listing-option-field { min-width: 0; }
+.nx-add-product-dialog .nx-listing-option-fields label { margin: 0 0 6px; min-width: 0; }
+.nx-add-product-dialog .nx-listing-option-fields .nx-listing-input-wrap { min-width: 0; border-radius: 8px; }
+.nx-add-product-dialog .nx-listing-option-fields input { display: block; box-sizing: border-box; margin: 0; }
+.nx-add-product-dialog .nx-listing-option-fields > button { min-height: 38px; align-self: end; }
+.nx-add-product-dialog .nx-listing-option-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.nx-add-product-dialog .nx-listing-combinations { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; max-height: 220px; overflow: auto; margin: 12px 0; }
+.nx-add-product-dialog .nx-listing-combinations label { margin: 0; font-size: 13px; overflow-wrap: anywhere; }
+@media (max-width: 640px) { .nx-add-product-dialog .nx-listing-option-fields { grid-template-columns: minmax(0, 1fr); } }
+
+/* Suggestions are visible above the generator and stay inside the listing dialog. */
+.nx-add-product-dialog .nx-listing-attribute-suggestions { margin: 12px 0; }
+.nx-add-product-dialog .nx-listing-attribute-suggestions-title { margin: 0 0 8px; font-size: 13px; font-weight: 600; color: var(--seller-ui-text); }
+.nx-add-product-dialog .nx-listing-attribute-suggestions-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.nx-add-product-dialog .nx-listing-attribute-suggestions-actions button { display: inline-flex; align-items: center; gap: 4px; min-height: 34px; padding: 6px 10px; border: 1px solid var(--seller-ui-border); border-radius: 8px; background: var(--nx-surface); color: var(--seller-ui-primary); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.nx-add-product-dialog .nx-listing-attribute-suggestions-actions button:hover:not(:disabled) { border-color: var(--seller-ui-primary); background: var(--seller-ui-primary-soft); }
+.nx-add-product-dialog .nx-listing-attribute-suggestions-actions button:focus-visible { outline: 2px solid var(--seller-ui-primary); outline-offset: 2px; }
+.nx-add-product-dialog .nx-listing-attribute-suggestions-actions button:disabled { background: var(--seller-ui-field); color: var(--seller-ui-muted); cursor: not-allowed; }
+
+/* One outer frame for suggestions and generation; field borders align with their focus rings. */
+.nx-add-product-dialog .nx-listing-attribute-builder { min-width: 0; margin: 12px 0; border: 1px solid var(--seller-ui-border); border-radius: 8px; background: var(--nx-surface); }
+.nx-add-product-dialog .nx-listing-attribute-builder > .nx-listing-attribute-suggestions { margin: 0; padding: 12px; }
+.nx-add-product-dialog .nx-listing-attribute-builder > .nx-listing-options { margin: 0; border: 0; border-top: 1px solid var(--seller-ui-border); border-radius: 0 0 8px 8px; }
+.nx-add-product-dialog .nx-listing-options { min-width: 0; }
+.nx-add-product-dialog .nx-listing-options summary { overflow-wrap: anywhere; line-height: 1.5; }
+.nx-add-product-dialog .nx-listing-options > .nx-listing-option-actions { padding-top: 12px; border-top: 1px solid var(--seller-ui-border); }
+.nx-add-product-dialog .nx-listing-attribute-summary { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0 0 12px; font-size: 12px; line-height: 1.6; color: var(--seller-ui-muted); }
+.nx-add-product-dialog .nx-listing-attribute-summary > span { min-width: 0; flex: 1 1 160px; overflow-wrap: anywhere; }
+@media (max-width: 640px) {
+  .nx-add-product-dialog .nx-listing-option-fields > button { justify-self: end; }
+  .nx-add-product-dialog .nx-listing-option-actions > button { flex: 1 1 auto; }
+}
+
+.nx-add-product-dialog .nx-listing-color-value { margin: 10px 0 14px; min-width: 0; }
+
+/* The color wheel is available while entering attributes, before SKU generation. */
+.nx-add-product-dialog .nx-listing-draft-color { grid-column: 1 / -1; min-width: 0; }
+
+.nx-add-product-dialog .nx-listing-draft-color-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+.nx-listing-delete-product { margin-right: auto; }
+.nx-listing-delete-image { width: 72px; height: 72px; object-fit: contain; border-radius: 8px; margin-bottom: 12px; }
+.nx-listing-delete-dialog .nx-listing-input-wrap input { width: 100%; padding: 10px 12px; border: 1px solid var(--nx-border); border-radius: 8px; background: var(--nx-surface); color: var(--nx-text); }

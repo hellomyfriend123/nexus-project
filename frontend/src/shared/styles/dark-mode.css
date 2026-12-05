@@ -1,0 +1,136 @@
+/* Shared theme state is applied to <html>, including dialogs and popovers. */
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --nx-background: #101722;
+  --nx-surface: #182131;
+  --nx-text: #e8edf7;
+  --nx-muted: #b0bdd1;
+  --nx-border: #344155;
+  --nx-primary: #91adff;
+  --nx-primary-hover: #b6c8ff;
+  --nx-danger: #ff91a1;
+  --nx-shadow: 0 4px 18px #0003;
+  --nx-theme-surface: #182131;
+  --nx-theme-field: #202b3d;
+  --nx-theme-hover: #283650;
+  --nx-theme-text: #e8edf7;
+  --nx-theme-muted: #b0bdd1;
+  --nx-theme-border: #344155;
+  --nx-theme-button-bg: #315bf4;
+  --nx-theme-link: #a6bdff;
+  --nx-theme-accent-soft: #223658;
+  --nx-theme-success: #8de0bb;
+  --nx-theme-success-soft: #173d32;
+  --nx-theme-danger: #ff9cac;
+  --nx-theme-danger-soft: #452530;
+  --nx-theme-warning: #f5cc8c;
+  --nx-theme-warning-soft: #453721;
+  /* Existing shared components consume these dark aliases. */
+  --nx-background-dark: var(--nx-background);
+  --nx-surface-dark: var(--nx-surface);
+  --nx-surface-2-dark: #202b3d;
+  --nx-surface-3-dark: #2b3850;
+  --nx-border-dark: var(--nx-border);
+  --nx-text-dark: var(--nx-text);
+  --nx-ink-dark: var(--nx-text);
+  --nx-muted-dark: var(--nx-muted);
+  --nx-primary-dark: #91adff;
+}
+:root[data-theme="dark"] body { background: var(--nx-background); color: var(--nx-text); }
+:root[data-theme="dark"] :is(input, select, textarea) { color: var(--nx-text); }
+
+:root[data-theme="dark"] .nx-buyer-layout.nx-seller-layout {
+  --seller-ui-primary: #a6bdff;
+  --seller-ui-primary-hover: #c3d1ff;
+  --seller-ui-primary-soft: #223658;
+  --seller-ui-secondary: #ff9cac;
+  --seller-ui-secondary-hover: #ffb7c2;
+  --seller-ui-secondary-soft: #452530;
+  --seller-ui-tertiary: #f5cc8c;
+  --seller-ui-tertiary-soft: #453721;
+  --seller-ui-surface: #101722;
+  --seller-ui-card: #182131;
+  --seller-ui-field: #202b3d;
+  --seller-ui-neutral: #263248;
+  --seller-ui-border: #344155;
+  --seller-ui-text: #e8edf7;
+  --seller-ui-muted: #b0bdd1;
+  --seller-ui-outline: #8393ab;
+}
+:root[data-theme="dark"] .nx-cart-page {
+  --cart-primary: #a6bdff;
+  --cart-primary-container: #315bf4;
+  --cart-primary-fixed: #223658;
+  --cart-secondary: #ff9cac;
+  --cart-tertiary: #f5cc8c;
+  --cart-tertiary-fixed: #453721;
+  --cart-error: #ff9cac;
+  --cart-error-container: #452530;
+  --cart-surface: #101722;
+  --cart-surface-low: #202b3d;
+  --cart-surface-container: #263248;
+  --cart-surface-high: #2b3850;
+  --cart-surface-lowest: #182131;
+  --cart-on-surface: #e8edf7;
+  --cart-on-surface-variant: #b0bdd1;
+  --cart-outline: #8393ab;
+  --cart-outline-variant: #344155;
+}
+:root[data-theme="dark"] .nx-admin-layout {
+  --admin-sidebar-active: #315bf4;
+  --admin-header-bg: #182131;
+  --admin-content-bg: #101722;
+  --admin-card-bg: #182131;
+  --admin-text-main: #e8edf7;
+  --admin-text-muted: #b0bdd1;
+  --admin-border-color: #344155;
+}
+:root[data-theme="dark"] .sd-dashboard {
+  --sd-ink: var(--nx-text);
+  --sd-muted: var(--nx-muted);
+  --sd-border: var(--nx-border);
+}
+:root[data-theme="dark"] .nx-hub-page {
+  --hub-primary: #a6bdff;
+  --hub-primary-container: #315bf4;
+  --hub-primary-fixed: #223658;
+  --hub-primary-fixed-dim: #334b78;
+  --hub-on-primary-fixed: #dce6ff;
+  --hub-on-primary-fixed-variant: #b7ccff;
+  --hub-secondary: #ff9cac;
+  --hub-secondary-fixed: #452530;
+  --hub-on-secondary-fixed: #ffdbe1;
+  --hub-on-secondary-fixed-variant: #ffafbe;
+  --hub-tertiary: #f5cc8c;
+  --hub-tertiary-fixed: #453721;
+  --hub-on-tertiary-fixed: #ffe3b9;
+  --hub-on-tertiary-fixed-variant: #f5cc8c;
+  --hub-error: #ff9cac;
+  --hub-error-container: #452530;
+  --hub-on-error-container: #ffdbe1;
+  --hub-surface: #101722;
+  --hub-surface-lowest: #182131;
+  --hub-surface-low: #202b3d;
+  --hub-surface-container: #263248;
+  --hub-surface-high: #2b3850;
+  --hub-surface-highest: #33425c;
+  --hub-on-surface: #e8edf7;
+  --hub-on-surface-variant: #b0bdd1;
+  --hub-outline: #8393ab;
+  --hub-outline-variant: #344155;
+}
+:root[data-theme="dark"] .nx-home-product-pager .nx-home-pager-arrow {
+  background: #202b3de6; border-color: var(--nx-border); color: var(--nx-text);
+}
+:root[data-theme="dark"] .nx-home-product-pager .nx-home-pager-arrow:hover:not(:disabled) { background: #315bf4; color: #fff; }
+:root[data-theme="dark"] :is(.bg-white, .bg-light) { background-color: var(--nx-surface) !important; }
+:root[data-theme="dark"] :is(.text-dark, .text-black) { color: var(--nx-text) !important; }
+:root[data-theme="dark"] .text-secondary { color: var(--nx-muted) !important; }
+:root[data-theme="dark"] .nx-alert { --nx-alert-color: var(--nx-theme-link); --nx-alert-bg: var(--nx-theme-accent-soft); }
+:root[data-theme="dark"] .nx-alert--success { --nx-alert-color: var(--nx-theme-success); --nx-alert-bg: var(--nx-theme-success-soft); }
+:root[data-theme="dark"] .nx-alert--error { --nx-alert-color: var(--nx-theme-danger); --nx-alert-bg: var(--nx-theme-danger-soft); }
+:root[data-theme="dark"] .nx-alert--warning { --nx-alert-color: var(--nx-theme-warning); --nx-alert-bg: var(--nx-theme-warning-soft); }
+:root[data-theme="dark"] :is(.nx-button-primary, .nexus-search button, .nx-seller-primary, .nx-seller-button, .nx-listing-btn--primary) {
+  background: #315bf4; color: #fff !important;
+}

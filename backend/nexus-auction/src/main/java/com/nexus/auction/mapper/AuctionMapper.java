@@ -28,7 +28,7 @@ public final class AuctionMapper {
                 entity.getHighestBidderId(),
                 acceptedBidCount,
                 entity.getCreatedAt(),
-                entity.getUpdatedAt());
+                entity.getUpdatedAt(), entity.getSkuId(), entity.getSkuCodeSnapshot(), entity.getSkuNameSnapshot());
     }
 
     /** FR-29: một dòng trong danh sách phiên. */
@@ -42,7 +42,7 @@ public final class AuctionMapper {
                 entity.getStartTime(),
                 entity.getEndTime(),
                 entity.getStatus(),
-                entity.getHighestBidderId());
+                entity.getHighestBidderId(), entity.getSkuId(), entity.getSkuCodeSnapshot(), entity.getSkuNameSnapshot());
     }
 
     public static List<AuctionSummaryResponse> toSummaryList(List<Auction> entities) {

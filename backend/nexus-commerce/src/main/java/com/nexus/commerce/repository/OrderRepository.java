@@ -18,9 +18,15 @@ import java.util.UUID;
 @Repository
 public interface OrderRepository extends JpaRepository<Order, UUID>, JpaSpecificationExecutor<Order> {
 
+    @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
+    @org.springframework.data.jpa.repository.Query("select o from Order o where o.id = :id")
+    Optional<Order> findForShipmentById(@org.springframework.data.repository.query.Param("id") UUID id);
+
     Optional<Order> findByOrderNumber(String orderNumber);
 
     boolean existsByOrderNumber(String orderNumber);
+
+    Optional<Order> findByAuctionId(UUID auctionId);
 
     // ---------------------------------------------------------------- Buyer (FR-23)
 
@@ -37,6 +43,8 @@ public interface OrderRepository extends JpaRepository<Order, UUID>, JpaSpecific
     Page<Order> findAllBySellerIdAndStatus(UUID sellerId, OrderStatus status, Pageable pageable);
 
     Optional<Order> findByIdAndSellerId(UUID id, UUID sellerId);
+
+    java.util.List<Order> findAllBySellerIdOrderByCreatedAtDesc(UUID sellerId);
 
     // ---------------------------------------------------------------- Admin (FR-56)
 

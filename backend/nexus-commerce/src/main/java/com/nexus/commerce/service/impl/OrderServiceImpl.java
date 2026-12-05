@@ -1,5 +1,6 @@
 package com.nexus.commerce.service.impl;
 
+import com.nexus.common.event.OrderCancelledEvent;
 import com.nexus.commerce.dto.buyer.OrderResponse;
 import com.nexus.commerce.dto.buyer.OrderSummaryResponse;
 import com.nexus.commerce.entity.Order;
@@ -13,11 +14,13 @@ import com.nexus.common.exception.BusinessException;
 import com.nexus.common.exception.ForbiddenOperationException;
 import com.nexus.common.exception.ResourceNotFoundException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.UUID;
 
 /**
@@ -37,6 +40,7 @@ public class OrderServiceImpl implements OrderService {
 
     private final OrderRepository orderRepository;
     private final OrderItemRepository orderItemRepository;
+    private final ApplicationEventPublisher eventPublisher;
 
     // ------------------------------------------------------------------ Buyer
 
@@ -61,7 +65,10 @@ public class OrderServiceImpl implements OrderService {
     public OrderResponse cancelByBuyer(UUID buyerId, UUID orderId) {
         Order order = orderRepository.findByIdAndBuyerId(orderId, buyerId)
                 .orElseGet(() -> throwNotFoundOrForbidden(orderId, true));
-        return cancel(order);
+        OrderResponse response = cancel(order);
+        eventPublisher.publishEvent(new OrderCancelledEvent(
+                order.getBuyerId(), order.getSellerId(), order.getId(), order.getOrderNumber()));
+        return response;
     }
 
     // ----------------------------------------------------------------- Seller
@@ -81,6 +88,21 @@ public class OrderServiceImpl implements OrderService {
         Order order = orderRepository.findByIdAndSellerId(orderId, sellerId)
                 .orElseGet(() -> throwNotFoundOrForbidden(orderId, false));
         return OrderMapper.toResponse(order, orderItemRepository.findAllByOrderId(order.getId()));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<OrderResponse> listSellerOrdersWithItems(UUID sellerId) {
+        List<Order> orders = orderRepository.findAllBySellerIdOrderByCreatedAtDesc(sellerId);
+        if (orders.isEmpty()) {
+            return List.of();
+        }
+        List<UUID> orderIds = orders.stream().map(Order::getId).toList();
+        var itemsByOrder = orderItemRepository.findAllByOrderIdIn(orderIds).stream()
+                .collect(java.util.stream.Collectors.groupingBy(com.nexus.commerce.entity.OrderItem::getOrderId));
+        return orders.stream()
+                .map(order -> OrderMapper.toResponse(order, itemsByOrder.getOrDefault(order.getId(), List.of())))
+                .toList();
     }
 
     @Override

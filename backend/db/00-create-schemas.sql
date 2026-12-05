@@ -19,3 +19,5 @@ COMMENT ON SCHEMA nexus_fulfillment IS 'Module fulfillment — FR-13,14, FR-38..
 COMMENT ON SCHEMA nexus_commerce    IS 'Module commerce    — FR-15..25, FR-43,44, FR-46..48, FR-56,58';
 COMMENT ON SCHEMA nexus_auction     IS 'Module auction     — FR-26..37, FR-57';
 COMMENT ON SCHEMA nexus_notification IS 'Module notification — FR-49..51';
+
+CREATE SCHEMA IF NOT EXISTS nexus_ai;

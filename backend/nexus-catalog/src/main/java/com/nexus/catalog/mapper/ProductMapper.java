@@ -39,7 +39,7 @@ public final class ProductMapper {
                 primaryImageUrl(safeImages),
                 imageUrls,
                 entity.getCreatedAt(),
-                entity.getUpdatedAt());
+                entity.getUpdatedAt(), entity.isSellingEnabled());
     }
 
     /** Bản rút gọn cho danh sách (FR-06, FR-11, FR-12, FR-53). */
@@ -53,7 +53,7 @@ public final class ProductMapper {
                 entity.getCategoryId(),
                 categoryName,
                 primaryImageUrl,
-                entity.getCreatedAt());
+                entity.getCreatedAt(), entity.isSellingEnabled());
     }
 
     /**

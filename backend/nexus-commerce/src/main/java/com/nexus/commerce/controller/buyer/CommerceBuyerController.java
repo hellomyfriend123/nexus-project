@@ -45,6 +45,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.List;
 import java.util.UUID;
 
 /**
@@ -108,15 +109,15 @@ public class CommerceBuyerController {
     // ------------------------------------------------------------ FR-19/20/22/48
 
     @PostMapping("/checkout")
-    @Operation(summary = "FR-19, FR-22 — Buyer đặt hàng từ giỏ (sinh Order + OrderItem, giỏ chuyển CONVERTED)")
+    @Operation(summary = "FR-19, FR-22 — Buyer checkout giỏ; tách thành một đơn cho mỗi Seller")
     @ApiResponses({
-            @ApiResponse(responseCode = "201", description = "Đơn hàng đã tạo, orderNumber dạng ORD-yyyyMMdd-XXXXXX"),
+            @ApiResponse(responseCode = "201", description = "Danh sách đơn đã tạo, mỗi Seller một đơn"),
             @ApiResponse(responseCode = "422",
-                    description = "Giỏ trống, giỏ có nhiều Seller (giới hạn MVP) hoặc mã giảm giá không hợp lệ")
+                    description = "Giỏ trống, thanh toán không hỗ trợ cho nhiều Seller hoặc mã giảm giá không hợp lệ")
     })
-    public ResponseEntity<OrderResponse> checkout(@Valid @RequestBody CheckoutRequest request) {
-        OrderResponse response = checkoutService.checkout(SecurityUtils.currentUserId(), request);
-        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    public ResponseEntity<List<OrderResponse>> checkout(@Valid @RequestBody CheckoutRequest request) {
+        List<OrderResponse> responses = checkoutService.checkout(SecurityUtils.currentUserId(), request);
+        return ResponseEntity.status(HttpStatus.CREATED).body(responses);
     }
 
     @PostMapping("/checkout/apply-discount")

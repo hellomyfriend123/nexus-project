@@ -1,0 +1,5 @@
+import { Skeleton } from '../../../shared/components/Loading';
+
+export default function AuctionResultSkeleton() {
+  return <div className="nx-seller-result-skeleton" role="status" aria-label="Đang tải phiên đấu giá" aria-busy="true"><div className="nx-seller-card"><Skeleton shape="line" width="38%" height={30} /><div className="nx-seller-result-skeleton__row"><Skeleton shape="rectangle" width={88} height={88} radius={8} delay={0.16} /><div><Skeleton shape="line" width="60%" height={18} delay={0.28} /><Skeleton shape="line" width="38%" height={14} delay={0.32} /></div></div><div className="nx-seller-result-skeleton__metrics">{Array.from({ length: 3 }, (_, index) => <Skeleton key={index} shape="line" width="72%" height={16} delay={0.36 + index * 0.06} />)}</div></div><div className="nx-seller-card"><Skeleton shape="line" width="30%" height={20} /><div className="nx-seller-result-skeleton__bids">{Array.from({ length: 4 }, (_, index) => <Skeleton key={index} shape="line" width={`${82 - index * 8}%`} height={14} delay={0.42 + index * 0.04} />)}</div></div></div>;
+}

@@ -1,0 +1,48 @@
+.nx-home-product-pager .nx-home-pager-carousel { position: relative; }
+.nx-home .nx-home-products.nx-home-pager-track {
+  grid-template-columns: none;
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% - 64px) / 5);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  padding: 8px 0;
+  overscroll-behavior-x: contain;
+}
+.nx-home-pager-track::-webkit-scrollbar { display: none; }
+.nx-home-pager-track > .nx-listing-card { scroll-snap-align: start; }
+.nx-home-product-pager .nx-home-pager-arrow {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--nx-theme-border, #bdcaf1);
+  border-radius: 50%;
+  background: #fffffff5;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  color: var(--nx-primary);
+  box-shadow: 0 4px 20px #17203320;
+  transition: background-color .18s, color .18s, box-shadow .18s;
+}
+.nx-home-product-pager .nx-home-pager-previous { left: -22px; }
+.nx-home-product-pager .nx-home-pager-next { right: -22px; }
+.nx-home-product-pager .nx-home-pager-arrow:hover:not(:disabled), .nx-home-product-pager .nx-home-pager-arrow:focus-visible { background: var(--nx-theme-button-bg, var(--nx-primary)); color: #fff; border-color: var(--nx-primary); box-shadow: 0 4px 18px #315bf440; }
+.nx-home-product-pager .nx-home-pager-arrow:disabled { visibility: hidden; }
+.nx-home-refresh-error { margin: 0 0 8px; padding: 10px 14px; font-size: 12px; }
+.nx-home-refresh-error button { margin-left: 8px; padding: 4px 8px; border: 0; border-radius: 6px; background: var(--nx-theme-surface, #fff); color: var(--nx-primary); font-weight: 600; }
+@media (max-width: 1199px) { .nx-home .nx-home-products.nx-home-pager-track { grid-auto-columns: calc((100% - 48px) / 4); } }
+@media (max-width: 999px) { .nx-home .nx-home-products.nx-home-pager-track { grid-auto-columns: calc((100% - 32px) / 3); } }
+@media (max-width: 700px) {
+  .nx-home .nx-home-products.nx-home-pager-track { grid-auto-columns: calc((100% - 12px) / 2); }
+  .nx-home-product-pager .nx-home-pager-carousel { margin-inline: 8px; }
+}
+@media (max-width: 359px) { .nx-home .nx-home-products.nx-home-pager-track { grid-auto-columns: 100%; } }
+@media (prefers-reduced-motion: reduce) { .nx-home-product-pager .nx-home-pager-arrow { transition: none; } }
+
+@media (min-width: 1440px) { .nx-home .nx-home-products.nx-home-pager-track { grid-template-columns: none; grid-auto-columns: calc((100% - 80px) / 6); } }
+@media (min-width: 1700px) { .nx-home .nx-home-products.nx-home-pager-track { grid-template-columns: none; grid-auto-columns: calc((100% - 96px) / 7); } }

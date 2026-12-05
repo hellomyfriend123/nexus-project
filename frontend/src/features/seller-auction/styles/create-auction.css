@@ -1,0 +1,141 @@
+/* Seller auction creation. */
+.sca-container { width: calc(100% - 64px); max-width: 900px; margin: 0 auto; }
+.sca-page :is(h1,h2,h3,p) { margin: 0; }
+.sca-page-heading { margin-bottom: 28px; }
+.sca-page-heading h1 { font-size: 30px; font-weight: 700; line-height: 1.25; letter-spacing: -.6px; }
+.sca-page-heading p { margin-top: 8px; color: var(--seller-ui-muted); }
+.sca-section { border: 1px solid var(--seller-ui-border); border-radius: 12px; background: var(--nx-theme-surface, white); }
+.sca-section-heading { padding: 24px 28px 0; }
+.sca-section-title { display: flex; align-items: center; gap: 10px; }
+.sca-step { display: none; }
+.sca-section-title > i { color: var(--seller-ui-primary); font-size: 20px; }
+.sca-section-heading h2 { font-size: 19px; font-weight: 650; }
+.sca-section-heading p { margin-top: 6px; color: var(--seller-ui-muted); font-size: 13px; }
+.sca-section-body { padding: 24px 28px 28px; }
+.sca-field { display: block; margin: 0; }
+.sca-field > span,.sca-field-label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 8px; }
+.sca-field em { font-style: normal; color: var(--seller-ui-secondary); }
+.sca-field select,.sca-field > input { width: 100%; min-height: 46px; border: 1px solid var(--seller-ui-border); border-radius: 8px; padding: 11px 14px; background: var(--nx-theme-surface, white); color: var(--seller-ui-text); font: inherit; }
+.sca-money { display: flex; align-items: center; border: 1px solid var(--seller-ui-border); border-radius: 8px; }
+.sca-money input { border: 0; background: transparent; width: 100%; min-width: 0; min-height: 46px; padding: 11px 14px; font: inherit; }
+.sca-money b { padding: 0 16px; color: var(--seller-ui-muted); font-weight: 400; }
+.sca-selected-product { display: flex; align-items: center; gap: 16px; margin-top: 20px; padding: 16px; background: var(--seller-ui-field); border-radius: 8px; }
+.sca-selected-product img { width: 64px; height: 64px; object-fit: contain; border-radius: 6px; }
+.sca-selected-product > div { min-width: 0; flex: 1; }
+.sca-selected-product h3 { font-size: 16px; font-weight: 600; }
+.sca-selected-product p { margin-top: 5px; color: var(--seller-ui-muted); font-size: 13px; }
+.sca-selected-product a { font-size: 13px; color: var(--seller-ui-primary); }
+.sca-schedule-grid { display: flex; flex-direction: column; gap: 24px; }
+.sca-two-columns { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; }
+.sca-start-choices { margin-bottom: 16px; }
+.sca-start-choices button,.sca-duration button { min-height: 44px; padding: 10px 14px; border: 1px solid var(--seller-ui-border); border-radius: 8px; background: var(--nx-theme-surface, white); color: var(--seller-ui-muted); font-size: 14px; }
+.sca-start-choices button.is-selected,.sca-duration button.is-selected { border-color: var(--nx-theme-border, #a9c0fa); background: var(--seller-ui-primary-soft); color: var(--seller-ui-primary); }
+.sca-duration { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 8px; }
+.sca-end-time { padding: 14px; margin-top: 24px !important; background: var(--seller-ui-field); border-radius: 8px; }
+.sca-muted { color: var(--seller-ui-muted); font-size: 13px; margin-top: 8px !important; }
+.sca-feedback { margin-bottom: 24px; padding: 18px; border: 1px solid var(--nx-theme-border, #c5e5d1); border-radius: 8px; background: var(--nx-theme-success-soft, #ecf8f1); color: var(--nx-theme-text, #23613b); }
+.sca-feedback a { display: inline-block; margin-top: 8px; color: var(--seller-ui-primary); }
+.sca-feedback.is-error { background: var(--nx-theme-danger-soft, #fff1f2); color: var(--nx-theme-danger, #8a1c2a); border-color: var(--nx-theme-border, #f5cbd1); }
+.sca-feedback ul { margin: 8px 0 0; padding-left: 20px; }
+@media(max-width:639px) { .sca-container { width: calc(100% - 32px); } .sca-page-heading h1 { font-size: 26px; } .sca-section-heading { padding: 20px 20px 0; } .sca-section-body { padding: 20px; } .sca-two-columns { grid-template-columns: 1fr; } .sca-duration { grid-template-columns: repeat(3,minmax(0,1fr)); } .sca-selected-product { flex-wrap: wrap; } }
+
+/* Dialog variant: the shared Modal already provides width and padding, so drop the page
+   container's own gutters when these sections render inside it. */
+.sca-dialog :is(.nx-seller-form-fields) { gap: 16px; }
+.sca-dialog .sca-section { padding: 0; }
+.sca-dialog .sca-discard {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 auto 0 0;
+  color: var(--nx-text);
+  font-weight: 600;
+}
+.sca-dialog .sca-discard button { border: 0; background: none; padding: 4px 2px; font: inherit; text-decoration: underline; cursor: pointer; }
+.sca-dialog .sca-discard-confirm { color: var(--nx-danger); }
+.sca-dialog .sca-discard-cancel { color: var(--nx-primary); }
+
+/* Match Add product typography, badges, and controls within the auction dialog. */
+.nx-modal.sca-dialog { font-size: 14px; line-height: 1.5; }
+.sca-dialog .nx-modal__header,
+.sca-dialog .nx-modal__footer { padding: 14px 20px; }
+.sca-dialog .nx-modal__body { padding: 20px; scrollbar-gutter: stable; }
+.sca-dialog .nx-modal__title { font-size: 20px; }
+.sca-dialog .sca-section { min-width: 0; border-radius: 12px; }
+.sca-dialog .sca-section-heading { display: grid; grid-template-columns: 26px minmax(0, 1fr); column-gap: 10px; padding: 16px 16px 0; }
+.sca-dialog .sca-section-heading > p { grid-column: 2; }
+.sca-dialog .sca-heading-aside { grid-column: 1 / -1; }
+.sca-dialog .sca-step { display: grid; place-items: center; grid-column: 1; grid-row: 1 / span 2; align-self: start; width: 26px; height: 26px; border-radius: 8px; background: var(--seller-ui-primary-soft); color: var(--seller-ui-primary); font-size: 13px; font-weight: 650; }
+.sca-dialog .sca-section-heading h2 { grid-column: 2; margin: 0; font-size: 16px; font-weight: 650; line-height: 1.4; }
+.sca-dialog .sca-section-title { display: contents; }
+.sca-dialog .sca-section-title > i,
+.sca-dialog .sca-section-number { display: none; }
+.sca-dialog .sca-section-heading p { margin: 4px 0 0; font-size: 12px; line-height: 1.5; }
+.sca-dialog .sca-section-body { padding: 16px; }
+.sca-dialog .sca-field > span,
+.sca-dialog .sca-field-label { margin-bottom: 6px; font-size: 13px; font-weight: 600; }
+.sca-dialog .sca-field select,
+.sca-dialog .sca-field > input,
+.sca-dialog .sca-money input { min-height: 38px; padding: 8px 10px; font-size: 14px; line-height: 1.4; }
+.sca-dialog .sca-field input::placeholder { color: var(--seller-ui-muted); opacity: 1; }
+.sca-dialog .sca-field select:focus-visible,
+.sca-dialog .sca-field > input:focus-visible,
+.sca-dialog .sca-money:focus-within { outline: 2px solid var(--seller-ui-primary); outline-offset: 2px; border-radius: 8px; }
+.sca-dialog .sca-money input:focus-visible { outline: none; }
+.sca-dialog .sca-selected-product { margin-top: 14px; padding: 12px; gap: 12px; border: 1px solid var(--seller-ui-border); }
+.sca-dialog .sca-product-image { flex: 0 0 64px; width: 64px; height: 64px; border-radius: 6px; overflow: hidden; background: var(--nx-theme-surface, white); }
+.sca-dialog .sca-selected-product img { display: block; width: 100%; height: 100%; }
+.sca-dialog .sca-selected-product h3 { margin: 0; font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
+.sca-dialog .sca-selected-product p { margin: 4px 0 0; font-size: 12px; }
+.sca-dialog .sca-selected-product a { flex-shrink: 0; font-size: 12px; }
+.sca-dialog .sca-settings-schedule { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--seller-ui-border); }
+.sca-dialog .sca-schedule-grid { gap: 16px; }
+.sca-dialog .sca-start-choices button,
+.sca-dialog .sca-duration button { min-height: 38px; padding: 8px 10px; font-size: 13px; cursor: pointer; }
+.sca-dialog .sca-end-time { margin: 16px 0 0 !important; padding: 10px 12px; font-size: 13px; line-height: 1.6; }
+.sca-dialog .sca-muted { margin: 6px 0 0 !important; font-size: 12px; line-height: 1.5; }
+.sca-dialog .nx-modal__footer > button { min-height: 38px; padding: 8px 14px; font-size: 14px; }
+.sca-dialog .nx-modal__footer > .nx-seller-secondary { border-color: var(--nx-border); background: var(--nx-surface); color: var(--nx-text); }
+.sca-dialog .nx-modal__footer > button:disabled { opacity: .55; cursor: not-allowed; }
+@media (max-width: 640px) {
+  .sca-dialog .nx-modal__body { padding: 16px; }
+  .sca-dialog .nx-modal__header,
+  .sca-dialog .nx-modal__footer { padding-left: 16px; padding-right: 16px; }
+  .sca-dialog .nx-modal__footer { padding-bottom: max(14px, env(safe-area-inset-bottom)); }
+}
+
+/* Auction workspace: selection on the left, settings on the right. */
+.sca-dialog .nx-modal__header,
+.sca-dialog .nx-modal__footer { flex-shrink: 0; }
+.sca-dialog .nx-seller-form-fields.sca-workspace { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: start; gap: 16px; }
+.sca-dialog .sca-selection-column { display: grid; gap: 16px; min-width: 0; }
+.sca-dialog .sca-selected-product { margin-top: 0; align-items: flex-start; }
+.sca-dialog .sca-selected-product .sca-text-action { margin-left: auto; }
+.sca-dialog .sca-text-action { padding: 2px 0; border: 0; background: transparent; color: var(--seller-ui-primary); font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; flex-shrink: 0; }
+.sca-dialog .sca-picker { margin-top: 12px; }
+.sca-dialog .sca-picker:first-child { margin-top: 0; }
+.sca-dialog .sca-product-options { max-height: 250px; overflow-y: auto; overscroll-behavior: contain; list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 6px; }
+.sca-dialog .sca-product-option { display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px; text-align: left; border: 1px solid var(--seller-ui-border); border-radius: 8px; background: var(--nx-surface); color: var(--seller-ui-text); font: inherit; cursor: pointer; }
+.sca-dialog .sca-product-option:hover,
+.sca-dialog .sca-product-option[aria-pressed=true] { border-color: var(--seller-ui-primary); background: var(--seller-ui-primary-soft); }
+.sca-dialog .sca-option-image { flex: 0 0 44px; width: 44px; height: 44px; border-radius: 5px; overflow: hidden; }
+.sca-dialog .sca-product-option > span:last-child { min-width: 0; }
+.sca-dialog .sca-product-option strong { display: block; font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
+.sca-dialog .sca-product-option small { display: block; margin-top: 2px; font-size: 12px; color: var(--seller-ui-muted); }
+.sca-dialog .sca-reservation-note { margin: 12px 0 0; padding: 10px; border-radius: 6px; background: var(--seller-ui-field); color: var(--seller-ui-muted); font-size: 12px; line-height: 1.6; }
+.sca-dialog .sca-field-error { margin: 6px 0 0; color: var(--nx-danger); font-size: 12px; line-height: 1.6; }
+.sca-dialog .sca-field > [aria-invalid=true],
+.sca-dialog .sca-money[data-invalid=true] { border-color: var(--nx-danger); }
+.sca-dialog .sca-footer-summary { margin-right: auto; min-width: 0; flex: 1 1 180px; }
+.sca-dialog .sca-footer-summary span { display: block; color: var(--seller-ui-muted); font-size: 12px; overflow-wrap: anywhere; }
+.sca-dialog .sca-footer-summary strong { display: block; font-size: 14px; color: var(--seller-ui-text); }
+.sca-dialog .sca-start-choices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.sca-dialog .sca-duration { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.sca-dialog .sca-duration button { padding: 8px 4px; }
+@media (max-width: 760px) {
+  .sca-dialog .nx-seller-form-fields.sca-workspace { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 480px) {
+  .sca-dialog .sca-footer-summary { flex-basis: 100%; }
+}

@@ -4,6 +4,7 @@ import com.nexus.auction.dto.common.AdminAuctionResponse;
 import com.nexus.auction.dto.common.AuctionResponse;
 import com.nexus.auction.service.AuctionService;
 import com.nexus.common.api.PageResponse;
+import com.nexus.common.security.SecurityUtils;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -45,6 +46,6 @@ public class AuctionAdminController {
     @Operation(summary = "FR-37 — Admin hủy phiên đấu giá")
     @ApiResponse(responseCode = "200", description = "Hủy phiên thành công")
     public AuctionResponse cancel(@PathVariable UUID id) {
-        return auctionService.cancelByAdmin(id);
+        return auctionService.cancelByAdmin(SecurityUtils.currentUserId(), id);
     }
 }

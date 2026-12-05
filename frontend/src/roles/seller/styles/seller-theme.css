@@ -1,0 +1,73 @@
+/* Shared seller tokens and controls. Header and footer retain their shared styling. */
+.nx-buyer-layout.nx-seller-layout {
+  min-width: 0;
+  --seller-ui-primary: #074ada;
+  --seller-ui-primary-hover: #073db2;
+  --seller-ui-primary-soft: #e9efff;
+  --seller-ui-secondary: #b42336;
+  --seller-ui-secondary-hover: #8f1b2b;
+  --seller-ui-secondary-soft: #fff0f1;
+  --seller-ui-tertiary: #79500d;
+  --seller-ui-tertiary-soft: #fff3db;
+  --seller-ui-surface: #f7f8fa;
+  --seller-ui-card: #fff;
+  --seller-ui-field: #f7f8fa;
+  --seller-ui-neutral: #f0f2f6;
+  --seller-ui-border: #e2e6ed;
+  --seller-ui-text: #202938;
+  --seller-ui-muted: #586476;
+  --seller-ui-outline: #778396;
+}
+.nx-seller-layout :is(.nx-seller-page,.nx-stock-page,.nx-listing-page,.sca-page,.nx-auction-result,.nx-success-page) {
+  background: var(--seller-ui-surface); color: var(--seller-ui-text);
+  font: inherit; line-height: 1.5; padding: 32px 0 56px; min-width: 0;
+}
+.nx-seller-layout :is(.nx-seller-page,.nx-stock-page,.nx-listing-page,.sca-page,.nx-auction-result,.nx-success-page) :focus-visible {
+  outline: 2px solid var(--seller-ui-primary); outline-offset: 3px;
+}
+.nx-seller-layout :is(.nx-seller-page,.nx-stock-page,.nx-listing-page,.sca-page,.nx-auction-result,.nx-success-page) button {
+  font: inherit; cursor: pointer;
+}
+.nx-seller-layout button:disabled { cursor: not-allowed; }
+.nx-seller-layout .nx-seller-back { display: inline-block; margin-bottom: 12px; color: var(--seller-ui-muted); font-size: 14px; }
+.nx-seller-layout .nx-seller-back:hover { color: var(--seller-ui-primary); }
+.nx-seller-layout .nx-seller-muted { color: var(--seller-ui-muted); }
+.nx-seller-layout :is(.nx-seller-primary,.nx-seller-button,.nx-listing-btn--primary) {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px;
+  border: 1px solid transparent; border-radius: 8px; padding: 10px 18px;
+  background: var(--nx-theme-button-bg, var(--seller-ui-primary)); color: white; font-size: 14px; font-weight: 600; text-decoration: none;
+}
+.nx-seller-layout :is(.nx-seller-primary,.nx-seller-button,.nx-listing-btn--primary):hover { background: var(--nx-theme-button-bg, var(--seller-ui-primary-hover)); color: white; }
+.nx-seller-layout :is(.nx-seller-primary,.nx-seller-button,.nx-listing-btn--primary):disabled { opacity: .55; }
+.nx-seller-layout .nx-seller-secondary {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 44px;
+  padding: 10px 16px; background: var(--nx-theme-surface, white); border: 1px solid var(--seller-ui-border); border-radius: 8px;
+  color: var(--seller-ui-text); font-weight: 600;
+}
+.nx-seller-layout .nx-seller-secondary:hover { background: var(--seller-ui-neutral); }
+.nx-seller-layout .nx-seller-danger { color: var(--seller-ui-secondary) !important; }
+.nx-seller-layout .nx-seller-alert { padding: 14px 18px; background: var(--nx-theme-danger-soft, #fff1f2); border: 1px solid var(--nx-theme-border, #f5cbd1); border-radius: 8px; color: var(--nx-theme-danger, #8a1c2a); }
+.nx-seller-layout .nx-seller-alert p { margin: 0; }
+.nx-seller-layout .nx-seller-alert button { margin-top: 10px; border: 1px solid currentColor; border-radius: 6px; padding: 6px 12px; background: transparent; color: inherit; }
+.nx-seller-layout .nx-seller-success { padding: 14px 18px; background: var(--nx-theme-success-soft, #ecf8f1); border: 1px solid var(--nx-theme-border, #c5e5d1); border-radius: 8px; color: var(--nx-theme-text, #23613b); }
+.nx-seller-layout .nx-seller-form-fields { display: flex; flex-direction: column; gap: 24px; border: 0; padding: 0; margin: 0; min-width: 0; }
+.nx-seller-layout .nx-seller-form-fields:disabled { opacity: .72; }
+.nx-seller-layout .nx-seller-form-actions { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 24px; }
+.nx-seller-layout .nx-seller-form-actions > a { color: var(--seller-ui-muted); }
+.nx-seller-layout .nx-seller-form-actions > button:not(.nx-seller-primary):not(.nx-listing-btn--primary) { border: 0; background: transparent; color: var(--seller-ui-muted); padding: 10px 16px; }
+.nx-seller-layout .nx-seller-action-list { display: flex; align-items: flex-start; flex-wrap: wrap; gap: 6px 14px; }
+.nx-seller-layout .nx-seller-action-list :is(a,button), .nx-seller-layout .nx-seller-text-button { border: 0; padding: 5px 0; background: transparent; color: var(--seller-ui-primary); font-size: 13px; text-align: left; white-space: nowrap; }
+.nx-seller-layout .nx-seller-action-list :is(a,button):hover { text-decoration: underline; }
+.nx-seller-layout .nx-seller-dialog { width: min(600px,calc(100% - 32px)); padding: 28px; border: 1px solid var(--seller-ui-border); border-radius: 14px; color: var(--seller-ui-text); max-height: calc(100dvh - 48px); overflow-y: auto; box-shadow: 0 24px 80px #13213d33; }
+.nx-seller-layout .nx-seller-dialog::backdrop { background: #17223966; }
+.nx-seller-layout .nx-seller-dialog-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.nx-seller-layout .nx-seller-dialog h2 { margin: 0; font-size: 22px; }
+.nx-seller-layout .nx-seller-dialog-heading button { border: 0; background: transparent; font-size: 28px; width: 40px; height: 40px; }
+.nx-seller-layout .nx-seller-dialog label { display: flex; flex-direction: column; gap: 8px; font-size: 14px; font-weight: 600; }
+.nx-seller-layout .nx-seller-dialog :is(input,select,textarea) { width: 100%; padding: 11px 12px; border: 1px solid var(--seller-ui-border); border-radius: 8px; background: var(--nx-theme-surface, white); font: inherit; font-weight: 400; }
+@media(max-width:767px) {
+  .nx-seller-layout :is(.nx-seller-page,.nx-stock-page,.nx-listing-page,.sca-page,.nx-auction-result,.nx-success-page) { padding-top: 24px; padding-bottom: 40px; }
+  .nx-seller-layout .nx-seller-form-actions { flex-wrap: wrap; }
+  .nx-seller-layout .nx-seller-form-actions > :last-child { margin-left: auto; }
+  .nx-seller-layout .nx-seller-dialog { padding: 20px; }
+}

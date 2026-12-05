@@ -18,9 +18,10 @@ public final class SkuMapper {
                 entity.getSellerId(),
                 entity.getSkuCode(),
                 entity.getName(),
+                entity.getCostPrice(),
                 entity.getPrice(),
                 entity.getCreatedAt(),
-                entity.getUpdatedAt()
+                entity.getUpdatedAt(), entity.getAttributes(), entity.isSellingEnabled()
         );
     }
 

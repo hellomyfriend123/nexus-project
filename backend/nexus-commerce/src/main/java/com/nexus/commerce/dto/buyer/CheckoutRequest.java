@@ -6,6 +6,9 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
+import java.util.List;
+import java.util.UUID;
+
 /**
  * FR-19 / FR-22 — Buyer checkout giỏ hàng đang ACTIVE thành đơn hàng.
  *
@@ -33,6 +36,9 @@ public record CheckoutRequest(
 
         /** Mã giảm giá (tuỳ chọn) — ví dụ {@code SALE10}. */
         @Size(max = 50, message = "discountCode tối đa 50 ký tự")
-        String discountCode
+        String discountCode,
+
+        /** Các dòng hàng được chọn để checkout; null giữ tương thích và checkout toàn bộ giỏ. */
+        List<UUID> cartItemIds
 ) {
 }

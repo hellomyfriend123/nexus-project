@@ -18,6 +18,12 @@ public interface ProductRepository extends JpaRepository<Product, UUID>, JpaSpec
 
     /** Sản phẩm chưa bị xoá mềm — dùng cho mọi thao tác đọc/sửa/xoá của Seller và Admin. */
     Optional<Product> findByIdAndDeletedAtIsNull(UUID id);
+    @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
+    @org.springframework.data.jpa.repository.Query("select p from Product p where p.id = :id and p.deletedAt is null")
+    Optional<Product> lockForAuction(@org.springframework.data.repository.query.Param("id") UUID id);
+    @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_READ)
+    @org.springframework.data.jpa.repository.Query("select p from Product p where p.id = :id and p.deletedAt is null")
+    Optional<Product> findForPurchaseById(@org.springframework.data.repository.query.Param("id") UUID id);
 
     /** Phục vụ kiểm tra "danh mục còn sản phẩm đang hoạt động hay không" trước khi xoá danh mục (FR-54). */
     boolean existsByCategoryIdAndDeletedAtIsNull(UUID categoryId);

@@ -1,0 +1,9 @@
+.nx-button-primary { background: var(--nx-primary); color: white !important; }
+.nx-button-red { background: var(--nx-danger); color: white !important; }
+.nx-button-soft { background: var(--nx-theme-accent-soft, #edf1fa); color: var(--nx-theme-text, #334155); }
+.nx-button-light { background: var(--nx-theme-surface, #fff); color: var(--nx-primary) !important; border-color: var(--nx-theme-border, #d8deea); }
+.nx-red { color: var(--nx-danger); }
+.nx-blue { color: var(--nx-primary); }
+.nx-muted { color: var(--nx-muted); font-size: 14px; }
+.nx-eyebrow { font-size: 12px; font-weight: 650; letter-spacing: 1px; }
+.nx-live-dot { display: inline-block; width: 6px; height: 6px; background: currentColor; border-radius: 50%; margin-right: 4px; }
