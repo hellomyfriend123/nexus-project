@@ -1,0 +1,8 @@
+# Frontend - TypeScript / React
+frontend/**/*.ts linguist-detectable=true
+frontend/**/*.tsx linguist-detectable=true
+frontend/**/*.js linguist-detectable=true
+frontend/**/*.jsx linguist-detectable=true
+
+# Backend - Java
+backend/**/*.java linguist-detectable=true
