@@ -30,6 +30,14 @@ import java.util.UUID;
 @NoArgsConstructor
 @AllArgsConstructor
 public class Sku extends BaseEntity {
+    @Column(name = "deleted_at")
+    private java.time.Instant deletedAt;
+
+    @lombok.Builder.Default
+    @org.hibernate.annotations.JdbcTypeCode(org.hibernate.type.SqlTypes.JSON)
+    @org.hibernate.annotations.ColumnDefault("'[]'::jsonb")
+    @Column(name = "attributes", columnDefinition = "jsonb", nullable = false)
+    private java.util.List<com.nexus.fulfillment.dto.common.VariantAttribute> attributes = new java.util.ArrayList<>();
 
     /** Tham chiếu chéo module → Product.id (nexus_catalog.products). */
     @Column(name = "product_id", nullable = false, updatable = false)
@@ -45,6 +53,15 @@ public class Sku extends BaseEntity {
 
     @Column(name = "name", length = 200)
     private String name;
+
+    /** Giá gốc (giá vốn nhập hàng) của SKU — dùng để tính lợi nhuận cho Seller. */
+    @Column(name = "cost_price", precision = 19, scale = 2)
+    private BigDecimal costPrice;
+
+    @lombok.Builder.Default
+    @org.hibernate.annotations.ColumnDefault("true")
+    @Column(name = "selling_enabled", nullable = false)
+    private boolean sellingEnabled = true;
 
     /** Giá riêng của SKU; để trống thì lấy giá của Product. */
     @Column(name = "price", precision = 19, scale = 2)

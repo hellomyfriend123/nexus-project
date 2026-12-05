@@ -82,3 +82,5 @@ ALTER TABLE nexus_catalog.product_reviews
     ADD CONSTRAINT ck_product_reviews_score CHECK (score BETWEEN 1 AND 5);
 ALTER TABLE nexus_catalog.product_reviews
     ADD CONSTRAINT ck_product_reviews_status CHECK (status IN ('VISIBLE', 'HIDDEN'));
+
+ALTER TABLE nexus_catalog.products ADD COLUMN IF NOT EXISTS selling_enabled BOOLEAN NOT NULL DEFAULT TRUE;

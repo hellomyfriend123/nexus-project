@@ -1,0 +1,942 @@
+<mxfile host="app.diagrams.net" pages="6">
+  <diagram id="chen-user" name="Chen ERD · User">
+    <mxGraphModel dx="1561" dy="948" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1478" pageHeight="458" background="#ffffff" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="link-0" edge="1" parent="1" source="User" style="orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#6B7280;strokeWidth=1.35;startFill=0;startSize=12;endFill=0;endSize=12;rounded=0;startArrow=ERone;endArrow=none;edgeStyle=none;noEdgeStyle=1;exitX=0.81476;exitY=1.00000;exitPerimeter=0;exitDx=0;exitDy=0;" target="relation-1" value="">
+          <mxGeometry relative="1" x="-0.1579" as="geometry">
+            <Array as="points">
+              <mxPoint x="616.25" y="190"/>
+              <mxPoint x="637" y="190"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="link-1" edge="1" parent="1" source="relation-1" style="orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#6B7280;strokeWidth=1.35;startFill=0;startSize=12;endFill=0;endSize=12;rounded=0;startArrow=none;endArrow=ERmany;edgeStyle=none;noEdgeStyle=1;entryX=0.79669;entryY=0.00000;entryPerimeter=0;entryDx=0;entryDy=0;" target="Rating" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="637" y="310"/>
+              <mxPoint x="620" y="310"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="link-2" edge="1" parent="1" source="User" style="orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#6B7280;strokeWidth=1.35;startFill=0;startSize=12;endFill=0;endSize=12;rounded=0;startArrow=ERone;endArrow=none;edgeStyle=none;noEdgeStyle=1;exitX=0.19729;exitY=1.00000;exitPerimeter=0;exitDx=0;exitDy=0;" target="relation-2" value="">
+          <mxGeometry relative="1" x="-0.1642" as="geometry">
+            <Array as="points">
+              <mxPoint x="513.75" y="190"/>
+              <mxPoint x="490" y="190"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="link-3" edge="1" parent="1" source="relation-2" style="orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#6B7280;strokeWidth=1.35;startFill=0;startSize=12;endFill=0;endSize=12;rounded=0;startArrow=none;endArrow=ERmany;edgeStyle=none;noEdgeStyle=1;entryX=0.17922;entryY=0.00000;entryPerimeter=0;entryDx=0;entryDy=0;" target="Rating" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="490" y="310"/>
+              <mxPoint x="516.75" y="310"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="link-4" edge="1" parent="1" source="User" style="orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#6B7280;strokeWidth=1.35;startFill=0;startSize=12;endFill=0;endSize=12;rounded=0;startArrow=ERone;endArrow=none;edgeStyle=none;noEdgeStyle=1;exitX=1.00000;exitY=0.66667;entryX=0.50000;entryY=0.00000;exitPerimeter=0;entryPerimeter=0;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" target="relation-3" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="779" y="136"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="link-5" edge="1" parent="1" source="relation-3" style="orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#6B7280;strokeWidth=1.35;startFill=0;startSize=12;endFill=0;endSize=12;rounded=0;startArrow=none;endArrow=ERmany;edgeStyle=none;noEdgeStyle=1;exitX=0.50000;exitY=1.00000;entryX=0.50000;entryY=0.00000;exitPerimeter=0;entryPerimeter=0;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" target="Penalty" value="">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="link-6" edge="1" parent="1" source="User" style="orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#6B7280;strokeWidth=1.35;startFill=0;startSize=12;endFill=0;endSize=12;rounded=0;startArrow=ERone;endArrow=none;edgeStyle=none;noEdgeStyle=1;exitX=1.00000;exitY=0.33333;entryX=0.50000;entryY=0.00000;exitPerimeter=0;entryPerimeter=0;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" target="relation-34" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="921" y="118"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="link-8" edge="1" parent="1" source="Roles" style="orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#6B7280;strokeWidth=1.35;startFill=0;startSize=12;endFill=0;endSize=12;rounded=0;startArrow=ERone;endArrow=none;edgeStyle=none;noEdgeStyle=1;exitX=0.28765;exitY=1.00000;entryX=0.53641;entryY=0.02853;exitPerimeter=0;entryPerimeter=0;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" target="relation-35" value="">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="link-10" edge="1" parent="1" source="Roles" style="orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#6B7280;strokeWidth=1.35;startFill=0;startSize=12;endFill=0;endSize=12;rounded=0;startArrow=ERone;endArrow=none;edgeStyle=none;noEdgeStyle=1;exitX=0.90512;exitY=1.00000;exitPerimeter=0;exitDx=0;exitDy=0;" target="relation-36" value="">
+          <mxGeometry relative="1" x="-0.179" as="geometry">
+            <Array as="points">
+              <mxPoint x="1170" y="200"/>
+              <mxPoint x="1205" y="200"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="link-11" edge="1" parent="1" source="relation-36" style="orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#6B7280;strokeWidth=1.35;startFill=0;startSize=12;endFill=0;endSize=12;rounded=0;startArrow=none;endArrow=ERmany;edgeStyle=none;noEdgeStyle=1;exitX=0.50000;exitY=1.00000;entryX=0.31325;entryY=0.00000;exitPerimeter=0;entryPerimeter=0;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" target="RolePrivileges" value="">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="link-12" edge="1" parent="1" source="Privileges" style="orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#6B7280;strokeWidth=1.35;startFill=0;startSize=12;endFill=0;endSize=12;rounded=0;startArrow=ERone;endArrow=none;edgeStyle=none;noEdgeStyle=1;exitX=0.50000;exitY=1.00000;entryX=0.50000;entryY=0.00000;exitPerimeter=0;entryPerimeter=0;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" target="relation-37" value="">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="link-13" edge="1" parent="1" source="relation-37" style="orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#6B7280;strokeWidth=1.35;startFill=0;startSize=12;endFill=0;endSize=12;rounded=0;startArrow=none;endArrow=ERmany;edgeStyle=none;noEdgeStyle=1;entryX=0.92922;entryY=0.00000;entryPerimeter=0;entryDx=0;entryDy=0;" target="RolePrivileges" value="">
+          <mxGeometry relative="1" x="-0.5148" as="geometry">
+            <Array as="points">
+              <mxPoint x="1347" y="299.16"/>
+              <mxPoint x="1307.25" y="300"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="link-14" edge="1" parent="1" source="User" style="orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#6B7280;strokeWidth=1.35;startFill=0;startSize=12;endFill=0;endSize=12;rounded=0;startArrow=ERone;endArrow=none;edgeStyle=none;noEdgeStyle=1;exitX=0.00000;exitY=0.33333;entryX=0.50000;entryY=0.00000;exitPerimeter=0;entryPerimeter=0;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" target="relation-38" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="172" y="118"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="link-15" edge="1" parent="1" source="relation-38" style="orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#6B7280;strokeWidth=1.35;startFill=0;startSize=12;endFill=0;endSize=12;rounded=0;startArrow=none;endArrow=ERone;edgeStyle=none;noEdgeStyle=1;" target="UserReputation" value="">
+          <mxGeometry relative="1" x="0.0099" as="geometry">
+            <Array as="points">
+              <mxPoint x="172" y="310"/>
+              <mxPoint x="131" y="310"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="link-16" edge="1" parent="1" source="User" style="orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#6B7280;strokeWidth=1.35;startFill=0;startSize=12;endFill=0;endSize=12;rounded=0;startArrow=ERone;endArrow=none;edgeStyle=none;noEdgeStyle=1;exitX=0.00000;exitY=0.66667;entryX=0.50000;entryY=0.00000;exitPerimeter=0;entryPerimeter=0;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" target="relation-41" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="343" y="136"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="link-17" edge="1" parent="1" source="relation-41" style="orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#6B7280;strokeWidth=1.35;startFill=0;startSize=12;endFill=0;endSize=12;rounded=0;startArrow=none;endArrow=ERmany;edgeStyle=none;noEdgeStyle=1;exitX=0.50000;exitY=1.00000;entryX=0.47861;entryY=0.00000;exitPerimeter=0;entryPerimeter=0;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" target="PasswordResetTokens" value="">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <UserObject label="User" tooltip="User&lt;br&gt;User service&lt;br&gt;UUID PK id&lt;br&gt;VARCHAR(255) email&lt;br&gt;VARCHAR(20) phone&lt;br&gt;VARCHAR(150) full_name&lt;br&gt;VARCHAR(30) identity_number&lt;br&gt;VARCHAR(20) gender&lt;br&gt;TEXT address&lt;br&gt;DATE date_of_birth&lt;br&gt;VARCHAR(255) password_hash&lt;br&gt;VARCHAR(20) status&lt;br&gt;TIMESTAMPTZ created_at" id="User">
+          <mxCell parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#6B7280;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=15;fontStyle=1;fontColor=#111827;shadow=0;" vertex="1">
+            <mxGeometry height="54" width="166" x="481" y="100" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <UserObject label="Roles" tooltip="Roles&lt;br&gt;User service&lt;br&gt;UUID PK id&lt;br&gt;VARCHAR(100) name&lt;br&gt;TEXT description" id="Roles">
+          <mxCell parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#6B7280;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=15;fontStyle=1;fontColor=#111827;shadow=0;" vertex="1">
+            <mxGeometry height="54" width="166" x="1019" y="100" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <UserObject label="Rating" tooltip="Rating&lt;br&gt;User service&lt;br&gt;BIGINT PK ratingId&lt;br&gt;BIGINT transactionId&lt;br&gt;BIGINT FK raterUserId&lt;br&gt;BIGINT FK ratedUserId&lt;br&gt;SMALLINT score&lt;br&gt;TEXT comment&lt;br&gt;TIMESTAMP(6) createdAt" id="Rating">
+          <mxCell parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#6B7280;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=15;fontStyle=1;fontColor=#111827;shadow=0;" vertex="1">
+            <mxGeometry height="54" width="166" x="487" y="342" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <UserObject label="UserReputation" tooltip="UserReputation&lt;br&gt;User service&lt;br&gt;BIGINT PK reputationId&lt;br&gt;BIGINT FK userId&lt;br&gt;DECIMAL(7,2) score&lt;br&gt;VARCHAR(24) trustLevel&lt;br&gt;TIMESTAMP(6) updatedAt" id="UserReputation">
+          <mxCell parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#6B7280;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=15;fontStyle=1;fontColor=#111827;shadow=0;" vertex="1">
+            <mxGeometry height="54" width="166" x="48" y="342" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <UserObject label="Penalty" tooltip="Penalty&lt;br&gt;User service&lt;br&gt;BIGINT PK penaltyId&lt;br&gt;BIGINT FK userId&lt;br&gt;TEXT reason&lt;br&gt;VARCHAR(24) severity&lt;br&gt;DECIMAL(7,2) scoreImpact&lt;br&gt;TIMESTAMP(6) createdAt&lt;br&gt;TIMESTAMP(6) expiresAt" id="Penalty">
+          <mxCell parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#6B7280;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=15;fontStyle=1;fontColor=#111827;shadow=0;" vertex="1">
+            <mxGeometry height="54" width="166" x="696" y="342" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <UserObject label="UserRoles" tooltip="UserRoles&lt;br&gt;User service&lt;br&gt;UUID PK FK user_id&lt;br&gt;UUID PK FK role_id" id="UserRoles">
+          <mxCell parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#6B7280;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=15;fontStyle=1;fontColor=#111827;shadow=0;" vertex="1">
+            <mxGeometry height="54" width="166" x="925" y="342" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <UserObject label="RolePrivileges" tooltip="RolePrivileges&lt;br&gt;User service&lt;br&gt;BIGINT PK FK role_id&lt;br&gt;BIGINT PK FK privilege_id" id="RolePrivileges">
+          <mxCell parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#6B7280;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=15;fontStyle=1;fontColor=#111827;shadow=0;" vertex="1">
+            <mxGeometry height="54" width="166" x="1153" y="342" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <UserObject label="Privileges" tooltip="Privileges&lt;br&gt;User service&lt;br&gt;BIGINT PK id&lt;br&gt;VARCHAR(100) UQ privilege_code&lt;br&gt;TEXT description" id="Privileges">
+          <mxCell parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#6B7280;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=15;fontStyle=1;fontColor=#111827;shadow=0;" vertex="1">
+            <mxGeometry height="54" width="166" x="1264" y="100" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <UserObject label="PasswordResetTokens" tooltip="PasswordResetTokens&lt;br&gt;User service&lt;br&gt;UUID PK id&lt;br&gt;UUID FK user_id&lt;br&gt;VARCHAR(64) UQ token_hash&lt;br&gt;TIMESTAMPTZ expires_at&lt;br&gt;TIMESTAMPTZ used_at&lt;br&gt;TIMESTAMPTZ created_at&lt;br&gt;TIMESTAMPTZ updated_at" id="PasswordResetTokens">
+          <mxCell parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#6B7280;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=15;fontStyle=1;fontColor=#111827;shadow=0;" vertex="1">
+            <mxGeometry height="54" width="187" x="253.5" y="342" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <UserObject label="writes" tooltip="User writes Rating&lt;br&gt;Source relationship label: raterUserId&lt;br&gt;one to many in the design ERD" id="relation-1">
+          <mxCell parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#9CA3AF;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=13;fontColor=#374151;shadow=0;" vertex="1">
+            <mxGeometry height="68" width="103" x="585.5" y="214" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <UserObject label="is rated in" tooltip="User is rated in Rating&lt;br&gt;Source relationship label: ratedUserId&lt;br&gt;one to many in the design ERD" id="relation-2">
+          <mxCell parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#9CA3AF;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=13;fontColor=#374151;shadow=0;" vertex="1">
+            <mxGeometry height="68" width="113" x="433.5" y="214" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <UserObject label="receives" tooltip="User receives Penalty&lt;br&gt;Source relationship label: userId&lt;br&gt;one to many in the design ERD" id="relation-3">
+          <mxCell parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#9CA3AF;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=13;fontColor=#374151;shadow=0;" vertex="1">
+            <mxGeometry height="68" width="103" x="727.5" y="214" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <UserObject label="assigned" tooltip="User assigned UserRoles&lt;br&gt;Source relationship label: user_id&lt;br&gt;one to many in the design ERD" id="relation-34">
+          <mxCell parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#9CA3AF;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=13;fontColor=#374151;shadow=0;" vertex="1">
+            <mxGeometry height="68" width="103" x="869.5" y="214" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <UserObject label="used in" tooltip="Roles used in UserRoles&lt;br&gt;Source relationship label: role_id&lt;br&gt;one to many in the design ERD" id="relation-35">
+          <mxCell parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#9CA3AF;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=13;fontColor=#374151;shadow=0;" vertex="1">
+            <mxGeometry height="68" width="103" x="1011.5" y="214" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <UserObject label="grants" tooltip="Roles grants RolePrivileges&lt;br&gt;Source relationship label: role_id&lt;br&gt;one to many in the design ERD" id="relation-36">
+          <mxCell parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#9CA3AF;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=13;fontColor=#374151;shadow=0;" vertex="1">
+            <mxGeometry height="68" width="103" x="1153.5" y="214" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <UserObject label="used in" tooltip="Privileges used in RolePrivileges&lt;br&gt;Source relationship label: privilege_id&lt;br&gt;one to many in the design ERD" id="relation-37">
+          <mxCell parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#9CA3AF;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=13;fontColor=#374151;shadow=0;" vertex="1">
+            <mxGeometry height="68" width="103" x="1295.5" y="214" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <UserObject label="has score" tooltip="User has score UserReputation&lt;br&gt;Source relationship label: userId&lt;br&gt;one to one in the design ERD" id="relation-38">
+          <mxCell parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#9CA3AF;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=13;fontColor=#374151;shadow=0;" vertex="1">
+            <mxGeometry height="68" width="103" x="120.5" y="214" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <UserObject label="requests" tooltip="User requests PasswordResetTokens&lt;br&gt;Source relationship label: user_id&lt;br&gt;one to many in the design ERD" id="relation-41">
+          <mxCell parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#9CA3AF;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=13;fontColor=#374151;shadow=0;" vertex="1">
+            <mxGeometry height="68" width="103" x="291.5" y="214" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <mxCell id="GRjtSz_HFszJiS4swkLG-2" edge="1" parent="1" source="relation-34" style="orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#6B7280;strokeWidth=1.35;startArrow=none;startFill=0;startSize=12;endArrow=ERmany;endFill=0;endSize=12;edgeStyle=orthogonalEdgeStyle;rounded=0;" target="UserRoles">
+          <mxGeometry relative="1" x="0.2189" as="geometry">
+            <Array as="points">
+              <mxPoint x="921" y="307"/>
+              <mxPoint x="970" y="307"/>
+            </Array>
+            <mxPoint x="970" y="188" as="sourcePoint"/>
+            <mxPoint x="1034" y="275" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="GRjtSz_HFszJiS4swkLG-4" edge="1" parent="1" source="relation-35" style="orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#6B7280;strokeWidth=1.35;startArrow=none;startFill=0;startSize=12;endArrow=ERmany;endFill=0;endSize=12;edgeStyle=orthogonalEdgeStyle;rounded=0;" target="UserRoles">
+          <mxGeometry relative="1" x="0.5881" as="geometry">
+            <Array as="points">
+              <mxPoint x="1063" y="307"/>
+              <mxPoint x="1050" y="307"/>
+            </Array>
+            <mxPoint x="1080" y="418" as="sourcePoint"/>
+            <mxPoint x="1144" y="505" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="chen-catalog" name="Chen ERD · Catalog">
+    <mxGraphModel grid="1" page="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" pageScale="1" pageWidth="680" pageHeight="700" background="#ffffff" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="link-2" edge="1" parent="1" source="Category" style="orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#6B7280;strokeWidth=1.35;startFill=0;startSize=12;endFill=0;endSize=12;rounded=0;startArrow=ERone;endArrow=none;edgeStyle=none;noEdgeStyle=1;exitX=1;exitY=0.5;entryX=0.5;entryY=0;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" target="relation-5" value="">
+          <mxGeometry relative="1" x="0.3594" as="geometry">
+            <Array as="points">
+              <mxPoint x="324.25" y="127"/>
+              <mxPoint x="324.25" y="200"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="link-3" edge="1" parent="1" source="relation-5" style="orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#6B7280;strokeWidth=1.35;startFill=0;startSize=12;endFill=0;endSize=12;rounded=0;startArrow=none;endArrow=ERmany;edgeStyle=none;noEdgeStyle=1;exitX=0.5;exitY=1;entryX=0.19428;entryY=0.00000;entryPerimeter=0;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" target="Product" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="324.25" y="310"/>
+              <mxPoint x="344.5" y="310"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="link-4" edge="1" parent="1" source="Product" style="orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#6B7280;strokeWidth=1.35;startFill=0;startSize=12;endFill=0;endSize=12;rounded=0;startArrow=ERone;endArrow=none;edgeStyle=none;noEdgeStyle=1;exitX=0.50000;exitY=1.00000;entryX=0.50000;entryY=0.00000;exitPerimeter=0;entryPerimeter=0;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" target="relation-6" value="">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="link-5" edge="1" parent="1" source="relation-6" style="orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#6B7280;strokeWidth=1.35;startFill=0;startSize=12;endFill=0;endSize=12;rounded=0;startArrow=none;endArrow=ERmany;edgeStyle=none;noEdgeStyle=1;exitX=0.50000;exitY=1.00000;entryX=0.50000;entryY=0.00000;exitPerimeter=0;entryPerimeter=0;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" target="ProductImage" value="">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="link-6" edge="1" parent="1" source="User" style="orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#6B7280;strokeWidth=1.35;startFill=0;startSize=12;endFill=0;endSize=12;rounded=0;startArrow=ERone;endArrow=none;edgeStyle=none;noEdgeStyle=1;exitX=0.50000;exitY=1.00000;entryX=0.50000;entryY=0.00000;exitPerimeter=0;entryPerimeter=0;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" target="relation-16" value="">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="link-7" edge="1" parent="1" source="relation-16" style="orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#6B7280;strokeWidth=1.35;startFill=0;startSize=12;endFill=0;endSize=12;rounded=0;startArrow=none;endArrow=ERmany;edgeStyle=none;noEdgeStyle=1;exitX=0.5;exitY=1;entryX=0.81175;entryY=0.00000;entryPerimeter=0;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" target="Product" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="467.25" y="310"/>
+              <mxPoint x="447" y="310"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <UserObject label="Product" tooltip="Product&lt;br&gt;Catalog service&lt;br&gt;BIGINT PK productId&lt;br&gt;UUID REF sellerId&lt;br&gt;VARCHAR(200) name&lt;br&gt;TEXT description&lt;br&gt;VARCHAR(32) status&lt;br&gt;DECIMAL(19,2) basePrice&lt;br&gt;TIMESTAMP(6) createdAt&lt;br&gt;TIMESTAMP(6) updatedAt" id="Product">
+          <mxCell parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#6B7280;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=15;fontStyle=1;fontColor=#111827;shadow=0;" vertex="1">
+            <mxGeometry height="54" width="166" x="312.25" y="342" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <UserObject label="Category" tooltip="Category&lt;br&gt;Catalog service&lt;br&gt;BIGINT PK categoryId&lt;br&gt;BIGINT NULL FK parentCategoryId&lt;br&gt;VARCHAR(150) name&lt;br&gt;TEXT description&lt;br&gt;VARCHAR(24) status&lt;br&gt;TIMESTAMP(6) createdAt" id="Category">
+          <mxCell parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#6B7280;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=15;fontStyle=1;fontColor=#111827;shadow=0;" vertex="1">
+            <mxGeometry height="54" width="166" x="138.25" y="100" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <UserObject label="ProductImage" tooltip="ProductImage&lt;br&gt;Catalog service&lt;br&gt;BIGINT PK imageId&lt;br&gt;BIGINT FK productId&lt;br&gt;VARCHAR(2048) imageUrl&lt;br&gt;BOOLEAN isPrimary" id="ProductImage">
+          <mxCell parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#6B7280;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=15;fontStyle=1;fontColor=#111827;shadow=0;" vertex="1">
+            <mxGeometry height="54" width="166" x="312.25" y="584" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <UserObject label="parent of" tooltip="Category parent of Category&lt;br&gt;Source relationship label: parentCategoryId&lt;br&gt;one to many in the design ERD" id="relation-4">
+          <mxCell parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#9CA3AF;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=13;fontColor=#374151;shadow=0;" vertex="1">
+            <mxGeometry height="68" width="103" x="138.25" y="200" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <UserObject label="classifies" tooltip="Category classifies Product&lt;br&gt;Source relationship label: classifies&lt;br&gt;one to many in the design ERD" id="relation-5">
+          <mxCell parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#9CA3AF;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=13;fontColor=#374151;shadow=0;" vertex="1">
+            <mxGeometry height="68" width="105" x="271.75" y="214" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <UserObject label="has image" tooltip="Product has image ProductImage&lt;br&gt;Source relationship label: product_id&lt;br&gt;one to many in the design ERD" id="relation-6">
+          <mxCell parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#9CA3AF;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=13;fontColor=#374151;shadow=0;" vertex="1">
+            <mxGeometry height="68" width="103" x="343.75" y="456" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <UserObject label="User" tooltip="User&lt;br&gt;User service&lt;br&gt;UUID PK id&lt;br&gt;VARCHAR(255) email&lt;br&gt;VARCHAR(20) phone&lt;br&gt;VARCHAR(150) full_name&lt;br&gt;VARCHAR(30) identity_number&lt;br&gt;VARCHAR(20) gender&lt;br&gt;TEXT address&lt;br&gt;DATE date_of_birth&lt;br&gt;VARCHAR(255) password_hash&lt;br&gt;VARCHAR(20) status&lt;br&gt;TIMESTAMPTZ created_at" link="data:page/id,chen-user" id="User">
+          <mxCell parent="1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#6B7280;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=15;fontStyle=1;fontColor=#111827;shadow=0;dashed=1;dashPattern=5 4;fillColor=#F8FAFC;" vertex="1">
+            <mxGeometry height="54" width="166" x="384.25" y="100" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <UserObject label="lists" tooltip="User lists Product&lt;br&gt;Source relationship label: seller_id&lt;br&gt;one to many in the design ERD" id="relation-16">
+          <mxCell parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#9CA3AF;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=13;fontColor=#374151;shadow=0;" vertex="1">
+            <mxGeometry height="68" width="103" x="415.75" y="214" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <mxCell id="0HEHvxVyrYrh5SE_FTWp-1" edge="1" parent="1" source="Category" style="orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#6B7280;strokeWidth=1.35;startArrow=ERone;startFill=0;startSize=12;endArrow=none;endFill=0;endSize=12;edgeStyle=orthogonalEdgeStyle;rounded=0;" target="relation-4">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="221.3" y="220"/>
+              <mxPoint x="221.3" y="220"/>
+            </Array>
+            <mxPoint x="201" y="360" as="sourcePoint"/>
+            <mxPoint x="150" y="400" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="0HEHvxVyrYrh5SE_FTWp-2" edge="1" parent="1" source="relation-4" style="orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#6B7280;strokeWidth=1.35;startArrow=none;startFill=0;startSize=12;endArrow=ERmany;endFill=0;endSize=12;edgeStyle=orthogonalEdgeStyle;rounded=0;" target="Category">
+          <mxGeometry relative="1" x="0.1252" as="geometry">
+            <Array as="points">
+              <mxPoint x="160" y="180"/>
+              <mxPoint x="160" y="180"/>
+            </Array>
+            <mxPoint x="160" y="488" as="sourcePoint"/>
+            <mxPoint x="224" y="575" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="chen-fulfillment" name="Chen ERD · Fulfillment">
+    <mxGraphModel dx="858" dy="522" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="730" pageHeight="942" background="#ffffff" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="link-2" edge="1" parent="1" source="SKU" style="orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#6B7280;strokeWidth=1.35;startFill=0;startSize=12;endFill=0;endSize=12;rounded=0;startArrow=ERone;endArrow=none;edgeStyle=none;noEdgeStyle=1;exitX=0.50000;exitY=1.00000;entryX=0.50000;entryY=0.00000;exitPerimeter=0;entryPerimeter=0;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" target="relation-8" value="">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="link-5" edge="1" parent="1" source="relation-9" style="orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#6B7280;strokeWidth=1.35;startFill=0;startSize=12;endFill=0;endSize=12;rounded=0;startArrow=none;endArrow=ERmany;edgeStyle=none;noEdgeStyle=1;exitX=0.50000;exitY=1.00000;entryX=0.70513;entryY=0.00000;exitPerimeter=0;entryPerimeter=0;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" target="InventoryReservation" value="">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="link-7" edge="1" parent="1" source="relation-10" style="orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#6B7280;strokeWidth=1.35;startFill=0;startSize=12;endFill=0;endSize=12;rounded=0;startArrow=none;endArrow=ERmany;edgeStyle=none;noEdgeStyle=1;exitX=0.50000;exitY=1.00000;entryX=0.38304;entryY=0.00000;exitPerimeter=0;entryPerimeter=0;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" target="InventoryMovement" value="">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="link-10" edge="1" parent="1" source="Product" style="orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#6B7280;strokeWidth=1.35;startFill=0;startSize=12;endFill=0;endSize=12;rounded=0;startArrow=ERone;endArrow=none;edgeStyle=none;noEdgeStyle=1;exitX=0.50000;exitY=1.00000;entryX=0.50000;entryY=0.00000;exitPerimeter=0;entryPerimeter=0;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" target="relation-17" value="">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="link-11" edge="1" parent="1" source="relation-17" style="orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#6B7280;strokeWidth=1.35;startFill=0;startSize=12;endFill=0;endSize=12;rounded=0;startArrow=none;endArrow=ERmany;edgeStyle=none;noEdgeStyle=1;exitX=0.50000;exitY=1.00000;entryX=0.50000;entryY=0.00000;exitPerimeter=0;entryPerimeter=0;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" target="SKU" value="">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="link-12" edge="1" parent="1" source="Order" style="orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#6B7280;strokeWidth=1.35;startFill=0;startSize=12;endFill=0;endSize=12;rounded=0;startArrow=ERone;endArrow=none;edgeStyle=none;noEdgeStyle=1;exitX=0.50000;exitY=1.00000;entryX=0.50000;entryY=0.00000;exitPerimeter=0;entryPerimeter=0;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" target="relation-25" value="">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <UserObject label="SKU" tooltip="SKU&lt;br&gt;Fulfillment service&lt;br&gt;BIGINT PK sku_id&lt;br&gt;BIGINT REF product_id&lt;br&gt;VARCHAR(80) sku_code&lt;br&gt;VARCHAR(200) name" id="SKU">
+          <mxCell parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#6B7280;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=15;fontStyle=1;fontColor=#111827;shadow=0;" vertex="1">
+            <mxGeometry height="54" width="166" x="76.75" y="342" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <UserObject label="Warehouse" tooltip="Warehouse&lt;br&gt;Fulfillment service&lt;br&gt;BIGINT PK warehouse_id&lt;br&gt;VARCHAR(150) name&lt;br&gt;TEXT address&lt;br&gt;VARCHAR(24) status" id="Warehouse">
+          <mxCell parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#6B7280;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=15;fontStyle=1;fontColor=#111827;shadow=0;" vertex="1">
+            <mxGeometry height="54" width="166" x="296.75" y="342" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <UserObject label="Inventory" tooltip="Inventory&lt;br&gt;Fulfillment service&lt;br&gt;BIGINT PK inventory_id&lt;br&gt;BIGINT FK warehouse_id&lt;br&gt;BIGINT sku_id&lt;br&gt;INTEGER total_quantity&lt;br&gt;INTEGER available_quantity&lt;br&gt;INTEGER reserved_quantity&lt;br&gt;INTEGER unavailable_quantity" id="Inventory">
+          <mxCell parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#6B7280;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=15;fontStyle=1;fontColor=#111827;shadow=0;" vertex="1">
+            <mxGeometry height="54" width="166" x="173.75" y="584" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <UserObject label="InventoryReservation" tooltip="InventoryReservation&lt;br&gt;Fulfillment service&lt;br&gt;BIGINT PK reservation_id&lt;br&gt;BIGINT FK inventory_id&lt;br&gt;INTEGER quantity&lt;br&gt;VARCHAR(32) reference_type&lt;br&gt;BIGINT reference_id&lt;br&gt;TIMESTAMP(6) expires_at&lt;br&gt;VARCHAR(24) status" id="InventoryReservation">
+          <mxCell parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#6B7280;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=15;fontStyle=1;fontColor=#111827;shadow=0;" vertex="1">
+            <mxGeometry height="54" width="195" x="48.25" y="826" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <UserObject label="InventoryMovement" tooltip="InventoryMovement&lt;br&gt;Fulfillment service&lt;br&gt;BIGINT PK movement_id&lt;br&gt;BIGINT FK inventory_id&lt;br&gt;VARCHAR(32) movement_type&lt;br&gt;INTEGER quantity&lt;br&gt;VARCHAR(32) reference_type&lt;br&gt;BIGINT reference_id&lt;br&gt;TIMESTAMP(6) created_at" id="InventoryMovement">
+          <mxCell parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#6B7280;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=15;fontStyle=1;fontColor=#111827;shadow=0;" vertex="1">
+            <mxGeometry height="54" width="171" x="282.25" y="826" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <UserObject label="Shipment" tooltip="Shipment&lt;br&gt;Fulfillment service&lt;br&gt;BIGINT PK shipment_id&lt;br&gt;BIGINT REF order_id&lt;br&gt;BIGINT FK warehouse_id&lt;br&gt;VARCHAR(80) carrier&lt;br&gt;VARCHAR(50) service_type&lt;br&gt;DECIMAL(19,2) shipping_fee&lt;br&gt;VARCHAR(120) tracking_number&lt;br&gt;VARCHAR(32) status&lt;br&gt;TIMESTAMP(6) created_at" id="Shipment">
+          <mxCell parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#6B7280;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=15;fontStyle=1;fontColor=#111827;shadow=0;" vertex="1">
+            <mxGeometry height="54" width="166" x="423.75" y="584" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <UserObject label="holds stock" tooltip="Warehouse holds stock Inventory&lt;br&gt;Source relationship label: warehouse_id&lt;br&gt;one to many in the design ERD" id="relation-7">
+          <mxCell parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#9CA3AF;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=13;fontColor=#374151;shadow=0;" vertex="1">
+            <mxGeometry height="68" width="113" x="251.25" y="456" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <UserObject label="stocked as" tooltip="SKU stocked as Inventory&lt;br&gt;Source relationship label: sku_id&lt;br&gt;one to many in the design ERD" id="relation-8">
+          <mxCell parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#9CA3AF;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=13;fontColor=#374151;shadow=0;" vertex="1">
+            <mxGeometry height="68" width="105" x="107.25" y="456" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <UserObject label="reserves" tooltip="Inventory reserves InventoryReservation&lt;br&gt;one to many in the design ERD" id="relation-9">
+          <mxCell parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#9CA3AF;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=13;fontColor=#374151;shadow=0;" vertex="1">
+            <mxGeometry height="68" width="103" x="134.25" y="698" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <UserObject label="records" tooltip="Inventory records InventoryMovement&lt;br&gt;one to many in the design ERD" id="relation-10">
+          <mxCell parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#9CA3AF;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=13;fontColor=#374151;shadow=0;" vertex="1">
+            <mxGeometry height="68" width="103" x="296.25" y="698" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <UserObject label="dispatches" tooltip="Warehouse dispatches Shipment&lt;br&gt;Source relationship label: warehouse_id&lt;br&gt;one to many in the design ERD" id="relation-11">
+          <mxCell parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#9CA3AF;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=13;fontColor=#374151;shadow=0;" vertex="1">
+            <mxGeometry height="68" width="105" x="403.25" y="456" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <UserObject label="Product" tooltip="Product&lt;br&gt;Catalog service&lt;br&gt;BIGINT PK productId&lt;br&gt;UUID REF sellerId&lt;br&gt;VARCHAR(200) name&lt;br&gt;TEXT description&lt;br&gt;VARCHAR(32) status&lt;br&gt;DECIMAL(19,2) basePrice&lt;br&gt;TIMESTAMP(6) createdAt&lt;br&gt;TIMESTAMP(6) updatedAt" link="data:page/id,chen-catalog" id="Product">
+          <mxCell parent="1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#6B7280;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=15;fontStyle=1;fontColor=#111827;shadow=0;dashed=1;dashPattern=5 4;fillColor=#F8FAFC;" vertex="1">
+            <mxGeometry height="54" width="166" x="76.75" y="100" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <UserObject label="has SKU" tooltip="Product has SKU SKU&lt;br&gt;Source relationship label: product_id&lt;br&gt;one to many in the design ERD" id="relation-17">
+          <mxCell parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#9CA3AF;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=13;fontColor=#374151;shadow=0;" vertex="1">
+            <mxGeometry height="68" width="103" x="108.25" y="214" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <UserObject label="Order" tooltip="Order&lt;br&gt;Commerce service&lt;br&gt;BIGINT PK orderId&lt;br&gt;BIGINT REF userId&lt;br&gt;VARCHAR(64) orderNumber&lt;br&gt;VARCHAR(32) status&lt;br&gt;DECIMAL(19,2) subtotal&lt;br&gt;DECIMAL(19,2) tax&lt;br&gt;DECIMAL(19,2) discount&lt;br&gt;DECIMAL(19,2) shippingFee&lt;br&gt;DECIMAL(19,2) totalAmount&lt;br&gt;BIGINT shippingAddressId&lt;br&gt;TIMESTAMP(6) createdAt&lt;br&gt;TIMESTAMP(6) updatedAt" link="data:page/id,chen-commerce" id="Order">
+          <mxCell parent="1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#6B7280;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=15;fontStyle=1;fontColor=#111827;shadow=0;dashed=1;dashPattern=5 4;fillColor=#F8FAFC;" vertex="1">
+            <mxGeometry height="54" width="166" x="515.75" y="342" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <UserObject label="ships via" tooltip="Order ships via Shipment&lt;br&gt;Source relationship label: order_id&lt;br&gt;one to one in the design ERD" id="relation-25">
+          <mxCell parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#9CA3AF;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=13;fontColor=#374151;shadow=0;" vertex="1">
+            <mxGeometry height="68" width="103" x="547.25" y="456" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <mxCell id="ynQ7gbQmBTubCVZtP47X-1" edge="1" parent="1" source="relation-7" style="orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#6B7280;strokeWidth=1.35;startArrow=none;startFill=0;startSize=12;endArrow=ERmany;endFill=0;endSize=12;edgeStyle=orthogonalEdgeStyle;rounded=0;entryX=0.75;entryY=0;entryDx=0;entryDy=0;" target="Inventory">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points"/>
+            <mxPoint x="330" y="793" as="sourcePoint"/>
+            <mxPoint x="330" y="560" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ynQ7gbQmBTubCVZtP47X-2" edge="1" parent="1" source="relation-8" style="orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#6B7280;strokeWidth=1.35;startArrow=none;startFill=0;startSize=12;endArrow=ERmany;endFill=0;endSize=12;edgeStyle=orthogonalEdgeStyle;rounded=0;entryX=0.25;entryY=0;entryDx=0;entryDy=0;" target="Inventory">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points"/>
+            <mxPoint x="230" y="520" as="sourcePoint"/>
+            <mxPoint x="220" y="580" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ynQ7gbQmBTubCVZtP47X-3" edge="1" parent="1" source="relation-11" style="orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#6B7280;strokeWidth=1.35;startArrow=none;startFill=0;startSize=12;endArrow=ERmany;endFill=0;endSize=12;edgeStyle=orthogonalEdgeStyle;rounded=0;entryX=0.25;entryY=0;entryDx=0;entryDy=0;exitX=0.5;exitY=1;exitDx=0;exitDy=0;" target="Shipment">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points"/>
+            <mxPoint x="450" y="550" as="sourcePoint"/>
+            <mxPoint x="440" y="610" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ynQ7gbQmBTubCVZtP47X-6" edge="1" parent="1" source="Shipment" style="orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#6B7280;strokeWidth=1.35;startArrow=ERone;startFill=0;startSize=12;endArrow=none;endFill=0;endSize=12;exitX=0.75;exitY=0;exitDx=0;exitDy=0;edgeStyle=orthogonalEdgeStyle;rounded=0;" target="relation-25">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="560" y="645" as="sourcePoint"/>
+            <mxPoint x="560" y="510" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ynQ7gbQmBTubCVZtP47X-7" edge="1" parent="1" source="Warehouse" style="orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#6B7280;strokeWidth=1.35;startArrow=ERone;startFill=0;startSize=12;endArrow=none;endFill=0;endSize=12;exitX=0.25;exitY=1;exitDx=0;exitDy=0;edgeStyle=orthogonalEdgeStyle;rounded=0;" target="relation-7">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="350" y="545" as="sourcePoint"/>
+            <mxPoint x="350" y="410" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ynQ7gbQmBTubCVZtP47X-8" edge="1" parent="1" source="Warehouse" style="orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#6B7280;strokeWidth=1.35;startArrow=ERone;startFill=0;startSize=12;endArrow=none;endFill=0;endSize=12;exitX=0.75;exitY=1;exitDx=0;exitDy=0;edgeStyle=orthogonalEdgeStyle;rounded=0;" target="relation-11">
+          <mxGeometry relative="1" x="0.3348" as="geometry">
+            <mxPoint x="440" y="460" as="sourcePoint"/>
+            <mxPoint x="410" y="520" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ynQ7gbQmBTubCVZtP47X-9" edge="1" parent="1" source="Inventory" style="orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#6B7280;strokeWidth=1.35;startArrow=ERone;startFill=0;startSize=12;endArrow=none;endFill=0;endSize=12;exitX=0.75;exitY=1;exitDx=0;exitDy=0;edgeStyle=orthogonalEdgeStyle;rounded=0;" target="relation-10">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="290" y="670" as="sourcePoint"/>
+            <mxPoint x="260" y="730" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ynQ7gbQmBTubCVZtP47X-10" edge="1" parent="1" source="Inventory" style="orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#6B7280;strokeWidth=1.35;startArrow=ERone;startFill=0;startSize=12;endArrow=none;endFill=0;endSize=12;exitX=0.25;exitY=1;exitDx=0;exitDy=0;edgeStyle=orthogonalEdgeStyle;rounded=0;" target="relation-9">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="240" y="660" as="sourcePoint"/>
+            <mxPoint x="210" y="720" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="chen-commerce" name="Chen ERD · Commerce">
+    <mxGraphModel grid="1" page="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" pageScale="1" pageWidth="1334" pageHeight="700" background="#ffffff" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="link-4" edge="1" parent="1" source="Order" style="orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#6B7280;strokeWidth=1.35;startFill=0;startSize=12;endFill=0;endSize=12;rounded=0;startArrow=ERone;endArrow=none;edgeStyle=none;noEdgeStyle=1;exitX=1.00000;exitY=0.50000;entryX=0.50000;entryY=0.00000;exitPerimeter=0;entryPerimeter=0;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" target="relation-14" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1190.25" y="369"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="link-5" edge="1" parent="1" source="relation-14" style="orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#6B7280;strokeWidth=1.35;startFill=0;startSize=12;endFill=0;endSize=12;rounded=0;startArrow=none;endArrow=ERmany;edgeStyle=none;noEdgeStyle=1;exitX=0.50000;exitY=1.00000;entryX=0.42169;entryY=0.00000;exitPerimeter=0;entryPerimeter=0;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" target="Payment" value="">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="link-7" edge="1" parent="1" source="relation-15" style="orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#6B7280;strokeWidth=1.35;startFill=0;startSize=12;endFill=0;endSize=12;rounded=0;startArrow=none;endArrow=ERmany;edgeStyle=none;noEdgeStyle=1;exitX=0.50000;exitY=1.00000;entryX=0.57263;entryY=0.00000;exitPerimeter=0;entryPerimeter=0;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" target="OrderStatusHistory" value="">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="link-8" edge="1" parent="1" source="User" style="orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#6B7280;strokeWidth=1.35;startFill=0;startSize=12;endFill=0;endSize=12;rounded=0;startArrow=ERone;endArrow=none;edgeStyle=none;noEdgeStyle=1;exitX=0.19127;exitY=1.00000;entryX=0.69175;entryY=0.18632;exitPerimeter=0;entryPerimeter=0;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" target="relation-19" value="">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="link-9" edge="1" parent="1" source="relation-19" style="orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#6B7280;strokeWidth=1.35;startFill=0;startSize=12;endFill=0;endSize=12;rounded=0;startArrow=none;endArrow=ERmany;edgeStyle=none;noEdgeStyle=1;exitX=0.00000;exitY=0.50000;entryX=0.50000;entryY=0.00000;exitPerimeter=0;entryPerimeter=0;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" target="Carts" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="140.25" y="248"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="link-10" edge="1" parent="1" source="User" style="orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#6B7280;strokeWidth=1.35;startFill=0;startSize=12;endFill=0;endSize=12;rounded=0;startArrow=ERone;endArrow=none;edgeStyle=none;noEdgeStyle=1;exitX=0.74398;exitY=1.00000;entryX=0.00000;entryY=0.50000;exitPerimeter=0;entryPerimeter=0;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" target="relation-20" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="536.75" y="248"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="link-11" edge="1" parent="1" source="relation-20" style="orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#6B7280;strokeWidth=1.35;startFill=0;startSize=12;endFill=0;endSize=12;rounded=0;startArrow=none;endArrow=ERmany;edgeStyle=none;noEdgeStyle=1;exitX=0.49272;exitY=1.00000;entryX=0.00000;entryY=0.50000;exitPerimeter=0;entryPerimeter=0;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" target="Order" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="709.5" y="369"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="link-13" edge="1" parent="1" source="relation-21" style="orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#6B7280;strokeWidth=1.35;startFill=0;startSize=12;endFill=0;endSize=12;rounded=0;startArrow=none;endArrow=ERmany;edgeStyle=none;noEdgeStyle=1;exitX=0.50000;exitY=1.00000;entryX=0.50000;entryY=0.00000;exitPerimeter=0;entryPerimeter=0;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" target="CartItems" value="">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="link-16" edge="1" parent="1" source="Product" style="orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#6B7280;strokeWidth=1.35;startFill=0;startSize=12;endFill=0;endSize=12;rounded=0;startArrow=ERone;endArrow=none;edgeStyle=none;noEdgeStyle=1;exitX=0.68524;exitY=1.00000;entryX=0.49762;entryY=0.00000;exitPerimeter=0;entryPerimeter=0;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" target="relation-23" value="">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="link-19" edge="1" parent="1" source="relation-24" style="orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#6B7280;strokeWidth=1.35;startFill=0;startSize=12;endFill=0;endSize=12;rounded=0;startArrow=none;endArrow=ERmany;edgeStyle=none;noEdgeStyle=1;exitX=0.50000;exitY=1.00000;entryX=0.50000;entryY=0.00000;exitPerimeter=0;entryPerimeter=0;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" target="OrderItems" value="">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <UserObject label="Carts" tooltip="Carts&lt;br&gt;Commerce service&lt;br&gt;BIGINT PK cartId&lt;br&gt;UUID REF userId&lt;br&gt;VARCHAR(24) status&lt;br&gt;DECIMAL(19,2) subtotal&lt;br&gt;DECIMAL(19,2) tax&lt;br&gt;DECIMAL(19,2) discount&lt;br&gt;DECIMAL(19,2) estimatedShippingFee&lt;br&gt;TIMESTAMP(6) expiresAt&lt;br&gt;TIMESTAMP(6) createdAt&lt;br&gt;TIMESTAMP(6) updatedAt" id="Carts">
+          <mxCell parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#6B7280;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=15;fontStyle=1;fontColor=#111827;shadow=0;" vertex="1">
+            <mxGeometry height="54" width="166" x="57.25" y="342" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <UserObject label="CartItems" tooltip="CartItems&lt;br&gt;Commerce service&lt;br&gt;BIGINT PK cartItemId&lt;br&gt;BIGINT FK cartId&lt;br&gt;BIGINT REF productId&lt;br&gt;BIGINT REF skuId&lt;br&gt;INTEGER quantity&lt;br&gt;DECIMAL(19,2) unitPrice&lt;br&gt;TIMESTAMP(6) createdAt&lt;br&gt;TIMESTAMP(6) updatedAt" id="CartItems">
+          <mxCell parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#6B7280;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=15;fontStyle=1;fontColor=#111827;shadow=0;" vertex="1">
+            <mxGeometry height="54" width="166" x="163.25" y="584" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <UserObject label="Order" tooltip="Order&lt;br&gt;Commerce service&lt;br&gt;BIGINT PK orderId&lt;br&gt;BIGINT REF userId&lt;br&gt;VARCHAR(64) orderNumber&lt;br&gt;VARCHAR(32) status&lt;br&gt;DECIMAL(19,2) subtotal&lt;br&gt;DECIMAL(19,2) tax&lt;br&gt;DECIMAL(19,2) discount&lt;br&gt;DECIMAL(19,2) shippingFee&lt;br&gt;DECIMAL(19,2) totalAmount&lt;br&gt;BIGINT shippingAddressId&lt;br&gt;TIMESTAMP(6) createdAt&lt;br&gt;TIMESTAMP(6) updatedAt" id="Order">
+          <mxCell parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#6B7280;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=15;fontStyle=1;fontColor=#111827;shadow=0;" vertex="1">
+            <mxGeometry height="54" width="166" x="843.25" y="342" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <UserObject label="OrderItems" tooltip="OrderItems&lt;br&gt;Commerce service&lt;br&gt;BIGINT PK orderItemId&lt;br&gt;BIGINT FK orderId&lt;br&gt;BIGINT REF productId&lt;br&gt;BIGINT REF skuId&lt;br&gt;BIGINT REF sellerId&lt;br&gt;INTEGER quantity&lt;br&gt;DECIMAL(19,2) unitPrice&lt;br&gt;DECIMAL(19,2) subtotal" id="OrderItems">
+          <mxCell parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#6B7280;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=15;fontStyle=1;fontColor=#111827;shadow=0;" vertex="1">
+            <mxGeometry height="54" width="166" x="619.25" y="584" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <UserObject label="Payment" tooltip="Payment&lt;br&gt;Commerce service&lt;br&gt;BIGINT PK paymentId&lt;br&gt;BIGINT FK orderId&lt;br&gt;VARCHAR(128) paymentReference&lt;br&gt;VARCHAR(32) paymentMethod&lt;br&gt;DECIMAL(19,2) amount&lt;br&gt;VARCHAR(32) status&lt;br&gt;TIMESTAMP(6) paidAt&lt;br&gt;TIMESTAMP(6) createdAt" id="Payment">
+          <mxCell parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#6B7280;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=15;fontStyle=1;fontColor=#111827;shadow=0;" vertex="1">
+            <mxGeometry height="54" width="166" x="1120.25" y="584" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <UserObject label="OrderStatusHistory" tooltip="OrderStatusHistory&lt;br&gt;Commerce service&lt;br&gt;BIGINT PK historyId&lt;br&gt;BIGINT FK orderId&lt;br&gt;VARCHAR(32) oldStatus&lt;br&gt;VARCHAR(32) newStatus&lt;br&gt;TIMESTAMP(6) changedAt" id="OrderStatusHistory">
+          <mxCell parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#6B7280;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=15;fontStyle=1;fontColor=#111827;shadow=0;" vertex="1">
+            <mxGeometry height="54" width="179" x="901.75" y="584" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <UserObject label="contains" tooltip="Carts contains CartItems&lt;br&gt;Source relationship label: cart_id&lt;br&gt;one to many in the design ERD" id="relation-12">
+          <mxCell parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#9CA3AF;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=13;fontColor=#374151;shadow=0;" vertex="1">
+            <mxGeometry height="68" width="103" x="47.75" y="456" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <UserObject label="contains" tooltip="Order contains OrderItems&lt;br&gt;Source relationship label: order_id&lt;br&gt;one to many in the design ERD" id="relation-13">
+          <mxCell parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#9CA3AF;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=13;fontColor=#374151;shadow=0;" vertex="1">
+            <mxGeometry height="68" width="103" x="797.75" y="456" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <UserObject label="has payment" tooltip="Order has payment Payment&lt;br&gt;Source relationship label: order_id&lt;br&gt;one to many in the design ERD" id="relation-14">
+          <mxCell parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#9CA3AF;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=13;fontColor=#374151;shadow=0;" vertex="1">
+            <mxGeometry height="68" width="113" x="1133.75" y="456" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <UserObject label="tracks status" tooltip="Order tracks status OrderStatusHistory&lt;br&gt;one to many in the design ERD" id="relation-15">
+          <mxCell parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#9CA3AF;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=13;fontColor=#374151;shadow=0;" vertex="1">
+            <mxGeometry height="68" width="129" x="939.75" y="456" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <UserObject label="User" tooltip="User&lt;br&gt;User service&lt;br&gt;UUID PK id&lt;br&gt;VARCHAR(255) email&lt;br&gt;VARCHAR(20) phone&lt;br&gt;VARCHAR(150) full_name&lt;br&gt;VARCHAR(30) identity_number&lt;br&gt;VARCHAR(20) gender&lt;br&gt;TEXT address&lt;br&gt;DATE date_of_birth&lt;br&gt;VARCHAR(255) password_hash&lt;br&gt;VARCHAR(20) status&lt;br&gt;TIMESTAMPTZ created_at" link="data:page/id,chen-user" id="User">
+          <mxCell parent="1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#6B7280;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=15;fontStyle=1;fontColor=#111827;shadow=0;dashed=1;dashPattern=5 4;fillColor=#F8FAFC;" vertex="1">
+            <mxGeometry height="54" width="166" x="413.25" y="100" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <UserObject label="owns cart" tooltip="User owns cart Carts&lt;br&gt;Source relationship label: buyer_id&lt;br&gt;one to many in the design ERD" id="relation-19">
+          <mxCell parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#9CA3AF;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=13;fontColor=#374151;shadow=0;" vertex="1">
+            <mxGeometry height="68" width="103" x="373.75" y="214" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <UserObject label="places" tooltip="User places Order&lt;br&gt;one to many in the design ERD" id="relation-20">
+          <mxCell parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#9CA3AF;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=13;fontColor=#374151;shadow=0;" vertex="1">
+            <mxGeometry height="68" width="103" x="658.75" y="214" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <UserObject label="Product" tooltip="Product&lt;br&gt;Catalog service&lt;br&gt;BIGINT PK productId&lt;br&gt;UUID REF sellerId&lt;br&gt;VARCHAR(200) name&lt;br&gt;TEXT description&lt;br&gt;VARCHAR(32) status&lt;br&gt;DECIMAL(19,2) basePrice&lt;br&gt;TIMESTAMP(6) createdAt&lt;br&gt;TIMESTAMP(6) updatedAt" link="data:page/id,chen-catalog" id="Product">
+          <mxCell parent="1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#6B7280;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=15;fontStyle=1;fontColor=#111827;shadow=0;dashed=1;dashPattern=5 4;fillColor=#F8FAFC;" vertex="1">
+            <mxGeometry height="54" width="166" x="280.25" y="342" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <UserObject label="selected in" tooltip="Product selected in CartItems&lt;br&gt;Source relationship label: product_id&lt;br&gt;one to many in the design ERD" id="relation-21">
+          <mxCell parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#9CA3AF;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=13;fontColor=#374151;shadow=0;" vertex="1">
+            <mxGeometry height="68" width="113" x="189.75" y="456" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <UserObject label="SKU" tooltip="SKU&lt;br&gt;Fulfillment service&lt;br&gt;BIGINT PK sku_id&lt;br&gt;BIGINT REF product_id&lt;br&gt;VARCHAR(80) sku_code&lt;br&gt;VARCHAR(200) name" link="data:page/id,chen-fulfillment" id="SKU">
+          <mxCell parent="1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#6B7280;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=15;fontStyle=1;fontColor=#111827;shadow=0;dashed=1;dashPattern=5 4;fillColor=#F8FAFC;" vertex="1">
+            <mxGeometry height="54" width="166" x="494.25" y="342" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <UserObject label="selected SKU" tooltip="SKU selected SKU CartItems&lt;br&gt;Source relationship label: sku_id&lt;br&gt;one to many in the design ERD" id="relation-22">
+          <mxCell parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#9CA3AF;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=13;fontColor=#374151;shadow=0;" vertex="1">
+            <mxGeometry height="68" width="121" x="485.75" y="456" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <UserObject label="ordered as" tooltip="Product ordered as OrderItems&lt;br&gt;Source relationship label: product_id&lt;br&gt;one to many in the design ERD" id="relation-23">
+          <mxCell parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#9CA3AF;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=13;fontColor=#374151;shadow=0;" vertex="1">
+            <mxGeometry height="68" width="105" x="341.75" y="456" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <UserObject label="ordered SKU" tooltip="SKU ordered SKU OrderItems&lt;br&gt;Source relationship label: sku_id&lt;br&gt;one to many in the design ERD" id="relation-24">
+          <mxCell parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#9CA3AF;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=13;fontColor=#374151;shadow=0;" vertex="1">
+            <mxGeometry height="68" width="113" x="645.75" y="456" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <mxCell id="dBCVD0QfzddRj_jd6JAD-1" edge="1" parent="1" source="Product" style="orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#6B7280;strokeWidth=1.35;startArrow=ERone;startFill=0;startSize=12;endArrow=none;endFill=0;endSize=12;exitX=0.25;exitY=1;exitDx=0;exitDy=0;edgeStyle=orthogonalEdgeStyle;rounded=0;" target="relation-21">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="320" y="430" as="sourcePoint"/>
+            <mxPoint x="290" y="490" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="dBCVD0QfzddRj_jd6JAD-2" edge="1" parent="1" source="Carts" style="orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#6B7280;strokeWidth=1.35;startArrow=ERone;startFill=0;startSize=12;endArrow=none;endFill=0;endSize=12;exitX=0.5;exitY=1;exitDx=0;exitDy=0;edgeStyle=orthogonalEdgeStyle;rounded=0;" target="relation-12">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="130" y="420" as="sourcePoint"/>
+            <mxPoint x="100" y="480" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="dBCVD0QfzddRj_jd6JAD-3" edge="1" parent="1" source="SKU" style="orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#6B7280;strokeWidth=1.35;startArrow=ERone;startFill=0;startSize=12;endArrow=none;endFill=0;endSize=12;exitX=0.25;exitY=1;exitDx=0;exitDy=0;edgeStyle=orthogonalEdgeStyle;rounded=0;" target="relation-22">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="580" y="430" as="sourcePoint"/>
+            <mxPoint x="550" y="490" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="dBCVD0QfzddRj_jd6JAD-4" edge="1" parent="1" source="SKU" style="orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#6B7280;strokeWidth=1.35;startArrow=ERone;startFill=0;startSize=12;endArrow=none;endFill=0;endSize=12;exitX=0.75;exitY=1;exitDx=0;exitDy=0;edgeStyle=orthogonalEdgeStyle;rounded=0;" target="relation-24">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="660" y="420" as="sourcePoint"/>
+            <mxPoint x="630" y="480" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="dBCVD0QfzddRj_jd6JAD-5" edge="1" parent="1" source="Order" style="orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#6B7280;strokeWidth=1.35;startArrow=ERone;startFill=0;startSize=12;endArrow=none;endFill=0;endSize=12;exitX=0.25;exitY=1;exitDx=0;exitDy=0;edgeStyle=orthogonalEdgeStyle;rounded=0;" target="relation-13">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="940" y="420" as="sourcePoint"/>
+            <mxPoint x="910" y="480" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="dBCVD0QfzddRj_jd6JAD-6" edge="1" parent="1" source="Order" style="orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#6B7280;strokeWidth=1.35;startArrow=ERone;startFill=0;startSize=12;endArrow=none;endFill=0;endSize=12;exitX=0.75;exitY=1;exitDx=0;exitDy=0;edgeStyle=orthogonalEdgeStyle;rounded=0;" target="relation-15">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="990" y="420" as="sourcePoint"/>
+            <mxPoint x="960" y="480" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="GCuaHsfrINsedKlHOY2v-1" edge="1" parent="1" source="relation-13" style="orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#6B7280;strokeWidth=1.35;startArrow=none;startFill=0;startSize=12;endArrow=ERmany;endFill=0;endSize=12;edgeStyle=orthogonalEdgeStyle;rounded=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;exitX=0.5;exitY=1;exitDx=0;exitDy=0;" target="OrderItems">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points"/>
+            <mxPoint x="840" y="540" as="sourcePoint"/>
+            <mxPoint x="830" y="600" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="GCuaHsfrINsedKlHOY2v-2" edge="1" parent="1" source="relation-12" style="orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#6B7280;strokeWidth=1.35;startArrow=none;startFill=0;startSize=12;endArrow=ERmany;endFill=0;endSize=12;edgeStyle=orthogonalEdgeStyle;rounded=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;exitX=0.5;exitY=1;exitDx=0;exitDy=0;" target="CartItems">
+          <mxGeometry relative="1" x="0.2189" as="geometry">
+            <mxPoint x="120" y="580" as="sourcePoint"/>
+            <mxPoint x="110" y="640" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="GCuaHsfrINsedKlHOY2v-3" edge="1" parent="1" source="relation-22" style="orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#6B7280;strokeWidth=1.35;startArrow=none;startFill=0;startSize=12;endArrow=ERmany;endFill=0;endSize=12;edgeStyle=orthogonalEdgeStyle;rounded=0;" target="CartItems">
+          <mxGeometry relative="1" x="0.6613" as="geometry">
+            <Array as="points">
+              <mxPoint x="546.3" y="611"/>
+            </Array>
+            <mxPoint x="480" y="590" as="sourcePoint"/>
+            <mxPoint x="480" y="680" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="GCuaHsfrINsedKlHOY2v-4" edge="1" parent="1" source="relation-23" style="orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#6B7280;strokeWidth=1.35;startArrow=none;startFill=0;startSize=12;endArrow=ERmany;endFill=0;endSize=12;edgeStyle=orthogonalEdgeStyle;rounded=0;" target="OrderItems">
+          <mxGeometry relative="1" x="0.0025" as="geometry">
+            <Array as="points">
+              <mxPoint x="394.3" y="600"/>
+            </Array>
+            <mxPoint x="450" y="550" as="sourcePoint"/>
+            <mxPoint x="440" y="610" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="chen-auction" name="Chen ERD · Auction">
+    <mxGraphModel dx="858" dy="522" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1250" pageHeight="850" background="#ffffff" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="link-0" edge="1" parent="1" source="Auction" style="orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#6B7280;strokeWidth=1.35;startFill=0;startSize=12;endFill=0;endSize=12;rounded=0;startArrow=ERone;endArrow=none;edgeStyle=none;noEdgeStyle=1;exitX=0.12048;exitY=1.00000;entryX=1.00000;entryY=0.50000;exitPerimeter=0;entryPerimeter=0;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" target="relation-26" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="298" y="504"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="link-2" edge="1" parent="1" source="Auction" style="orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#6B7280;strokeWidth=1.35;startFill=0;startSize=12;endFill=0;endSize=12;rounded=0;startArrow=ERone;endArrow=none;edgeStyle=none;noEdgeStyle=1;exitX=0.92922;exitY=1.00000;entryX=0.00000;entryY=0.50000;exitPerimeter=0;entryPerimeter=0;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" target="relation-27" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="432.25" y="504"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="link-3" edge="1" parent="1" source="relation-27" style="orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#6B7280;strokeWidth=1.35;startFill=0;startSize=12;endFill=0;endSize=12;rounded=0;startArrow=none;endArrow=ERone;edgeStyle=none;noEdgeStyle=1;exitX=1.00000;exitY=0.50000;entryX=0.08380;entryY=0.00000;exitPerimeter=0;entryPerimeter=0;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" target="AuctionSettlement" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="642.5" y="504"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="link-4" edge="1" parent="1" source="Product" style="orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#6B7280;strokeWidth=1.35;startFill=0;startSize=12;endFill=0;endSize=12;rounded=0;startArrow=ERone;endArrow=none;edgeStyle=none;noEdgeStyle=1;exitX=0.50000;exitY=1.00000;entryX=0.50000;entryY=0.00000;exitPerimeter=0;entryPerimeter=0;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" target="relation-28" value="">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="link-5" edge="1" parent="1" source="relation-28" style="orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#6B7280;strokeWidth=1.35;startFill=0;startSize=12;endFill=0;endSize=12;rounded=0;startArrow=none;endArrow=ERmany;edgeStyle=none;noEdgeStyle=1;exitX=1.00000;exitY=0.50000;entryX=0.07078;entryY=0.00000;exitPerimeter=0;entryPerimeter=0;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" target="Auction" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="289.75" y="248"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="link-6" edge="1" parent="1" source="User" style="orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#6B7280;strokeWidth=1.35;startFill=0;startSize=12;endFill=0;endSize=12;rounded=0;startArrow=ERone;endArrow=none;edgeStyle=none;noEdgeStyle=1;exitX=0.50000;exitY=1.00000;entryX=0.50000;entryY=0.00000;exitPerimeter=0;entryPerimeter=0;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" target="relation-29" value="">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="link-8" edge="1" parent="1" source="User" style="orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#6B7280;strokeWidth=1.35;startFill=0;startSize=12;endFill=0;endSize=12;rounded=0;startArrow=ERone;endArrow=none;edgeStyle=none;noEdgeStyle=1;exitX=0.12651;exitY=1.00000;entryX=1.00000;entryY=0.50000;exitPerimeter=0;entryPerimeter=0;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" target="relation-30" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="433" y="248"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="link-9" edge="1" parent="1" source="relation-30" style="orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#6B7280;strokeWidth=1.35;startFill=0;startSize=12;endFill=0;endSize=12;rounded=0;startArrow=none;endArrow=ERmany;edgeStyle=none;noEdgeStyle=1;exitX=0.50000;exitY=1.00000;entryX=0.45181;entryY=0.00000;exitPerimeter=0;entryPerimeter=0;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" target="Auction" value="">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="link-13" edge="1" parent="1" source="relation-32" style="orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#6B7280;strokeWidth=1.35;startFill=0;startSize=12;endFill=0;endSize=12;rounded=0;startArrow=none;endArrow=ERmany;edgeStyle=none;noEdgeStyle=1;exitX=0.50000;exitY=1.00000;entryX=0.50000;entryY=0.00000;exitPerimeter=0;entryPerimeter=0;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" target="AuctionSettlement" value="">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="link-18" edge="1" parent="1" source="Auction" style="orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#6B7280;strokeWidth=1.35;startFill=0;startSize=12;endFill=0;endSize=12;rounded=0;startArrow=ERone;endArrow=none;edgeStyle=none;noEdgeStyle=1;exitX=0.54819;exitY=1.00000;entryX=0.50000;entryY=0.00000;exitPerimeter=0;entryPerimeter=0;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" target="relation-40" value="">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <UserObject label="Auction" tooltip="Auction&lt;br&gt;Auction service&lt;br&gt;BIGINT PK auction_id&lt;br&gt;BIGINT REF product_id&lt;br&gt;UUID REF seller_id&lt;br&gt;DECIMAL(19,2) starting_price&lt;br&gt;DECIMAL(19,2) bid_increment&lt;br&gt;DECIMAL(19,2) current_price&lt;br&gt;UUID REF highest_bidder_id&lt;br&gt;TIMESTAMP(6) start_time&lt;br&gt;TIMESTAMP(6) end_time&lt;br&gt;VARCHAR(32) status" id="Auction">
+          <mxCell parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#6B7280;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=15;fontStyle=1;fontColor=#111827;shadow=0;" vertex="1">
+            <mxGeometry height="54" width="166" x="278" y="349" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <UserObject label="Bid" tooltip="Bid&lt;br&gt;Auction service&lt;br&gt;BIGINT PK bid_id&lt;br&gt;BIGINT FK auction_id&lt;br&gt;UUID REF bidder_id&lt;br&gt;DECIMAL(19,2) amount&lt;br&gt;TIMESTAMP(6) placed_at" id="Bid">
+          <mxCell parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#6B7280;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=15;fontStyle=1;fontColor=#111827;shadow=0;" vertex="1">
+            <mxGeometry height="54" width="166" x="85" y="598" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <UserObject label="Auction Settlement" tooltip="Auction Settlement&lt;br&gt;Auction service&lt;br&gt;BIGINT PK settlement_id&lt;br&gt;BIGINT FK auction_id&lt;br&gt;UUID REF winner_id&lt;br&gt;BIGINT REF order_id&lt;br&gt;DECIMAL(19,2) final_price&lt;br&gt;TIMESTAMP(6) settled_at&lt;br&gt;VARCHAR(32) status" id="AuctionSettlement">
+          <mxCell parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#6B7280;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=15;fontStyle=1;fontColor=#111827;shadow=0;" vertex="1">
+            <mxGeometry height="54" width="179" x="627.5" y="598" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <UserObject label="AuctionRegistration" tooltip="AuctionRegistration&lt;br&gt;Auction service&lt;br&gt;BIGINT PK id&lt;br&gt;BIGINT FK auction_id&lt;br&gt;BIGINT REF user_id&lt;br&gt;DECIMAL(19,2) deposit_amount&lt;br&gt;VARCHAR(150) payment_intent_id&lt;br&gt;VARCHAR(32) status&lt;br&gt;BOOLEAN is_notified&lt;br&gt;TIMESTAMP(6) created_at" id="AuctionRegistration">
+          <mxCell parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#6B7280;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=15;fontStyle=1;fontColor=#111827;shadow=0;" vertex="1">
+            <mxGeometry height="54" width="187" x="321.5" y="598" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <UserObject label="receives bids" tooltip="Auction receives bids Bid&lt;br&gt;Source relationship label: auction_id&lt;br&gt;one to many in the design ERD" id="relation-26">
+          <mxCell parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#9CA3AF;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=13;fontColor=#374151;shadow=0;" vertex="1">
+            <mxGeometry height="68" width="129" x="149.5" y="470" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <UserObject label="settles as" tooltip="Auction settles as Auction Settlement&lt;br&gt;Source relationship label: auction_id&lt;br&gt;one to one in the design ERD" id="relation-27">
+          <mxCell parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#9CA3AF;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=13;fontColor=#374151;shadow=0;" vertex="1">
+            <mxGeometry height="68" width="105" x="459.5" y="470" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <UserObject label="Product" tooltip="Product&lt;br&gt;Catalog service&lt;br&gt;BIGINT PK productId&lt;br&gt;UUID REF sellerId&lt;br&gt;VARCHAR(200) name&lt;br&gt;TEXT description&lt;br&gt;VARCHAR(32) status&lt;br&gt;DECIMAL(19,2) basePrice&lt;br&gt;TIMESTAMP(6) createdAt&lt;br&gt;TIMESTAMP(6) updatedAt" link="data:page/id,chen-catalog" id="Product">
+          <mxCell parent="1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#6B7280;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=15;fontStyle=1;fontColor=#111827;shadow=0;dashed=1;dashPattern=5 4;fillColor=#F8FAFC;" vertex="1">
+            <mxGeometry height="54" width="166" x="48" y="100" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <UserObject label="offered in" tooltip="Product offered in Auction&lt;br&gt;Source relationship label: product_id&lt;br&gt;one to many in the design ERD" id="relation-28">
+          <mxCell parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#9CA3AF;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=13;fontColor=#374151;shadow=0;" vertex="1">
+            <mxGeometry height="68" width="105" x="78.5" y="214" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <UserObject label="User" tooltip="User&lt;br&gt;User service&lt;br&gt;UUID PK id&lt;br&gt;VARCHAR(255) email&lt;br&gt;VARCHAR(20) phone&lt;br&gt;VARCHAR(150) full_name&lt;br&gt;VARCHAR(30) identity_number&lt;br&gt;VARCHAR(20) gender&lt;br&gt;TEXT address&lt;br&gt;DATE date_of_birth&lt;br&gt;VARCHAR(255) password_hash&lt;br&gt;VARCHAR(20) status&lt;br&gt;TIMESTAMPTZ created_at" link="data:page/id,chen-user" id="User">
+          <mxCell parent="1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#6B7280;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=15;fontStyle=1;fontColor=#111827;shadow=0;dashed=1;dashPattern=5 4;fillColor=#F8FAFC;" vertex="1">
+            <mxGeometry height="54" width="166" x="412" y="100" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <UserObject label="opens" tooltip="User opens Auction&lt;br&gt;Source relationship label: seller_id&lt;br&gt;one to many in the design ERD" id="relation-29">
+          <mxCell parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#9CA3AF;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=13;fontColor=#374151;shadow=0;" vertex="1">
+            <mxGeometry height="68" width="103" x="443.5" y="214" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <UserObject label="leads bid" tooltip="User leads bid Auction&lt;br&gt;Source relationship label: highest_bidder_id&lt;br&gt;one to many in the design ERD" id="relation-30">
+          <mxCell parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#9CA3AF;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=13;fontColor=#374151;shadow=0;" vertex="1">
+            <mxGeometry height="68" width="103" x="301.5" y="214" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <UserObject label="submits" tooltip="User submits Bid&lt;br&gt;Source relationship label: bidder_id&lt;br&gt;one to many in the design ERD" id="relation-31">
+          <mxCell parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#9CA3AF;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=13;fontColor=#374151;shadow=0;" vertex="1">
+            <mxGeometry height="68" width="103" x="91.5" y="342" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <UserObject label="wins" tooltip="User wins Auction Settlement&lt;br&gt;Source relationship label: winner_id&lt;br&gt;one to many in the design ERD" id="relation-32">
+          <mxCell parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#9CA3AF;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=13;fontColor=#374151;shadow=0;" vertex="1">
+            <mxGeometry height="68" width="103" x="665.5" y="214" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <UserObject label="Order" tooltip="Order&lt;br&gt;Commerce service&lt;br&gt;BIGINT PK orderId&lt;br&gt;BIGINT REF userId&lt;br&gt;VARCHAR(64) orderNumber&lt;br&gt;VARCHAR(32) status&lt;br&gt;DECIMAL(19,2) subtotal&lt;br&gt;DECIMAL(19,2) tax&lt;br&gt;DECIMAL(19,2) discount&lt;br&gt;DECIMAL(19,2) shippingFee&lt;br&gt;DECIMAL(19,2) totalAmount&lt;br&gt;BIGINT shippingAddressId&lt;br&gt;TIMESTAMP(6) createdAt&lt;br&gt;TIMESTAMP(6) updatedAt" link="data:page/id,chen-commerce" id="Order">
+          <mxCell parent="1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#6B7280;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=15;fontStyle=1;fontColor=#111827;shadow=0;dashed=1;dashPattern=5 4;fillColor=#F8FAFC;" vertex="1">
+            <mxGeometry height="54" width="166" x="776" y="349" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <UserObject label="links order" tooltip="Order links order Auction Settlement&lt;br&gt;Source relationship label: order_id&lt;br&gt;one to one in the design ERD" id="relation-33">
+          <mxCell parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#9CA3AF;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=13;fontColor=#374151;shadow=0;" vertex="1">
+            <mxGeometry height="68" width="113" x="789.5" y="470" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <UserObject label="registers" tooltip="User registers AuctionRegistration&lt;br&gt;Source relationship label: user_id&lt;br&gt;one to many in the design ERD" id="relation-39">
+          <mxCell parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#9CA3AF;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=13;fontColor=#374151;shadow=0;" vertex="1">
+            <mxGeometry height="68" width="103" x="554.5" y="342" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <UserObject label="accepts" tooltip="Auction accepts AuctionRegistration&lt;br&gt;Source relationship label: auction_id&lt;br&gt;one to many in the design ERD" id="relation-40">
+          <mxCell parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#9CA3AF;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=13;fontColor=#374151;shadow=0;" vertex="1">
+            <mxGeometry height="68" width="103" x="317.5" y="470" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <mxCell id="5xTYMjnsQUoYmlW9q-Gb-1" edge="1" parent="1" source="Order" style="orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#6B7280;strokeWidth=1.35;startArrow=ERone;startFill=0;startSize=12;endArrow=none;endFill=0;endSize=12;edgeStyle=orthogonalEdgeStyle;rounded=0;" target="relation-33">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="850" y="555" as="sourcePoint"/>
+            <mxPoint x="850" y="420" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="5xTYMjnsQUoYmlW9q-Gb-2" edge="1" parent="1" source="AuctionSettlement" style="orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#6B7280;strokeWidth=1.35;startArrow=ERone;startFill=0;startSize=12;endArrow=none;endFill=0;endSize=12;exitX=1;exitY=0.5;exitDx=0;exitDy=0;edgeStyle=orthogonalEdgeStyle;rounded=0;" target="relation-33">
+          <mxGeometry relative="1" x="-0.3597" as="geometry">
+            <mxPoint x="770" y="635" as="sourcePoint"/>
+            <mxPoint x="770" y="500" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="5xTYMjnsQUoYmlW9q-Gb-3" edge="1" parent="1" source="User" style="orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#6B7280;strokeWidth=1.35;startArrow=ERone;startFill=0;startSize=12;endArrow=none;endFill=0;endSize=12;edgeStyle=orthogonalEdgeStyle;rounded=0;" target="relation-39">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="560" y="253"/>
+              <mxPoint x="606" y="253"/>
+            </Array>
+            <mxPoint x="610" y="305" as="sourcePoint"/>
+            <mxPoint x="610" y="170" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="5xTYMjnsQUoYmlW9q-Gb-4" edge="1" parent="1" source="User" style="orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#6B7280;strokeWidth=1.35;startArrow=ERone;startFill=0;startSize=12;endArrow=none;endFill=0;endSize=12;edgeStyle=orthogonalEdgeStyle;rounded=0;" target="relation-32">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="610" y="295" as="sourcePoint"/>
+            <mxPoint x="610" y="160" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="5xTYMjnsQUoYmlW9q-Gb-5" edge="1" parent="1" source="User" style="orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#6B7280;strokeWidth=1.35;startArrow=ERone;startFill=0;startSize=12;endArrow=none;endFill=0;endSize=12;edgeStyle=orthogonalEdgeStyle;rounded=0;" target="relation-31">
+          <mxGeometry relative="1" x="-0.7728" as="geometry">
+            <Array as="points">
+              <mxPoint x="250" y="127"/>
+              <mxPoint x="250" y="376"/>
+            </Array>
+            <mxPoint x="340" y="295" as="sourcePoint"/>
+            <mxPoint x="340" y="160" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="5_nUpNXJRkk5AUcf-C2D-1" edge="1" parent="1" source="relation-31" style="orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#6B7280;strokeWidth=1.35;startArrow=none;startFill=0;startSize=12;endArrow=ERmany;endFill=0;endSize=12;edgeStyle=orthogonalEdgeStyle;rounded=0;" target="Bid">
+          <mxGeometry relative="1" x="0.665" as="geometry">
+            <Array as="points">
+              <mxPoint x="143" y="499"/>
+              <mxPoint x="110" y="499"/>
+            </Array>
+            <mxPoint x="120" y="460" as="sourcePoint"/>
+            <mxPoint x="120" y="590" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="5_nUpNXJRkk5AUcf-C2D-2" edge="1" parent="1" source="relation-26" style="orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#6B7280;strokeWidth=1.35;startArrow=none;startFill=0;startSize=12;endArrow=ERmany;endFill=0;endSize=12;edgeStyle=orthogonalEdgeStyle;rounded=0;" target="Bid">
+          <mxGeometry relative="1" x="0.5904" as="geometry">
+            <Array as="points">
+              <mxPoint x="214" y="590"/>
+              <mxPoint x="214" y="590"/>
+            </Array>
+            <mxPoint x="200" y="560" as="sourcePoint"/>
+            <mxPoint x="200" y="690" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="5_nUpNXJRkk5AUcf-C2D-3" edge="1" parent="1" source="relation-40" style="orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#6B7280;strokeWidth=1.35;startArrow=none;startFill=0;startSize=12;endArrow=ERmany;endFill=0;endSize=12;edgeStyle=orthogonalEdgeStyle;rounded=0;" target="AuctionRegistration">
+          <mxGeometry relative="1" x="0.5245" as="geometry">
+            <mxPoint x="370" y="550" as="sourcePoint"/>
+            <mxPoint x="370" y="680" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="5_nUpNXJRkk5AUcf-C2D-4" edge="1" parent="1" source="relation-29" style="orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#6B7280;strokeWidth=1.35;startArrow=none;startFill=0;startSize=12;endArrow=ERmany;endFill=0;endSize=12;edgeStyle=orthogonalEdgeStyle;rounded=0;" target="Auction">
+          <mxGeometry relative="1" x="0.6284" as="geometry">
+            <Array as="points">
+              <mxPoint x="495" y="376"/>
+            </Array>
+            <mxPoint x="450" y="290" as="sourcePoint"/>
+            <mxPoint x="450" y="420" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="5_nUpNXJRkk5AUcf-C2D-5" edge="1" parent="1" source="relation-39" style="orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#6B7280;strokeWidth=1.35;startArrow=none;startFill=0;startSize=12;endArrow=ERmany;endFill=0;endSize=12;edgeStyle=orthogonalEdgeStyle;rounded=0;" target="AuctionRegistration">
+          <mxGeometry relative="1" x="0.6344" as="geometry">
+            <Array as="points">
+              <mxPoint x="606" y="625"/>
+            </Array>
+            <mxPoint x="590" y="450" as="sourcePoint"/>
+            <mxPoint x="590" y="580" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+      <mxCell id="Shipment" value="Shipment" parent="1" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#6B7280;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=15;fontStyle=1;fontColor=#111827;shadow=0;dashed=1;dashPattern=5 4;fillColor=#F8FAFC;"><mxGeometry as="geometry" x="1020" y="349" width="166" height="54"/></mxCell><mxCell id="relation-shipment" value="links shipment" parent="1" vertex="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#9CA3AF;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=13;fontColor=#374151;shadow=0;"><mxGeometry as="geometry" x="1043" y="470" width="119" height="68"/></mxCell><mxCell id="settlement-shipment-relation" value="" parent="1" edge="1" source="AuctionSettlement" target="relation-shipment" style="orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#6B7280;strokeWidth=1.35;startFill=0;startSize=12;endFill=0;endSize=12;rounded=0;edgeStyle=segmentEdgeStyle;startArrow=ERone;endArrow=none;exitX=1;exitY=0.5;entryX=1;entryY=0.5;"><mxGeometry as="geometry" relative="1"><Array as="points"><mxPoint x="1198" y="625"/><mxPoint x="1198" y="504"/></Array></mxGeometry></mxCell><mxCell id="relation-shipment-entity" value="" parent="1" edge="1" source="relation-shipment" target="Shipment" style="orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#6B7280;strokeWidth=1.35;startFill=0;startSize=12;endFill=0;endSize=12;rounded=0;edgeStyle=segmentEdgeStyle;startArrow=none;endArrow=ERzeroToOne;exitX=0.5;exitY=0;entryX=0.5;entryY=1;"><mxGeometry as="geometry" relative="1"/></mxCell></root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="chen-notification" name="Chen ERD · Notification">
+    <mxGraphModel grid="1" page="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" pageScale="1" pageWidth="750" pageHeight="458" background="#ffffff" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="link-0" edge="1" parent="1" source="User" style="orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#6B7280;strokeWidth=1.35;startFill=0;startSize=12;endFill=0;endSize=12;rounded=0;startArrow=ERone;endArrow=none;edgeStyle=none;noEdgeStyle=1;exitX=0.50000;exitY=1.00000;entryX=0.50000;entryY=0.00000;exitPerimeter=0;entryPerimeter=0;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" target="relation-18" value="">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="link-1" edge="1" parent="1" source="relation-18" style="orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#6B7280;strokeWidth=1.35;startFill=0;startSize=12;endFill=0;endSize=12;rounded=0;startArrow=none;endArrow=ERmany;edgeStyle=none;noEdgeStyle=1;exitX=0.50000;exitY=1.00000;entryX=0.50000;entryY=0.00000;exitPerimeter=0;entryPerimeter=0;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" target="Notification" value="">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <UserObject label="Notification" tooltip="Notification&lt;br&gt;Notification service&lt;br&gt;BIGINT PK notification_id&lt;br&gt;UUID REF user_id&lt;br&gt;VARCHAR(64) event_type&lt;br&gt;VARCHAR(200) title&lt;br&gt;TEXT content&lt;br&gt;TIMESTAMP(6) created_at" id="Notification">
+          <mxCell parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#6B7280;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=15;fontStyle=1;fontColor=#111827;shadow=0;" vertex="1">
+            <mxGeometry height="54" width="166" x="257" y="342" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <UserObject label="User" tooltip="User&lt;br&gt;User service&lt;br&gt;UUID PK id&lt;br&gt;VARCHAR(255) email&lt;br&gt;VARCHAR(20) phone&lt;br&gt;VARCHAR(150) full_name&lt;br&gt;VARCHAR(30) identity_number&lt;br&gt;VARCHAR(20) gender&lt;br&gt;TEXT address&lt;br&gt;DATE date_of_birth&lt;br&gt;VARCHAR(255) password_hash&lt;br&gt;VARCHAR(20) status&lt;br&gt;TIMESTAMPTZ created_at" link="data:page/id,chen-user" id="User">
+          <mxCell parent="1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#6B7280;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=15;fontStyle=1;fontColor=#111827;shadow=0;dashed=1;dashPattern=5 4;fillColor=#F8FAFC;" vertex="1">
+            <mxGeometry height="54" width="166" x="257" y="100" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <UserObject label="receives" tooltip="User receives Notification&lt;br&gt;Source relationship label: user_id&lt;br&gt;one to many in the design ERD" id="relation-18">
+          <mxCell parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#9CA3AF;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=13;fontColor=#374151;shadow=0;" vertex="1">
+            <mxGeometry height="68" width="103" x="288.5" y="214" as="geometry"/>
+          </mxCell>
+        </UserObject>
+      <mxCell id="EventLog" value="Event Log" parent="1" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#6B7280;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=15;fontStyle=1;fontColor=#111827;shadow=0;"><mxGeometry as="geometry" x="540" y="342" width="166" height="54"/></mxCell><mxCell id="actor-event" value="initiates" parent="1" vertex="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#9CA3AF;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=13;fontColor=#374151;shadow=0;"><mxGeometry as="geometry" x="571" y="214" width="105" height="68"/></mxCell><mxCell id="user-event" value="" edge="1" parent="1" style="orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#6B7280;strokeWidth=1.35;startFill=0;startSize=12;endFill=0;endSize=12;rounded=0;edgeStyle=segmentEdgeStyle;startArrow=ERzeroToOne;endArrow=none;exitX=1;exitY=0.5;entryX=0.5;entryY=0;" source="User" target="actor-event"><mxGeometry as="geometry" relative="1"/></mxCell><mxCell id="event-user" value="" edge="1" parent="1" style="orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#6B7280;strokeWidth=1.35;startFill=0;startSize=12;endFill=0;endSize=12;rounded=0;edgeStyle=segmentEdgeStyle;startArrow=none;endArrow=ERmany;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" source="actor-event" target="EventLog"><mxGeometry as="geometry" relative="1"/></mxCell></root>
+    </mxGraphModel>
+  </diagram>
+<diagram id="chen-support" name="Chen ERD · Support"><mxGraphModel grid="1" gridSize="10" page="1" pageScale="1" pageWidth="680" pageHeight="495" background="#ffffff"><root><mxCell id="0"/><mxCell id="1" parent="0"/><mxCell id="user" value="User" parent="1" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#6B7280;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=15;fontStyle=1;fontColor=#111827;shadow=0;dashed=1;dashPattern=5 4;fillColor=#F8FAFC;"><mxGeometry as="geometry" x="270" y="36" width="150" height="52"/></mxCell><mxCell id="history" value="Support Chat Turn" parent="1" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#6B7280;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=15;fontStyle=1;fontColor=#111827;shadow=0;"><mxGeometry as="geometry" x="254" y="350" width="182" height="55"/></mxCell><mxCell id="history-owner" value="owns" parent="1" vertex="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#9CA3AF;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=13;fontColor=#374151;shadow=0;"><mxGeometry as="geometry" x="290" y="194" width="108" height="70"/></mxCell><mxCell id="user-to-owner" value="" edge="1" parent="1" style="orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#6B7280;strokeWidth=1.35;startFill=0;startSize=12;endFill=0;endSize=12;rounded=0;edgeStyle=segmentEdgeStyle;startArrow=ERone;endArrow=none;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" source="user" target="history-owner"><mxGeometry as="geometry" relative="1"/></mxCell><mxCell id="owner-to-turn" value="" edge="1" parent="1" style="orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#6B7280;strokeWidth=1.35;startFill=0;startSize=12;endFill=0;endSize=12;rounded=0;edgeStyle=segmentEdgeStyle;startArrow=none;endArrow=ERmany;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" source="history-owner" target="history"><mxGeometry as="geometry" relative="1"/></mxCell><mxCell id="field-0" value="Prompt" parent="1" vertex="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#9CA3AF;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=13;fontColor=#374151;shadow=0;"><mxGeometry as="geometry" x="40" y="431" width="130" height="42"/></mxCell><mxCell id="link-field-0" value="" edge="1" parent="1" style="html=1;strokeColor=#6B7280;strokeWidth=1.35;startArrow=none;endArrow=none;" source="history" target="field-0"><mxGeometry as="geometry" relative="1"/></mxCell><mxCell id="field-1" value="Reply" parent="1" vertex="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#9CA3AF;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=13;fontColor=#374151;shadow=0;"><mxGeometry as="geometry" x="280" y="431" width="130" height="42"/></mxCell><mxCell id="link-field-1" value="" edge="1" parent="1" style="html=1;strokeColor=#6B7280;strokeWidth=1.35;startArrow=none;endArrow=none;" source="history" target="field-1"><mxGeometry as="geometry" relative="1"/></mxCell><mxCell id="field-2" value="Created at" parent="1" vertex="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#9CA3AF;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=13;fontColor=#374151;shadow=0;"><mxGeometry as="geometry" x="520" y="431" width="130" height="42"/></mxCell><mxCell id="link-field-2" value="" edge="1" parent="1" style="html=1;strokeColor=#6B7280;strokeWidth=1.35;startArrow=none;endArrow=none;" source="history" target="field-2"><mxGeometry as="geometry" relative="1"/></mxCell></root></mxGraphModel></diagram></mxfile>

@@ -387,6 +387,14 @@ Content-Type: {{contentType}}
 ### 7. SELLER — FR-26..37 Auction
 ### ---------------------------------------------------------------------------------
 
+### Seller xem đầy đủ các phiên đấu giá của chính mình
+GET {{host}}/api/v1/seller/auction/auctions?page=0&size=10
+Authorization: Bearer {{sellerToken}}
+
+### Seller xem lịch sử bid, tên người trả giá và lượt cao nhất của phiên thuộc mình
+GET {{host}}/api/v1/seller/auction/auctions/{{auctionId}}/bids?page=0&size=10
+Authorization: Bearer {{sellerToken}}
+
 ### FR-26 — Seller tạo phiên đấu giá
 POST {{host}}/api/v1/seller/auction/auctions
 Authorization: Bearer {{sellerToken}}
@@ -440,6 +448,10 @@ Content-Type: {{contentType}}
 
 ### FR-31 — Lịch sử đặt giá
 GET {{host}}/api/v1/auction/auctions/{{auctionId}}/bids?page=0&size=20
+Authorization: Bearer {{buyerToken}}
+
+### Buyer xem lịch sử với bí danh người đặt giá, số tiền, thời gian và lượt cao nhất
+GET {{host}}/api/v1/auction/auctions/{{auctionId}}/bid-history?page=0&size=10
 Authorization: Bearer {{buyerToken}}
 
 ### Kết quả chốt phiên (sau khi hết giờ — scheduler chạy mỗi 15 giây)
@@ -598,3 +610,15 @@ Authorization: Bearer {{adminToken}}
 ### FR-57 — Admin huỷ phiên đấu giá có vấn đề
 POST {{host}}/api/v1/admin/auction/auctions/{{auctionId}}/cancel
 Authorization: Bearer {{adminToken}}
+
+### Upload ảnh sản phẩm (thay {id} bằng productId thực, sellerToken bằng token đăng nhập)
+POST {{host}}/api/v1/seller/catalog/products/{id}/images/upload
+Authorization: Bearer {{sellerToken}}
+Content-Type: multipart/form-data; boundary=boundary
+
+--boundary
+Content-Disposition: form-data; name="file"; filename="product.jpg"
+Content-Type: image/jpeg
+
+< ./path/to/your/image.jpg
+--boundary--

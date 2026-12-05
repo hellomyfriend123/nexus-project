@@ -7,14 +7,17 @@ import com.nexus.catalog.entity.Category;
 import com.nexus.catalog.enums.CategoryStatus;
 import com.nexus.catalog.repository.CategoryRepository;
 import com.nexus.catalog.repository.ProductRepository;
+import com.nexus.common.event.DomainEvent;
 import com.nexus.common.exception.BusinessException;
 import com.nexus.common.exception.ResourceNotFoundException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.context.ApplicationEventPublisher;
 
 import java.util.List;
 import java.util.Optional;
@@ -24,6 +27,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.BDDMockito.then;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 
 /**
@@ -40,9 +44,11 @@ class CategoryServiceImplTest {
 
     private CategoryServiceImpl categoryService;
 
+    @Mock ApplicationEventPublisher eventPublisher;
+
     @BeforeEach
     void setUp() {
-        categoryService = new CategoryServiceImpl(categoryRepository, productRepository);
+        categoryService = new CategoryServiceImpl(categoryRepository, productRepository, eventPublisher);
     }
 
     // ------------------------------------------------------------------ FR-09/FR-54 xoá danh mục
@@ -55,7 +61,7 @@ class CategoryServiceImplTest {
         given(categoryRepository.findById(categoryId)).willReturn(Optional.of(category));
         given(productRepository.existsByCategoryIdAndDeletedAtIsNull(categoryId)).willReturn(true);
 
-        assertThatThrownBy(() -> categoryService.deactivate(categoryId))
+        assertThatThrownBy(() -> categoryService.deactivate(UUID.randomUUID(), categoryId))
                 .isInstanceOf(BusinessException.class)
                 .hasMessageContaining("sản phẩm");
 
@@ -72,7 +78,7 @@ class CategoryServiceImplTest {
         given(categoryRepository.findById(categoryId)).willReturn(Optional.of(category));
         given(categoryRepository.existsByParentId(categoryId)).willReturn(true);
 
-        assertThatThrownBy(() -> categoryService.deactivate(categoryId))
+        assertThatThrownBy(() -> categoryService.deactivate(UUID.randomUUID(), categoryId))
                 .isInstanceOf(BusinessException.class)
                 .hasMessageContaining("danh mục con");
     }
@@ -84,11 +90,15 @@ class CategoryServiceImplTest {
         Category category = category(categoryId, "Điện tử", null);
         given(categoryRepository.findById(categoryId)).willReturn(Optional.of(category));
 
-        categoryService.deactivate(categoryId);
+        categoryService.deactivate(UUID.randomUUID(), categoryId);
 
         assertThat(category.getStatus()).isEqualTo(CategoryStatus.INACTIVE);
         then(categoryRepository).should().save(category);
         then(categoryRepository).should(never()).delete(category);
+        ArgumentCaptor<Object> eventCaptor = ArgumentCaptor.forClass(Object.class);
+        then(eventPublisher).should().publishEvent(eventCaptor.capture());
+        assertThat(eventCaptor.getValue()).isInstanceOf(DomainEvent.class);
+        assertThat(((DomainEvent) eventCaptor.getValue()).eventId()).isEqualTo("CategoryDeleted");
     }
 
     @Test
@@ -97,7 +107,7 @@ class CategoryServiceImplTest {
         UUID categoryId = UUID.randomUUID();
         given(categoryRepository.findById(categoryId)).willReturn(Optional.empty());
 
-        assertThatThrownBy(() -> categoryService.deactivate(categoryId))
+        assertThatThrownBy(() -> categoryService.deactivate(UUID.randomUUID(), categoryId))
                 .isInstanceOf(ResourceNotFoundException.class);
     }
 
@@ -113,7 +123,7 @@ class CategoryServiceImplTest {
         UpdateCategoryRequest request = new UpdateCategoryRequest("Điện tử", "Mô tả", categoryId, 1,
                 CategoryStatus.ACTIVE);
 
-        assertThatThrownBy(() -> categoryService.update(categoryId, request))
+        assertThatThrownBy(() -> categoryService.update(UUID.randomUUID(), categoryId, request))
                 .isInstanceOf(BusinessException.class)
                 .hasMessageContaining("chính nó");
     }
@@ -132,7 +142,7 @@ class CategoryServiceImplTest {
         UpdateCategoryRequest request = new UpdateCategoryRequest("Điện tử", "Mô tả", childId, 1,
                 CategoryStatus.ACTIVE);
 
-        assertThatThrownBy(() -> categoryService.update(rootId, request))
+        assertThatThrownBy(() -> categoryService.update(UUID.randomUUID(), rootId, request))
                 .isInstanceOf(BusinessException.class)
                 .hasMessageContaining("vòng lặp");
     }
@@ -146,8 +156,33 @@ class CategoryServiceImplTest {
         CreateCategoryRequest request = new CreateCategoryRequest("Điện thoại", "Mô tả", parentId, 1,
                 CategoryStatus.ACTIVE);
 
-        assertThatThrownBy(() -> categoryService.create(request))
+        assertThatThrownBy(() -> categoryService.create(UUID.randomUUID(), request))
                 .isInstanceOf(ResourceNotFoundException.class);
+    }
+
+    @Test
+    @DisplayName("Create and update publish their domain events")
+    void createAndUpdate_publishDomainEvents() {
+        UUID operatorId = UUID.randomUUID();
+        given(categoryRepository.save(any(Category.class))).willAnswer(invocation -> {
+            Category saved = invocation.getArgument(0);
+            saved.setId(UUID.randomUUID());
+            return saved;
+        });
+
+        CategoryResponse created = categoryService.create(operatorId,
+                new CreateCategoryRequest("Điện tử", "Mô tả", null, 1, CategoryStatus.ACTIVE));
+        Category category = category(created.id(), created.name(), null);
+        given(categoryRepository.findById(created.id())).willReturn(Optional.of(category));
+
+        categoryService.update(operatorId, created.id(),
+                new UpdateCategoryRequest("Điện tử mới", "Mô tả mới", null, 2, CategoryStatus.ACTIVE));
+
+        ArgumentCaptor<Object> eventCaptor = ArgumentCaptor.forClass(Object.class);
+        then(eventPublisher).should(org.mockito.Mockito.times(2)).publishEvent(eventCaptor.capture());
+        assertThat(eventCaptor.getAllValues())
+                .extracting(event -> ((DomainEvent) event).eventId())
+                .containsExactly("CategoryCreated", "CategoryUpdated");
     }
 
     // ------------------------------------------------------------------ FR-09 xem cây danh mục

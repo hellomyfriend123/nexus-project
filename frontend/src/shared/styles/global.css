@@ -1,0 +1,21 @@
+body:has(.nx-buyer-layout) { margin: 0; background: var(--nx-background); }
+.nx-buyer-layout { font-family: 'Segoe UI', Arial, sans-serif; color: var(--nx-text); line-height: 1.6; font-size: 14px; min-width: 0; min-height: 100vh; display: flex; flex-direction: column; }
+.nx-buyer-layout * { box-sizing: border-box; }
+.nx-buyer-layout a { text-decoration: none; color: inherit; }
+.nx-buyer-layout button, .nx-buyer-layout input, .nx-buyer-layout select, .nx-buyer-layout textarea { font: inherit; }
+.nx-buyer-layout button { cursor: pointer; }
+.nx-buyer-layout button:disabled { cursor: not-allowed; }
+.nx-buyer-layout :is(button, a, input, select, textarea):focus-visible { outline: 2px solid var(--nx-primary); outline-offset: 3px; }
+.nx-buyer-layout main { flex: 1; min-width: 0; }
+.nx-container { width: var(--nx-page-width); margin: 0 auto; }
+.nx-home { padding: 32px 0 56px; }
+.nx-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid transparent; border-radius: 9px; padding: 11px 18px; font-weight: 600; font-size: 14px; line-height: 1.4; min-height: 42px; text-align: center; }
+.nx-button:hover { filter: brightness(.97); }
+.nx-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
+@media (max-width: 1000px) { .nx-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) {
+  .nx-container { width: var(--nx-page-width); }
+  .nx-home { padding: 20px 0 36px; }
+  .nx-grid { gap: 16px; }
+}
+@media (max-width: 420px) { .nx-grid { grid-template-columns: minmax(0, 1fr); } }

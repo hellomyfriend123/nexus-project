@@ -8,6 +8,7 @@ import com.nexus.common.exception.ResourceNotFoundException;
 import com.nexus.user.dto.admin.AdminUserResponse;
 import com.nexus.user.dto.admin.AdminUserSummaryResponse;
 import com.nexus.user.dto.buyer.ProfileResponse;
+import com.nexus.user.dto.buyer.ShippingRecipientResponse;
 import com.nexus.user.dto.buyer.UpdateProfileRequest;
 import com.nexus.user.entity.User;
 import com.nexus.user.enums.UserStatus;
@@ -24,7 +25,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 /**
  * Cài đặt {@link UserService} — FR-03 (hồ sơ), FR-04 &amp; FR-52 (Admin quản lý người dùng).
@@ -42,6 +45,13 @@ public class UserServiceImpl implements UserService {
     public ProfileResponse getProfile(UUID requesterId, UUID userId) {
         requireOwnership(requesterId, userId);
         return UserMapper.toProfileResponse(requireUser(userId));
+    }
+
+    @Override
+    public ShippingRecipientResponse getShippingRecipient(UUID userId) {
+        User user = requireUser(userId);
+        return new ShippingRecipientResponse(
+                user.getId(), user.getFullName(), user.getUsername(), user.getPhone(), user.getAddress());
     }
 
     @Override
@@ -93,6 +103,18 @@ public class UserServiceImpl implements UserService {
     public AdminUserResponse getUser(UUID id) {
         User user = requireUser(id);
         return UserMapper.toAdminResponse(user, roleService.findRoleCodesOfUser(id));
+    }
+
+    @Override
+    public Map<UUID, String> findBidderDisplayNames(Set<UUID> userIds) {
+        if (userIds.isEmpty()) {
+            return Map.of();
+        }
+        return userRepository.findAllByIdInAndDeletedAtIsNull(userIds).stream()
+                .collect(Collectors.toMap(User::getId, user -> {
+                    String fullName = user.getFullName();
+                    return fullName == null || fullName.isBlank() ? user.getUsername() : fullName;
+                }));
     }
 
     @Override

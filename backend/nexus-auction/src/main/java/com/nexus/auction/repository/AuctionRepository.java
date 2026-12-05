@@ -26,6 +26,9 @@ public interface AuctionRepository extends JpaRepository<Auction, UUID> {
     /** FR-26: kiểm tra sản phẩm đã có phiên đang chờ chạy / đang diễn ra hay chưa (chỉ trong bảng của module này). */
     Optional<Auction> findFirstByProductIdAndStatusIn(UUID productId, Collection<AuctionStatus> statuses);
 
+    /** Các phiên do Seller sở hữu, mới nhất trước. */
+    Page<Auction> findAllBySellerIdOrderByCreatedAtDesc(UUID sellerId, Pageable pageable);
+
     /** FR-33: các phiên SCHEDULED đã tới giờ mở. */
     List<Auction> findByStatusAndStartTimeLessThanEqual(AuctionStatus status, Instant now);
 

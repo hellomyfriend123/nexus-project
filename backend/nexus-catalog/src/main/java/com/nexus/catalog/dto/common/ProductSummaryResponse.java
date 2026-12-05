@@ -19,6 +19,16 @@ public record ProductSummaryResponse(
         UUID categoryId,
         String categoryName,
         String primaryImageUrl,
-        Instant createdAt
+        Instant createdAt,
+        boolean sellingEnabled
 ) {
+    public ProductSummaryResponse(UUID id,
+        String name,
+        BigDecimal basePrice,
+        ProductStatus status,
+        UUID sellerId,
+        UUID categoryId,
+        String categoryName,
+        String primaryImageUrl,
+        Instant createdAt) { this(id, name, basePrice, status, sellerId, categoryId, categoryName, primaryImageUrl, createdAt, true); }
 }

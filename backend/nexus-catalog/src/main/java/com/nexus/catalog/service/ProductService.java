@@ -20,6 +20,11 @@ import java.util.UUID;
  * {@code SecurityUtils.currentUserId()}, KHÔNG nhận từ request body.
  */
 public interface ProductService {
+    void lockSkuProduct(UUID sellerId, UUID productId);
+
+    void lockAuctionProduct(UUID sellerId, UUID productId);
+    ProductResponse updateSelling(UUID sellerId, UUID productId, boolean enabled);
+    void verifyPurchasable(java.util.Collection<UUID> productIds);
 
     /** FR-05 — Seller tạo sản phẩm. */
     ProductResponse create(UUID sellerId, CreateProductRequest request);
@@ -31,7 +36,7 @@ public interface ProductService {
     void delete(UUID sellerId, UUID productId);
 
     /** FR-08 — Admin xoá mềm sản phẩm bất kỳ (không cần kiểm tra chủ sở hữu). */
-    void deleteByAdmin(UUID productId);
+    void deleteByAdmin(UUID adminId, UUID productId);
 
     /** FR-10 — Seller gán/đổi danh mục cho sản phẩm của chính mình. */
     ProductResponse assignCategory(UUID sellerId, UUID productId, AssignCategoryRequest request);
@@ -48,5 +53,7 @@ public interface ProductService {
                                                      boolean includeDeleted, Pageable pageable);
 
     /** FR-53 — Admin đổi trạng thái sản phẩm (DRAFT / ACTIVE / INACTIVE). */
-    ProductResponse updateStatus(UUID productId, UpdateProductStatusRequest request);
+    ProductResponse updateStatus(UUID adminId, UUID productId, UpdateProductStatusRequest request);
+
+    void verifyOwnership(UUID sellerId, UUID productId);
 }

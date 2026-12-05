@@ -28,14 +28,14 @@ public interface CategoryService {
     CategoryResponse getById(UUID categoryId);
 
     /** FR-09, FR-54 — Tạo danh mục. */
-    CategoryResponse create(CreateCategoryRequest request);
+    CategoryResponse create(UUID operatorId, CreateCategoryRequest request);
 
     /** FR-09, FR-54 — Cập nhật danh mục (chặn đặt chính nó làm cha, chặn tạo vòng lặp). */
-    CategoryResponse update(UUID categoryId, UpdateCategoryRequest request);
+    CategoryResponse update(UUID operatorId, UUID categoryId, UpdateCategoryRequest request);
 
     /**
      * FR-09, FR-54 — "Xoá" danh mục = chuyển sang {@code INACTIVE} (không hard delete).
      * Chặn khi danh mục còn sản phẩm đang hoạt động hoặc còn danh mục con.
      */
-    void deactivate(UUID categoryId);
+    void deactivate(UUID operatorId, UUID categoryId);
 }

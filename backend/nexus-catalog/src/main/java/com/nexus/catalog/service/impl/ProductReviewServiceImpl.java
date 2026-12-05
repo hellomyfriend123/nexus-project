@@ -9,6 +9,7 @@ import com.nexus.catalog.enums.ReviewStatus;
 import com.nexus.catalog.mapper.ProductReviewMapper;
 import com.nexus.catalog.repository.ProductRepository;
 import com.nexus.catalog.repository.ProductReviewRepository;
+import com.nexus.catalog.service.ProductReviewPurchaseVerifier;
 import com.nexus.catalog.service.ProductReviewService;
 import com.nexus.common.api.ErrorCode;
 import com.nexus.common.api.PageResponse;
@@ -30,15 +31,38 @@ import java.util.UUID;
 @RequiredArgsConstructor
 @Transactional
 public class ProductReviewServiceImpl implements ProductReviewService {
+    @Override
+    @Transactional(readOnly = true)
+    public com.nexus.catalog.dto.common.ReviewSummaryResponse summary(UUID productId) {
+        if (productRepository.findByIdAndDeletedAtIsNull(productId).isEmpty()) throw new ResourceNotFoundException("Sản phẩm", productId);
+        Long[] counts = {0L, 0L, 0L, 0L, 0L};
+        long total = 0;
+        long weighted = 0;
+        for (var row : productReviewRepository.summarizeByProductId(productId, ReviewStatus.VISIBLE)) {
+            int score = row.getScore();
+            if (score < 1 || score > 5) continue;
+            counts[5 - score] = row.getTotal();
+            total += row.getTotal();
+            weighted += score * row.getTotal();
+        }
+        return new com.nexus.catalog.dto.common.ReviewSummaryResponse(total == 0 ? 0 : (double) weighted / total, total, java.util.List.of(counts));
+    }
+
+
 
     private static final int MIN_SCORE = 1;
     private static final int MAX_SCORE = 5;
 
     private final ProductReviewRepository productReviewRepository;
     private final ProductRepository productRepository;
+    private final ProductReviewPurchaseVerifier purchaseVerifier;
 
     @Override
     public ReviewResponse create(UUID buyerId, UUID productId, CreateReviewRequest request) {
+        if (request.orderId() == null) {
+            throw new BusinessException("Cần có đơn hàng đã hoàn thành để đánh giá sản phẩm");
+        }
+
         Product product = productRepository.findByIdAndDeletedAtIsNull(productId)
                 .orElseThrow(() -> new ResourceNotFoundException("Product", productId));
 
@@ -47,13 +71,14 @@ public class ProductReviewServiceImpl implements ProductReviewService {
             throw new BusinessException(ErrorCode.VALIDATION_ERROR,
                     "Điểm đánh giá phải nằm trong khoảng " + MIN_SCORE + ".." + MAX_SCORE);
         }
+        if (!purchaseVerifier.canReview(buyerId, productId, request.orderId())) {
+            throw new BusinessException("Chỉ được đánh giá sản phẩm trong đơn hàng đã hoàn thành có chứa sản phẩm này");
+        }
         // FR-42: mỗi đơn hàng chỉ được đánh giá sản phẩm một lần
-        if (request.orderId() != null
-                && productReviewRepository.existsByProductIdAndBuyerIdAndOrderId(productId, buyerId, request.orderId())) {
+        if (productReviewRepository.existsByProductIdAndBuyerIdAndOrderId(
+                productId, buyerId, request.orderId())) {
             throw new DuplicateResourceException("ProductReview", "orderId", request.orderId());
         }
-        // TODO (business logic): FR-42 — chỉ cho phép đánh giá khi đơn hàng của Buyer đã COMPLETED;
-        // cần gọi module commerce để kiểm tra ở giai đoạn sau.
 
         ProductReview review = ProductReview.builder()
                 .productId(product.getId())

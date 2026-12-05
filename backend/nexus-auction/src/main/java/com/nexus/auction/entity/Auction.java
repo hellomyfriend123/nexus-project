@@ -38,6 +38,9 @@ public class Auction extends BaseEntity {
     /** Sản phẩm đưa ra đấu giá — tham chiếu sang nexus_catalog bằng UUID. */
     @Column(name = "product_id", nullable = false, updatable = false)
     private UUID productId;
+    @Column(name="sku_id", updatable=false) private UUID skuId;
+    @Column(name="sku_code_snapshot", length=100) private String skuCodeSnapshot;
+    @Column(name="sku_name_snapshot", length=200) private String skuNameSnapshot;
 
     /** Người bán sở hữu phiên — tham chiếu sang nexus_user bằng UUID. */
     @Column(name = "seller_id", nullable = false, updatable = false)

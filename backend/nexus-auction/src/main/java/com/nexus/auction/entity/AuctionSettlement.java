@@ -20,8 +20,8 @@ import java.util.UUID;
 /**
  * Kết quả chốt một phiên đấu giá (bảng {@code nexus_auction.auction_settlements}) — FR-35.
  *
- * <p>KHÔNG có {@code payment_deadline} (§11.2 CONVENTIONS). {@code orderId} sẽ được điền ở
- * giai đoạn business logic khi FR-36 tạo Order loại AUCTION qua module commerce — hiện để null.</p>
+ * <p>{@code orderId} và {@code shipmentId} là các tham chiếu logic tới nexus_commerce và
+ * nexus_fulfillment. Chúng được lưu để tiếp tục xử lý an toàn nếu bước tạo đơn/vận đơn bị gián đoạn.</p>
  */
 @Entity
 @Table(name = "auction_settlements", schema = "nexus_auction")
@@ -40,9 +40,13 @@ public class AuctionSettlement extends BaseEntity {
     @Column(name = "winner_id")
     private UUID winnerId;
 
-    /** Order loại AUCTION sinh bởi FR-36 (giai đoạn business logic) — hiện để null. */
+    /** Order loại AUCTION được tạo cho người thắng. */
     @Column(name = "order_id")
     private UUID orderId;
+
+    /** Vận đơn được tạo cho Order đấu giá. */
+    @Column(name = "shipment_id")
+    private UUID shipmentId;
 
     /** Giá chốt cuối cùng = bid ACCEPTED cao nhất (nullable khi không có bid). */
     @Column(name = "final_price", precision = 19, scale = 2)

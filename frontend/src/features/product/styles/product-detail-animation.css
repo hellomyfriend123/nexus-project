@@ -1,0 +1,20 @@
+﻿/* Lucian #051 motion only. Existing detail design and global theme are unchanged. */
+.u051-fly {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 34px;
+  height: 64px;
+  z-index: 1001;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+}
+.u051-fly img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+@media (prefers-reduced-motion: reduce) {
+  .u051-fly { display: none; }
+}

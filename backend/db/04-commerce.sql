@@ -46,6 +46,7 @@ ALTER TABLE nexus_commerce.cart_items
 CREATE TABLE IF NOT EXISTS nexus_commerce.orders (
     id               UUID          PRIMARY KEY,
     order_number     VARCHAR(50)   NOT NULL,
+    auction_id       UUID,                             -- liên kết idempotent cho đơn AUCTION
     buyer_id         UUID          NOT NULL,
     seller_id        UUID          NOT NULL,         -- MVP: mỗi order chỉ một Seller (FR-23)
     order_type       VARCHAR(20)   NOT NULL DEFAULT 'DIRECT',
@@ -63,6 +64,9 @@ CREATE TABLE IF NOT EXISTS nexus_commerce.orders (
 );
 
 CREATE UNIQUE INDEX IF NOT EXISTS ux_orders_order_number ON nexus_commerce.orders (order_number);
+ALTER TABLE nexus_commerce.orders ADD COLUMN IF NOT EXISTS auction_id UUID;
+CREATE UNIQUE INDEX IF NOT EXISTS ux_orders_auction_id ON nexus_commerce.orders (auction_id)
+    WHERE auction_id IS NOT NULL;
 CREATE INDEX IF NOT EXISTS ix_orders_buyer_id   ON nexus_commerce.orders (buyer_id);
 CREATE INDEX IF NOT EXISTS ix_orders_seller_id  ON nexus_commerce.orders (seller_id);
 CREATE INDEX IF NOT EXISTS ix_orders_status     ON nexus_commerce.orders (status);

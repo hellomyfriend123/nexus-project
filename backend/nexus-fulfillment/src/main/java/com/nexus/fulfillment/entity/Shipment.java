@@ -35,6 +35,10 @@ public class Shipment extends BaseEntity {
     @Column(name = "order_id", nullable = false, updatable = false)
     private UUID orderId;
 
+    /** Idempotency reference for an automatically generated auction shipment. */
+    @Column(name = "source_auction_id", updatable = false)
+    private UUID sourceAuctionId;
+
     /** Kho xuất hàng (tuỳ chọn) → Warehouse.id. */
     @Column(name = "warehouse_id")
     private UUID warehouseId;

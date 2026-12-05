@@ -17,6 +17,7 @@ public record AdminUserSummaryResponse(
         String email,
         String username,
         String fullName,
+        String phone,
         UserStatus status,
         List<String> roles,
         Instant createdAt

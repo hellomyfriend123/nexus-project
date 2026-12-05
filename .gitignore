@@ -1,19 +1,33 @@
-# Local Maven repository dùng cho backend (xem backend/build.ps1)
-.m2repo/
-
-# Build output
-backend/**/target/
-
-# IDE
+# ---- IDE / OS ----
 .idea/
 .vscode/
 *.iml
-
-# OS
+.settings/
 Thumbs.db
 .DS_Store
-~$*
 
-# Secrets
+# ---- Secrets — KHÔNG BAO GIỜ commit ----
 .env
+.env.*
+!.env.example
+application-local.yml
+application-secret.yml
 
+# ---- Logs ----
+*.log
+logs/
+
+# ---- Local Maven repository (workaround cho máy build hiện tại) ----
+.m2repo/
+.m2/
+
+# ---- Java build output ----
+**/target/
+
+# ---- Frontend ----
+frontend/node_modules/
+frontend/dist/
+frontend/build/
+frontend/.env
+frontend/.env.*
+!frontend/.env.example

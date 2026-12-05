@@ -25,6 +25,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.List;
 import java.util.UUID;
 
 /**
@@ -50,6 +51,12 @@ public class CommerceSellerController {
             @RequestParam(required = false) OrderStatus status,
             Pageable pageable) {
         return ResponseEntity.ok(orderService.listSellerOrders(SecurityUtils.currentUserId(), status, pageable));
+    }
+
+    @GetMapping("/revenue/orders")
+    @Operation(summary = "Danh sách đơn hàng kèm dòng hàng phục vụ thống kê doanh thu (không tính ship) và lợi nhuận của Seller")
+    public ResponseEntity<List<OrderResponse>> listRevenueOrders() {
+        return ResponseEntity.ok(orderService.listSellerOrdersWithItems(SecurityUtils.currentUserId()));
     }
 
     @GetMapping("/orders/{id}")

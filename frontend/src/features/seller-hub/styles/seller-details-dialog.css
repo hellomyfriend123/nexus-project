@@ -1,0 +1,9 @@
+.nx-seller-details-dialog .nx-modal__body > .nx-success-page,
+.nx-seller-details-dialog .nx-modal__body > .nx-auction-result { padding: 0; background: transparent; }
+.nx-seller-details-dialog .nx-container { width: 100%; margin: 0; }
+.nx-seller-detail-preview { display: grid; gap: 8px; overflow-wrap: anywhere; }
+.nx-seller-detail-preview p { margin: 0; color: var(--seller-ui-muted); }
+.nx-seller-details-dialog .nx-success-layout { grid-template-columns: minmax(0, 1fr); }
+.nx-seller-details-dialog .nx-success-hero { align-items: flex-start; flex-wrap: wrap; }
+.nx-seller-details-dialog .nx-success-hero h1,
+.nx-seller-details-dialog .nx-seller-detail-heading h1 { font-size: 24px; }

@@ -6,6 +6,7 @@ import com.nexus.commerce.enums.OrderStatus;
 import com.nexus.common.api.PageResponse;
 import org.springframework.data.domain.Pageable;
 
+import java.util.List;
 import java.util.UUID;
 
 /**
@@ -25,6 +26,9 @@ public interface OrderService {
 
     /** FR-23 — danh sách đơn của chính Seller. */
     PageResponse<OrderSummaryResponse> listSellerOrders(UUID sellerId, OrderStatus status, Pageable pageable);
+
+    /** Toàn bộ đơn hàng kèm danh sách dòng hàng phục vụ thống kê doanh thu của Seller. */
+    List<OrderResponse> listSellerOrdersWithItems(UUID sellerId);
 
     /** FR-23 — chi tiết đơn thuộc Seller đang đăng nhập. */
     OrderResponse getSellerOrder(UUID sellerId, UUID orderId);

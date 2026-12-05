@@ -1,0 +1,21 @@
+.nx-switch { display:inline-flex; flex-direction:column; gap:6px; vertical-align:middle; font-size:13px; }
+.nx-switch-control { display:inline-flex; align-items:center; gap:8px; }
+.nx-switch-track { position:relative; flex-shrink:0; width:44px; height:26px; padding:3px; border:1px solid var(--nx-border,#cbd5e1); border-radius:999px; background:var(--nx-muted,#64748b); color:white; cursor:pointer; transition:background .18s; }
+.nx-switch-track[aria-checked=true] { background:var(--nx-primary,#2563eb); border-color:var(--nx-primary,#2563eb); }
+.nx-switch-thumb { position:absolute; top:3px; left:3px; width:18px; height:18px; border-radius:50%; display:grid; place-items:center; background:white; color:var(--nx-primary,#2563eb); transition:transform .18s; }
+.nx-switch-track[aria-checked=true] .nx-switch-thumb { transform:translateX(18px); }
+.nx-switch-track:disabled { opacity:.55; cursor:not-allowed; }
+.nx-switch-track:focus-visible { outline:2px solid var(--nx-primary,#2563eb); outline-offset:3px; }
+.nx-switch-hint { color:var(--nx-muted,#64748b); font-size:12px; max-width:200px; line-height:1.5; }
+.nx-switch-error { color:var(--nx-danger,#b91c1c); font-size:12px; max-width:220px; line-height:1.5; }
+.nx-switch[data-variant=labeled] .nx-switch-track { width:68px; height:30px; }
+.nx-switch[data-variant=labeled] .nx-switch-thumb { width:22px; height:22px; }
+.nx-switch[data-variant=labeled] .nx-switch-track[aria-checked=true] .nx-switch-thumb { transform:translateX(38px); }
+.nx-switch-state { position:absolute; left:28px; right:5px; top:4px; font-size:12px; font-weight:600; }
+.nx-switch-track[aria-checked=true] .nx-switch-state { left:5px; right:28px; }
+.nx-switch[data-variant=compact] .nx-switch-track { width:34px; height:22px; }
+.nx-switch[data-variant=compact] .nx-switch-thumb { width:14px; height:14px; }
+.nx-switch[data-variant=compact] .nx-switch-track[aria-checked=true] .nx-switch-thumb { transform:translateX(12px); }
+.nx-switch-track[aria-busy=true] i { animation:nx-switch-spin .8s linear infinite; }
+@keyframes nx-switch-spin { to { transform:rotate(360deg); } }
+@media(prefers-reduced-motion:reduce) { .nx-switch-track,.nx-switch-thumb { transition:none; } .nx-switch-track[aria-busy=true] i { animation:none; } }

@@ -16,6 +16,9 @@ public record CreateAuctionRequest(
         @NotNull(message = "productId không được để trống")
         UUID productId,
 
+        @NotNull(message = "Vui lòng chọn SKU đấu giá")
+        UUID skuId,
+
         @NotNull(message = "startingPrice không được để trống")
         @Positive(message = "startingPrice phải lớn hơn 0")
         BigDecimal startingPrice,

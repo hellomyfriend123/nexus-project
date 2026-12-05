@@ -13,6 +13,11 @@ import java.util.UUID;
  */
 public interface ProductReviewRepository extends JpaRepository<ProductReview, UUID> {
 
+    interface ScoreCount { Integer getScore(); Long getTotal(); }
+
+    @org.springframework.data.jpa.repository.Query("select r.score as score, count(r) as total from ProductReview r where r.productId = :productId and r.status = :status group by r.score")
+    java.util.List<ScoreCount> summarizeByProductId(@org.springframework.data.repository.query.Param("productId") UUID productId, @org.springframework.data.repository.query.Param("status") ReviewStatus status);
+
     /** Đánh giá đang hiển thị của một sản phẩm (FR-41). */
     Page<ProductReview> findByProductIdAndStatus(UUID productId, ReviewStatus status, Pageable pageable);
 

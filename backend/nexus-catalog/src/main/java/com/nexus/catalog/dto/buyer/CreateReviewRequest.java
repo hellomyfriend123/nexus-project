@@ -21,7 +21,8 @@ public record CreateReviewRequest(
         @Size(max = 2000, message = "Nội dung đánh giá tối đa 2000 ký tự")
         String comment,
 
-        /** Đơn hàng làm căn cứ đánh giá (FR-42) — có thể bỏ trống. */
+        /** Đơn hàng đã hoàn thành chứa sản phẩm được đánh giá (FR-42). */
+        @NotNull(message = "Đơn hàng đã hoàn thành là bắt buộc để đánh giá sản phẩm")
         UUID orderId
 ) {
 }

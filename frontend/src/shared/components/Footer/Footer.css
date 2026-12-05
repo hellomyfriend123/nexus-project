@@ -1,0 +1,12 @@
+.nexus-footer { margin-top: auto; border-top: 1px solid var(--nx-border, #e2e8f0); background: var(--nx-theme-surface, #fff); color: var(--nx-theme-muted, #475569); }
+.nexus-footer-container { width: var(--nx-page-width); margin: 0 auto; padding: 36px 0; display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 40px; }
+.nexus-footer-brand p { max-width: 340px; font-size: 14px; line-height: 1.7; margin: 14px 0 0; }
+.nexus-footer nav { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; font-size: 14px; }
+.nexus-footer h2 { font-size: 14px; font-weight: 650; color: var(--nx-theme-text, #172033); margin: 0 0 6px; }
+.nexus-footer nav a:hover { color: var(--nx-primary, #315bf4); text-decoration: underline; }
+.nexus-footer-bottom { width: var(--nx-page-width); margin: 0 auto; border-top: 1px solid var(--nx-theme-border, #e2e8f0); padding: 16px 0; font-size: 13px; }
+@media (max-width: 640px) {
+  .nexus-footer-container, .nexus-footer-bottom { width: var(--nx-page-width); }
+  .nexus-footer-container { grid-template-columns: 1fr 1fr; gap: 28px; padding: 28px 0; }
+  .nexus-footer-brand { grid-column: 1 / -1; }
+}

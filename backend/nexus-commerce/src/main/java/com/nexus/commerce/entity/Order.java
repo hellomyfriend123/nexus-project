@@ -21,9 +21,8 @@ import java.util.UUID;
 /**
  * Đơn hàng — bảng {@code nexus_commerce.orders} (§16, FR-22/23/24/25/56).
  *
- * <p><b>MVP: một đơn chỉ thuộc MỘT Seller</b> ({@code sellerId} là cột {@code NOT NULL}).
- * Nếu giỏ có hàng của nhiều Seller, checkout bị chặn bằng {@code BusinessException} — xem
- * {@code CheckoutServiceImpl}.</p>
+ * <p>Mỗi đơn chỉ thuộc một Seller ({@code sellerId} là cột {@code NOT NULL}). Checkout giỏ nhiều
+ * Seller sẽ tạo một đơn riêng cho từng Seller.</p>
  *
  * <p>Các cột tiền đều là {@code BigDecimal(19,2)} và được làm tròn {@code HALF_UP}:
  * {@code totalAmount = subtotal - discount + shippingFee}.</p>
@@ -48,11 +47,15 @@ public class Order extends BaseEntity {
     @Column(name = "order_number", nullable = false, length = 50, updatable = false)
     private String orderNumber;
 
+    /** Auction gốc của đơn AUCTION; null với đơn checkout thông thường. */
+    @Column(name = "auction_id", updatable = false)
+    private UUID auctionId;
+
     /** Buyer đặt đơn → {@code nexus_user.users.id}. */
     @Column(name = "buyer_id", nullable = false, updatable = false)
     private UUID buyerId;
 
-    /** Seller của đơn (MVP: 1 đơn = 1 seller) → {@code nexus_user.users.id}. */
+    /** Seller của đơn → {@code nexus_user.users.id}. */
     @Column(name = "seller_id", nullable = false)
     private UUID sellerId;
 

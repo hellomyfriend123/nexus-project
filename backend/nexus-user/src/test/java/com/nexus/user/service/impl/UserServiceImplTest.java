@@ -8,6 +8,7 @@ import com.nexus.common.exception.ResourceNotFoundException;
 import com.nexus.user.dto.admin.AdminUserResponse;
 import com.nexus.user.dto.admin.AdminUserSummaryResponse;
 import com.nexus.user.dto.buyer.ProfileResponse;
+import com.nexus.user.dto.buyer.ShippingRecipientResponse;
 import com.nexus.user.dto.buyer.UpdateProfileRequest;
 import com.nexus.user.entity.User;
 import com.nexus.user.enums.Gender;
@@ -31,6 +32,7 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -221,5 +223,33 @@ class UserServiceImplTest {
         assertTrue(response.first());
         assertNotNull(response.content().get(0).roles());
         assertEquals(List.of(RoleService.ROLE_BUYER), response.content().get(0).roles());
+    }
+
+    @Test
+    @DisplayName("Tên người đặt giá chỉ lấy tên hiển thị và không truy vấn khi danh sách rỗng")
+    void findBidderDisplayNames_returnsNamesWithoutEmail() {
+        UUID userId = UUID.randomUUID();
+        User entity = user(userId, "buyer01@nexus.local", "buyer01");
+        when(userRepository.findAllByIdInAndDeletedAtIsNull(Set.of(userId))).thenReturn(List.of(entity));
+
+        assertEquals(Map.of(userId, "Nguyễn Văn A"), userService.findBidderDisplayNames(Set.of(userId)));
+        assertTrue(userService.findBidderDisplayNames(Set.of()).isEmpty());
+    }
+
+    @Test
+    @DisplayName("Đơn đấu giá lấy thông tin người nhận tối thiểu từ hồ sơ Buyer")
+    void getShippingRecipient_returnsShippingFields() {
+        UUID userId = UUID.randomUUID();
+        User entity = user(userId, "buyer01@nexus.local", "buyer01");
+        entity.setAddress("Hà Nội");
+        entity.setPhone("0912345678");
+        when(userRepository.findByIdAndDeletedAtIsNull(userId)).thenReturn(Optional.of(entity));
+
+        ShippingRecipientResponse response = userService.getShippingRecipient(userId);
+
+        assertEquals(userId, response.userId());
+        assertEquals("Nguyễn Văn A", response.fullName());
+        assertEquals("0912345678", response.phone());
+        assertEquals("Hà Nội", response.address());
     }
 }

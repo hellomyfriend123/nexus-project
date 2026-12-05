@@ -3,6 +3,7 @@ package com.nexus.commerce.service;
 import com.nexus.commerce.dto.buyer.CheckoutRequest;
 import com.nexus.commerce.dto.buyer.OrderResponse;
 
+import java.util.List;
 import java.util.UUID;
 
 /**
@@ -11,11 +12,11 @@ import java.util.UUID;
 public interface CheckoutService {
 
     /**
-     * FR-19/FR-22 — biến giỏ {@code ACTIVE} của Buyer thành một đơn hàng.
+     * FR-19/FR-22 — biến giỏ {@code ACTIVE} của Buyer thành các đơn theo Seller.
      *
-     * <p>Các bước: lấy giỏ ACTIVE (có ít nhất 1 dòng) → kiểm tra <b>chỉ một Seller</b> (giới hạn MVP)
-     * → snapshot dòng hàng → áp mã giảm giá (nếu có) → sinh {@code orderNumber} → lưu Order + OrderItem
-     * → chuyển giỏ sang {@code CONVERTED} → tăng {@code usedCount} của mã giảm giá.</p>
+     * <p>Các bước: lấy giỏ ACTIVE → nhóm dòng hàng theo Seller → tính và phân bổ mã giảm giá
+     * trên toàn giỏ → lưu mỗi nhóm thành một Order + OrderItem → chuyển giỏ sang {@code CONVERTED}
+     * → ghi nhận một lượt dùng mã giảm giá.</p>
      */
-    OrderResponse checkout(UUID buyerId, CheckoutRequest request);
+    List<OrderResponse> checkout(UUID buyerId, CheckoutRequest request);
 }
